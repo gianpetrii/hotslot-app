@@ -81,19 +81,12 @@ struct SlotsScreen: View {
                             clipboardAvailable: clipboardAvailable,
                             onUseClipboard: { newSlot = .init(useClipboard: true) }
                         )
-                        Button("Abrir Slots más rápido") { showSettings = true }
-                            .slotsText(13)
-                            .foregroundStyle(SlotsColor.tinta)
                     }
                     if isEditing {
                         Text("Arrastrá para reordenar o llevar un slot a otra biblioteca · Tocá una tarjeta para editarla · ✕ vacía el slot")
                             .slotsText(13, medium: false)
                             .foregroundStyle(SlotsColor.textoSecundario)
                             .multilineTextAlignment(.center)
-                        Button("Ajustes · Abrir Slots más rápido") { showSettings = true }
-                            .slotsText(13)
-                            .foregroundStyle(SlotsColor.tinta)
-                            .padding(.top, SlotsSpace.xs)
                     }
                 }
                 .padding(.bottom, SlotsSpace.m)
@@ -164,6 +157,16 @@ struct SlotsScreen: View {
                 .onTapGesture { if !isEditing, let library = activeLibrary { renameRequest = .library(library) } }
                 .accessibilityAction(named: "Renombrar biblioteca") { if let library = activeLibrary { renameRequest = .library(library) } }
             Spacer(minLength: SlotsSpace.s)
+            if isEditing {
+                Button { showSettings = true } label: {
+                    Image(systemName: "gearshape")
+                        .font(.system(size: 17, weight: .medium))
+                        .foregroundStyle(SlotsColor.tinta)
+                        .frame(width: 48, height: 48)
+                        .background(SlotsColor.botonSecundario, in: Circle())
+                }
+                .accessibilityLabel("Ajustes")
+            }
             Button { newSlot = .init() } label: {
                 Image(systemName: "plus")
                     .font(.system(size: 16, weight: .medium))
