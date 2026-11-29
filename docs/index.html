@@ -7,7 +7,12 @@
 <meta property="og:description" content="Guardá una vez lo que mandás todos los días y pegalo con un atajo. Descargalo gratis para Mac.">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#F2F2F0">
-<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}/* Cambio de idioma: fundido de toda la página */
+html{background:var(--papel)}
+body{transition:opacity .22s ease}
+html.cambiando-idioma body{opacity:0}
+@media (prefers-reduced-motion:reduce){body{transition:none}}
+</style>
 </head>
 <body>
 <title>Slots</title>
@@ -1330,12 +1335,39 @@ function traducirDom(){
   document.documentElement.lang = lang;
 }
 const alCambiarIdioma = [];
-function ponerIdioma(nuevo){
-  lang = nuevo; ls.set("slots-lang", lang);
-  document.querySelectorAll("#idioma button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.lang === lang)));
-  traducirDom();
-  alCambiarIdioma.forEach(f => f());
-  pintarTema();
+let cambioIdioma = 0;
+/* Al tocar ES/EN la página se funde, el texto cambia mientras está oculta y vuelve, sin perder el tramo en el que estabas.
+   Con «reducir movimiento» el cambio es directo. */
+function ponerIdioma(nuevo, animar){
+  const aplicar = () => {
+    lang = nuevo; ls.set("slots-lang", lang);
+    document.querySelectorAll("#idioma button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.lang === lang)));
+    traducirDom();
+    alCambiarIdioma.forEach(f => f());
+    pintarTema();
+  };
+  const reducir = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!animar || reducir) { aplicar(); return; }
+  const id = ++cambioIdioma;
+  const alto = document.documentElement.scrollHeight - innerHeight;
+  const ratio = alto > 0 ? scrollY / alto : 0;
+  let listo = false;
+  const seguir = () => {
+    if (listo || id !== cambioIdioma) return;
+    listo = true;
+    aplicar();
+    const alto2 = document.documentElement.scrollHeight - innerHeight;
+    scrollTo(0, Math.max(0, ratio * alto2));
+    requestAnimationFrame(() => { if (id === cambioIdioma) raiz.classList.remove("cambiando-idioma"); });
+  };
+  const alFin = e => {
+    if (e.target !== document.body || e.propertyName !== "opacity") return;
+    document.body.removeEventListener("transitionend", alFin);
+    seguir();
+  };
+  document.body.addEventListener("transitionend", alFin);
+  raiz.classList.add("cambiando-idioma");
+  setTimeout(() => { if (!listo) { document.body.removeEventListener("transitionend", alFin); seguir(); } }, 320);
 }
 /* ===== Día / noche ===== */
 const raiz = document.documentElement;
@@ -1353,7 +1385,7 @@ $("#tema").addEventListener("click", () => {
 matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", pintarTema);
 new MutationObserver(pintarTema).observe(raiz, {attributes:true, attributeFilter:["data-theme"]});
 
-$("#idioma").addEventListener("click", e => { const b = e.target.closest("button"); if (b && b.dataset.lang !== lang) ponerIdioma(b.dataset.lang); });
+$("#idioma").addEventListener("click", e => { const b = e.target.closest("button"); if (b && b.dataset.lang !== lang) ponerIdioma(b.dataset.lang, true); });
 
 /* ===== Hero: Slots 1.4 en una Mac, en tres apps (o el video, si hay) ===== */
 (function(){
