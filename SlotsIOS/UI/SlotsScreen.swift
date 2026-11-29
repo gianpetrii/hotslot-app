@@ -27,6 +27,7 @@ struct SlotsScreen: View {
     @State private var hoverTask: Task<Void, Never>?
     // Renombrar un slot desde el menú.
     @State private var renameRequest: RenameRequest?
+    @State private var viewingSlot: SlotRecord?
     @AppStorage("confirmLibraryDelete") private var confirmLibraryDelete = true
     @State private var newSlot: NewSlotSheet.Request?
     @State private var editSlot: EditSlotSheet.Request?
@@ -119,6 +120,9 @@ struct SlotsScreen: View {
         .sheet(isPresented: $showNewLibrary) { NewLibrarySheet() }
         .sheet(isPresented: $showSettings) { SettingsSheet() }
         .sheet(item: $renameRequest) { request in renameSheet(for: request) }
+        .sheet(item: $viewingSlot) { slot in
+            SlotContentSheet(slot: slot) { _ = model.copy(slot) }
+        }
         .sheet(item: $deleting) { library in
             ConfirmDeleteSheet(
                 title: "¿Eliminar «\(library.name)»?",
@@ -282,7 +286,12 @@ struct SlotsScreen: View {
                 .accessibilityLabel(hasContent ? "Vaciar slot" : "Eliminar slot")
             }
         }
-        .contextMenu { if !isEditing { menu(for: slot) } }
+        .contextMenu {
+            if !isEditing { menu(for: slot) }
+        } preview: {
+            // Al mantener presionado se ve el contenido, como el «peek» del Mac.
+            if hasContent && !isEditing { SlotPeekPreview(slot: slot) }
+        }
         .accessibilityAction(named: "Editar") { if hasContent { editSlot = .init(slotId: slot.id) } }
         .accessibilityAction(named: hasContent ? "Vaciar" : "Eliminar") { delete(slot.id) }
         .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(Self.gridSpace)) } action: { cardFrames[slot.id] = $0 }
@@ -481,6 +490,9 @@ struct SlotsScreen: View {
         if slot.clipContent() != nil {
             Button("Editar", systemImage: "pencil") {
                 editSlot = .init(slotId: slot.id)
+            }
+            if case .text(let string) = slot.clipContent(), string.count > 120 || string.contains("\n") {
+                Button("Ver contenido", systemImage: "text.alignleft") { viewingSlot = slot }
             }
             Button("Renombrar", systemImage: "textformat") { beginRename(slot) }
             Menu("Color de fondo", systemImage: "paintpalette") {
