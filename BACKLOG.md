@@ -178,6 +178,21 @@ Material de Dante en `dante/entregas/` (no se commitea): Ajustes v2, Tutorial v5
 | [~] | P1 | **Cuenta (v1 de Dante) con Firebase Auth.** Decidido (21/11): Firebase Auth, proveedores Apple, Google y email con contraseña (no hay código de 6 números ni link por mail: el link exige Universal Links en una app Developer ID). Primera versión: iniciar y cerrar sesión, eliminar cuenta, pestaña Ajustes › Cuenta y política de privacidad actualizada. Guarda solo email, proveedor e identificador; no toca slots ni licencia (vincular la licencia queda para después y necesita servidor). Pasos: 1) Gianluca crea el proyecto Firebase y la app Apple (com.hotslot.app) y activa los proveedores; 2) prueba técnica: SDK + sesión en un build firmado Developer ID (riesgo: Keychain sin sandbox); 3) pantallas con el estilo de la app (opciones, email y contraseña, listo); 4) borrar cuenta; 5) privacidad. Coordinado con la sesión de iOS (licencia StoreKit independiente) |
 | [ ] | P3 | Pendientes provisionales de Dante: flip de 400 ms al guardar con ⌘V (proponemos fundido de 200 ms + «Guardado»), imágenes de 2 filas en slots 6+, alto de fila 218 / panel fijo |
 
+## Lanzamiento: cuenta, licencia e idioma (decidido 29/11/2026)
+
+Decisiones de Gianluca: login obligatorio en Mac y iPhone; licencia **anual de USD 9,99 por cuenta** (no más claves); **prueba gratis de 30 días que empieza al crear la cuenta** y vale para todos los dispositivos de esa cuenta; al vencer, **se bloquea todo**; límite de **3 dispositivos por cuenta** (revisar si hay reclamos); nadie pagó todavía (no hay licencias que respetar); acceso gratis para Gianluca, su socio y los beta testers.
+
+| Estado | Pri | Tarea |
+|--------|-----|-------|
+| [ ] | P0 | **Idioma (inglés y español):** hoy la app está solo en español. Detectar el idioma al primer arranque (propuesta: idioma del sistema, no la IP: más fiable y sin enviar datos a un tercero), por defecto inglés si no es español, y que se pueda cambiar en Ajustes. Implica pasar todos los textos a un catálogo de cadenas y traducirlos (incluye tutorial, cuenta, licencia y avisos), más la política de privacidad y los términos en inglés. Hacerlo primero: todo lo nuevo se escribe ya localizado |
+| [ ] | P0 | **Licencia por cuenta:** servidor mínimo (Firebase Cloud Functions + Firestore, plan Blaze con alerta de gasto) que recibe el aviso de pago de Lemon Squeezy (suscripción anual) y guarda hasta cuándo está vigente cada cuenta; la prueba de 30 días se cuenta desde la creación de la cuenta con hora del servidor; la app valida cada 7 días con 14 de tolerancia sin internet; pantalla de bloqueo con «Suscribirme» al vencer; lista de dispositivos en Ajustes › Cuenta (máximo 3, se puede quitar uno); acceso libre por lista de mails verificados (Gianluca, socio, beta testers) |
+| [ ] | P0 | **Login obligatorio:** después del tutorial la cuenta deja de ser opcional («Ahora no» desaparece); quien ya usa la app crea su cuenta al actualizar y empieza ahí su prueba |
+| [ ] | P1 | **Inicio de sesión con Apple por navegador** (el DMG no puede llevar el permiso nativo): Servicio ID y clave en Apple Developer, configurado en Firebase; prototipo primero (plan B: Mac App Store) |
+| [ ] | P1 | **Perfil:** nombre y apellido guardados en Firebase Auth (gratis) y foto solo local; sumar a la política de privacidad |
+| [ ] | P1 | **Actualizaciones:** la ventana de «hay una versión nueva» siempre por delante del panel; puntito en el ícono de la barra de menú mientras haya una pendiente; revisión automática diaria (ya activa por defecto) |
+| [ ] | P1 | **Tutorial:** en el paso del notch, mostrar la barra desplegándose (con el panel de ejemplo oculto) |
+| [ ] | P1 | **Términos del servicio y política de reembolso** (hace falta por el cobro): borrador y revisión |
+
 ## Panel UX — validación Gianluca (nov 2026)
 
 Probar en Mac (ideal: app en **Aplicaciones**). Marcar acá; **no** duplicar en otros `.md` salvo `REVISION-PANEL-PARA-DANTE.md` cuando toque Dante.
