@@ -155,6 +155,9 @@ struct OnboardingView: View {
                 actionPill("Agregar el atajo", icon: "plus.circle") { UIApplication.shared.open(HistoryShortcut.url) }
                 actionPill("Ver cómo configurarlo", icon: "questionmark.circle") { showGuide = true }
             }
+            Label("Todo esto está en Ajustes: tocá el lápiz y después el engranaje.", systemImage: "gearshape")
+                .slotsText(13, medium: false)
+                .foregroundStyle(SlotsColor.textoSecundario)
             Spacer(minLength: 0)
         }
     }

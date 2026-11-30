@@ -284,5 +284,5 @@ enum HistoryError: Error, CustomLocalizedStringResourceConvertible {
 
 /// Atajo ya armado para guardar el portapapeles en el historial. La persona lo agrega con un toque.
 enum HistoryShortcut {
-    static let url = URL(string: "https://www.icloud.com/shortcuts/bb77e1387c6e40509dda27eb12939e91")!
+    static let url = URL(string: "https://www.icloud.com/shortcuts/260716daa5614e7094f35151b40d572a")!
 }
