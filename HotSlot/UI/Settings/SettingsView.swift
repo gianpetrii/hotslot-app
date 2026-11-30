@@ -16,8 +16,6 @@ struct SettingsView: View {
     @State private var clickItemAction = AppSettings.load().clickItemAction
     @State private var accessibilityTrusted = AccessibilityPermission.isTrusted
     @State private var selectedTab: SettingsTab = .general
-    @State private var licenseKeyInput = AppSettings.load().licenseKey ?? ""
-    @State private var licensed = Entitlements.hasFullAccess
 
     @State private var accountBusy = false
     @State private var nameDraft = ""
@@ -193,13 +191,6 @@ struct SettingsView: View {
                         NotificationCenter.default.post(name: .notchShelfSettingChanged, object: nil)
                     }
 
-                    SettingsSection(tr("Licencia")) {
-                        SettingsCard {
-                            licenseSectionBody
-                        }
-                    }
-                    .id("settings-license")
-
                     SettingsSection(tr("Barra de menú")) {
                         SettingsCard {
                             linkRow(
@@ -326,56 +317,6 @@ struct SettingsView: View {
                 .padding(.bottom, 8)
             }
             .scrollIndicators(.hidden)
-            .onAppear { scrollToLicenseIfNeeded(using: proxy) }
-            .onChange(of: selectedTab) { _, tab in
-                guard tab == .general else { return }
-                scrollToLicenseIfNeeded(using: proxy)
-            }
-        }
-    }
-
-    @ViewBuilder
-    private var licenseSectionBody: some View {
-        if Entitlements.hasFullAccess {
-            if AppSettings.load().isLicensed {
-                SettingsTextRow(text: tr("Compra activa"))
-            } else if let end = Entitlements.trialEndsAt {
-                SettingsTextRow(text: trf("Prueba gratuita hasta %@", end.formatted(.dateTime.day().month(.abbreviated).year().locale(LanguageStore.shared.language.locale))))
-            }
-        } else {
-            SettingsTextRow(text: "La prueba terminó. Comprá una licencia (USD 10, pago único) o seguí usando solo el slot 1.")
-        }
-
-        SettingsRow(title: tr("Clave del email de compra (UUID)")) {
-            SettingsTextField(placeholder: "", text: $licenseKeyInput, width: 232)
-        }
-
-        HStack(spacing: 8) {
-            Spacer()
-            SettingsPillButton(title: tr("Comprar…")) {
-                appState.openPurchasePage()
-            }
-            SettingsPillButton(title: tr("Activar licencia"), kind: .primary) {
-                Task {
-                    if let error = await Entitlements.activateLicenseKeyOnline(licenseKeyInput) {
-                        appState.showToast(error)
-                    } else {
-                        licensed = true
-                        appState.showToast(tr("Licencia activada — gracias"))
-                    }
-                }
-            }
-        }
-        .padding(.vertical, 14)
-    }
-
-    private func scrollToLicenseIfNeeded(using proxy: ScrollViewProxy) {
-        guard appState.pendingScrollToLicense else { return }
-        appState.pendingScrollToLicense = false
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
-            withAnimation(.easeOut(duration: 0.25)) {
-                proxy.scrollTo("settings-license", anchor: .top)
-            }
         }
     }
 
@@ -427,12 +368,36 @@ struct SettingsView: View {
                                 .disabled(!account.isConfigured)
                             }
                         }
+                        SettingsRow(title: tr("Suscripción"), detail: subscriptionDetail) {
+                            if LicenseConfig.checkoutURL != nil, appState.license.status == .trial || appState.license.status == .expired {
+                                SettingsPillButton(title: tr("Suscribirme"), kind: .primary) { appState.openPurchasePage() }
+                            }
+                        }
                         SettingsRow(
                             title: tr("Sincronización"),
                             detail: tr("Próximamente. Vas a necesitar una cuenta."),
                             disabled: true
                         ) {
                             SettingsSwitch(isOn: .constant(false))
+                        }
+                    }
+                }
+
+                if account.profile != nil, let devices = appState.license.snapshot?.devices, !devices.isEmpty {
+                    SettingsSection(tr("Dispositivos")) {
+                        SettingsCard {
+                            ForEach(devices) { device in
+                                SettingsRow(
+                                    title: device.name,
+                                    detail: device.current ? tr("Este dispositivo") : trf("Última vez: %@", Date(timeIntervalSince1970: device.lastSeen / 1000).formatted(.dateTime.day().month(.abbreviated).locale(LanguageStore.shared.language.locale)))
+                                ) {
+                                    if !device.current {
+                                        SettingsPillButton(title: tr("Quitar")) {
+                                            Task { await appState.license.check(removing: device.id) }
+                                        }
+                                    }
+                                }
+                            }
                         }
                     }
                 }
@@ -460,6 +425,25 @@ struct SettingsView: View {
     }
 
     /// Con email se pide directo la contraseña (esa tarjeta ya avisa que no se puede deshacer); con Apple o Google se confirma primero.
+    private var subscriptionDetail: String {
+        let locale = LanguageStore.shared.language.locale
+        func date(_ ms: Double?) -> String {
+            Date(timeIntervalSince1970: (ms ?? 0) / 1000).formatted(.dateTime.day().month(.abbreviated).year().locale(locale))
+        }
+        let license = appState.license
+        guard LicenseConfig.isEnforced else { return tr("Próximamente: 30 días gratis y después USD 9,99 por año.") }
+        switch license.status {
+        case .trial?: return trf("Prueba gratis hasta el %@.", date(license.snapshot?.until))
+        case .active?: return trf("Activa hasta el %@.", date(license.snapshot?.until))
+        case .grace?: return trf("No pudimos cobrar la renovación. Tenés tiempo hasta el %@.", date(license.snapshot?.until))
+        case .free?: return tr("Acceso sin costo. Gracias por ayudar a probar Slots.")
+        case .expired?: return tr("Tu prueba terminó.")
+        case .deviceLimit?: return tr("Llegaste al máximo de 3 dispositivos.")
+        case .needsVerification?: return tr("Confirmá tu email para usar Slots.")
+        case nil: return tr("Verificando…")
+        }
+    }
+
     private func saveName() {
         let name = nameDraft
         Task {

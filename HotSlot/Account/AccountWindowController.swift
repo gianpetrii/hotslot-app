@@ -26,6 +26,7 @@ final class AccountWindowController: NSObject {
     func show(
         appState: AppState,
         isFirstRun: Bool,
+        mandatory: Bool = false,
         deleteCompletion: ((String?) -> Void)? = nil,
         confirmation: AppConfirmation? = nil,
         onBrowserFlow: @escaping (Bool) -> Void = { _ in },
@@ -37,6 +38,7 @@ final class AccountWindowController: NSObject {
         guard let screen = WindowPlacement.screenForMouse() ?? NSScreen.main else { onClose(); return }
 
         let model = AccountFlowModel(account: appState.account, isFirstRun: isFirstRun)
+        model.mandatory = mandatory
         model.onFinish = { [weak self] in self?.dismiss() }
         if let confirmation {
             model.confirmation = confirmation
@@ -88,12 +90,19 @@ final class AccountWindowController: NSObject {
         WindowPlacement.fadeIn(accountWindow)
     }
 
+    /// Cierra la tarjeta de login obligatorio (ya hay sesión, sigue la tarjeta de bloqueo o la app).
+    @MainActor
+    func hideIfMandatory() {
+        guard model?.mandatory == true else { return }
+        dismiss()
+    }
+
     @MainActor
     fileprivate func escape() {
         model?.back()
     }
 
-    private func dismiss() {
+    fileprivate func dismiss() {
         guard let window else { return }
         NSAnimationContext.runAnimationGroup({ context in
             context.duration = 0.18

@@ -48,9 +48,15 @@ struct AccountCardView: View {
     private var options: some View {
         Group {
             SlotsLogoMark(height: 40)
-            if model.isFirstRun { eyebrow(tr("Último paso · opcional")) }
-            title(tr("Creá tu cuenta de Slots"))
-            bodyText(tr("Así vas a poder guardar tu licencia en tu cuenta y, cuando llegue la sincronización, tener tus slots también en el iPhone."))
+            if model.mandatory {
+                eyebrow(tr("30 días gratis"))
+                title(tr("Iniciá sesión para usar Slots"))
+                bodyText(tr("Tu prueba gratis de 30 días empieza con tu cuenta. Después, USD 9,99 por año para Mac y iPhone."))
+            } else {
+                if model.isFirstRun { eyebrow(tr("Último paso · opcional")) }
+                title(tr("Creá tu cuenta de Slots"))
+                bodyText(tr("Así vas a poder guardar tu licencia en tu cuenta y, cuando llegue la sincronización, tener tus slots también en el iPhone."))
+            }
 
             VStack(spacing: 8) {
                 if model.account.isAppleSignInAvailable {
@@ -107,6 +113,7 @@ struct AccountCardView: View {
 
             errorLine
 
+            if !model.mandatory {
             Button(tr("Ahora no")) {
                 // El clic se ve un instante antes de que la tarjeta se vaya.
                 flashingDismiss = true
@@ -118,6 +125,7 @@ struct AccountCardView: View {
                 .modifier(TextHover())
                 .frame(maxWidth: .infinity)
                 .padding(.top, 4)
+            }
 
             Text(tr("Al continuar aceptás la [Política de privacidad](https://hotslot-app-docs.vercel.app/privacy.html)."))
                 .font(SettingsStyle.regular(12))

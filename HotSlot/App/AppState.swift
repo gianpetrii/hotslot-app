@@ -62,6 +62,9 @@ final class AppState {
     var openTutorial: (() -> Void)?
     /// Cuenta de Slots (Firebase Auth) y la pantalla para iniciar sesión.
     let account = AccountService()
+    let license = LicenseService()
+    /// Muestra el login obligatorio o la tarjeta de bloqueo (lo implementa AppDelegate).
+    var presentGate: (() -> Void)?
     var openAccount: (() -> Void)?
     /// Pide la contraseña para eliminar la cuenta, con la tarjeta de la app (nil si se cancela).
     /// Confirmación con la tarjeta de la app (en vez del diálogo gris del sistema).
@@ -146,7 +149,6 @@ final class AppState {
     }
 
     func bootstrap(panelController: PanelController) {
-        Entitlements.recordFirstLaunchIfNeeded()
         libraryWorkspace.migrateLegacySlotsIfNeeded()
         clipboardService.configure(historyStore: historyStore)
         pasteService.configure(clipboardService: clipboardService, focusTracker: focusTracker)
@@ -331,41 +333,35 @@ final class AppState {
         return true
     }
 
+    /// Sin acceso (prueba terminada, sin suscripción, sin sesión…), todo queda bloqueado y se muestra la tarjeta.
     @discardableResult
-    func ensureCanUseSlot(_ index: Int) -> Bool {
-        guard Entitlements.canUseSlot(index: index) else {
-            promptUpgrade(feature: "slots 2–5")
+    func ensureAccess() -> Bool {
+        guard license.hasAccess else {
+            FeedbackSound.play(.pasteFailed)
+            presentGate?()
             return false
         }
         return true
     }
 
     @discardableResult
-    func ensureCanUseHistory() -> Bool {
-        guard Entitlements.canUseHistoryAndExtraSlots else {
-            promptUpgrade(feature: "historial y pegado desde el panel")
-            return false
-        }
-        return true
-    }
+    func ensureCanUseSlot(_ index: Int) -> Bool { ensureAccess() }
 
-    func promptUpgrade(feature: String) {
-        FeedbackSound.play(.pasteFailed)
-        showToast("Prueba terminada — \(feature). Comprá Slots (USD 10) en Ajustes → Licencia")
-    }
+    @discardableResult
+    func ensureCanUseHistory() -> Bool { ensureAccess() }
 
     func openPurchasePage() {
         suppressSettingsAutoClose(for: 30)
         Telemetry.purchaseClicked()
-        NSWorkspace.shared.open(Entitlements.purchaseURL)
+        if let url = LicenseConfig.checkoutURL {
+            var parts = URLComponents(url: url, resolvingAgainstBaseURL: false)
+            if let email = account.profile?.email { parts?.queryItems = [URLQueryItem(name: "checkout[email]", value: email)] }
+            NSWorkspace.shared.open(parts?.url ?? url)
+        }
     }
 
-    /// Al abrir Licencia desde el panel: ir a General y scroll a la sección.
-    var pendingScrollToLicense = false
-
     func openLicenseSettings() {
-        pendingSettingsTab = .general
-        pendingScrollToLicense = true
+        pendingSettingsTab = .account
         openSettings?()
     }
 

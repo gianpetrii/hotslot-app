@@ -43,6 +43,8 @@ final class AccountFlowModel {
 
     /// Primer arranque: muestra «Último paso · opcional».
     let isFirstRun: Bool
+    /// Login obligatorio: sin «Ahora no», sin volver ni cerrar con clic afuera.
+    var mandatory = false
     let account: AccountService
     /// Ventana sobre la que se muestran los diálogos de Apple y Google.
     var presentingWindow: () -> NSWindow? = { NSApp.keyWindow }
@@ -60,6 +62,7 @@ final class AccountFlowModel {
 
     func back() {
         switch screen {
+        case .options where mandatory: break
         case .options, .done: onFinish()
         case .confirm:
             onFinish()

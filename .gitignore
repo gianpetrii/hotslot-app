@@ -25,3 +25,5 @@ dante/
 
 # XcodeGen (opcional regenerar)
 # HotSlot.xcodeproj
+functions/node_modules/
+functions/lib/

@@ -12,6 +12,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let settingsWindowController = SettingsWindowController()
     let tutorialWindowController = TutorialWindowController()
     let accountWindowController = AccountWindowController()
+    let licenseLockController = LicenseLockController()
     private var updaterController: SPUStandardUpdaterController?
     private var shouldReopenPanelAfterUtility = false
     private var shouldPresentPanelAfterLaunch = false
@@ -37,6 +38,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         NSApp.appearance = NSAppearance(named: .aqua)
         let state = AppState()
         state.account.start()
+        state.license.start(account: state.account)
+        state.account.onChange = { [weak self, weak state] in
+            guard let state else { return }
+            if state.account.isSignedIn { state.license.refreshIfNeeded(force: true) } else { state.license.signedOut() }
+            self?.evaluateGate()
+        }
+        state.license.onChange = { [weak self] in self?.evaluateGate() }
+        state.presentGate = { [weak self] in self?.evaluateGate() }
+        state.license.refreshIfNeeded()
         let panel = PanelController(appState: state)
         let developerActions = StatusBarDeveloperActions()
         developerActions.appState = state
@@ -231,7 +241,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 self.panelController?.show()
                 state.isPanelVisible = true
                 // Solo la primera vez: se ofrece crear la cuenta, sin obligar (se puede cerrar con «Ahora no»).
-                if wasFirstRun, !state.account.isSignedIn {
+                if LicenseConfig.isEnforced {
+                    self.evaluateGate()
+                } else if wasFirstRun, !state.account.isSignedIn {
                     self.accountWindowController.show(appState: state, isFirstRun: true)
                 }
             }
@@ -241,6 +253,26 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         } else {
             start()
         }
+    }
+
+    /// Decide qué se muestra según el acceso: login obligatorio, tarjeta de bloqueo o nada.
+    @MainActor
+    func evaluateGate() {
+        guard let state = appState, LicenseConfig.isEnforced, state.account.isConfigured else { return }
+        // Durante el tutorial inicial todavía no se pide nada.
+        guard AppSettings.load().tutorialVisto else { return }
+        if state.license.hasAccess {
+            licenseLockController.hide()
+            return
+        }
+        if !state.account.isSignedIn {
+            licenseLockController.hide()
+            accountWindowController.show(appState: state, isFirstRun: false, mandatory: true)
+            return
+        }
+        if state.license.isChecking { return }
+        accountWindowController.hideIfMandatory()
+        licenseLockController.show(appState: state)
     }
 
     @MainActor

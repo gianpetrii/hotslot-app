@@ -40,6 +40,8 @@ final class AccountService: NSObject {
 
     private(set) var profile: Profile?
     private(set) var isConfigured = false
+    /// Avisa cuando cambia la sesión (inicio, cierre, nombre).
+    var onChange: (() -> Void)?
 
     private var listener: AuthStateDidChangeListenerHandle?
     private var appleContinuation: CheckedContinuation<ASAuthorization, Error>?
@@ -63,6 +65,7 @@ final class AccountService: NSObject {
             Task { @MainActor in
                 self?.profile = user.flatMap(Self.makeProfile)
                 ProfilePhotoStore.shared.load(for: user?.uid)
+                self?.onChange?()
             }
         }
         profile = Auth.auth().currentUser.flatMap(Self.makeProfile)
@@ -93,11 +96,24 @@ final class AccountService: NSObject {
         }
     }
 
+    /// Vuelve a mandar el mail de confirmación (cuentas con email y contraseña).
+    func resendVerification() async throws {
+        do { try await Auth.auth().currentUser?.sendEmailVerification() } catch { throw Self.failure(from: error) }
+    }
+
+    /// Actualiza «email verificado» y renueva el token para que el servidor lo vea.
+    func reloadUser() async {
+        guard let user = Auth.auth().currentUser else { return }
+        try? await user.reload()
+        _ = try? await user.getIDTokenResult(forcingRefresh: true)
+    }
+
     // MARK: - Email
 
     func signUp(email: String, password: String) async throws {
         do {
-            try await Auth.auth().createUser(withEmail: email, password: password)
+            let result = try await Auth.auth().createUser(withEmail: email, password: password)
+            try? await result.user.sendEmailVerification()
         } catch {
             throw Self.failure(from: error)
         }

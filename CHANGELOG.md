@@ -2,6 +2,11 @@
 
 ## [Sin publicar]
 
+### Licencia (preparada, todavía apagada)
+
+- Cliente de licencia: prueba de 30 días desde la cuenta, suscripción anual, 3 dispositivos, tarjeta de bloqueo y login obligatorio. Queda desactivado hasta desplegar el backend (`functions/`).
+- Se eliminó la licencia por clave del pago único; en Ajustes › Cuenta aparecen Suscripción y Dispositivos.
+
 ### Perfil
 
 - En Ajustes › Cuenta podés cargar tu nombre y apellido (se guarda en tu cuenta) y elegir una foto (se guarda solo en tu Mac).
