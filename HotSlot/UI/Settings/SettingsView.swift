@@ -20,6 +20,7 @@ struct SettingsView: View {
     @State private var licensed = Entitlements.hasFullAccess
 
     @State private var accountBusy = false
+    @State private var nameDraft = ""
     @State private var languagePreference: AppLanguage? = LanguageStore.shared.preference
 
     /// La pestaña Cuenta solo aparece si Firebase está configurado.
@@ -387,6 +388,25 @@ struct SettingsView: View {
                 SettingsSection {
                     SettingsCard {
                         if let profile = account.profile {
+                            SettingsRow(title: tr("Foto"), detail: tr("Se guarda solo en esta Mac.")) {
+                                HStack(spacing: 10) {
+                                    ProfileAvatar(profile: profile, size: 36)
+                                    if ProfilePhotoStore.shared.image != nil {
+                                        SettingsPillButton(title: tr("Quitar")) { ProfilePhotoStore.shared.remove() }
+                                    }
+                                    SettingsPillButton(title: tr("Elegir foto")) { pickPhoto() }
+                                }
+                            }
+                            SettingsRow(title: tr("Nombre y apellido"), detail: tr("Se guarda en tu cuenta de Slots.")) {
+                                HStack(spacing: 8) {
+                                    SettingsTextField(placeholder: tr("Tu nombre"), text: $nameDraft, width: 200)
+                                        .onSubmit { saveName() }
+                                    if nameDraft.trimmingCharacters(in: .whitespaces) != (profile.displayName ?? "") {
+                                        SettingsPillButton(title: tr("Guardar"), kind: .primary) { saveName() }
+                                    }
+                                }
+                                .onAppear { nameDraft = profile.displayName ?? "" }
+                            }
                             SettingsRow(title: profile.email ?? tr("Cuenta de Slots"), detail: trf("Conectada con %@", profile.provider.title)) {
                                 SettingsPillButton(title: tr("Cerrar sesión")) {
                                     appState.confirm?(AppConfirmation(
@@ -440,6 +460,25 @@ struct SettingsView: View {
     }
 
     /// Con email se pide directo la contraseña (esa tarjeta ya avisa que no se puede deshacer); con Apple o Google se confirma primero.
+    private func saveName() {
+        let name = nameDraft
+        Task {
+            try? await appState.account.updateDisplayName(name)
+            nameDraft = appState.account.profile?.displayName ?? ""
+        }
+    }
+
+    private func pickPhoto() {
+        let panel = NSOpenPanel()
+        panel.allowedContentTypes = [.image]
+        panel.allowsMultipleSelection = false
+        panel.canChooseDirectories = false
+        panel.level = NSWindow.Level(rawValue: NSWindow.Level.floating.rawValue + 5)
+        if panel.runModal() == .OK, let url = panel.url {
+            ProfilePhotoStore.shared.set(from: url)
+        }
+    }
+
     private func requestDeleteAccount() {
         guard let profile = appState.account.profile else { return }
         if profile.provider == .email {

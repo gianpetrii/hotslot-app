@@ -207,13 +207,9 @@ struct AccountCardView: View {
 
             if let profile = model.account.profile {
                 HStack(spacing: 12) {
-                    Text(profile.initial)
-                        .font(SettingsStyle.semibold(16))
-                        .foregroundStyle(.white)
-                        .frame(width: 40, height: 40)
-                        .background(Circle().fill(SlotsColor.naranja))
+                    ProfileAvatar(profile: profile, size: 40)
                     VStack(alignment: .leading, spacing: 1) {
-                        Text(profile.email ?? tr("Cuenta de Slots"))
+                        Text(profile.displayName ?? profile.email ?? tr("Cuenta de Slots"))
                             .font(SettingsStyle.medium(15))
                             .foregroundStyle(SlotsColor.tinta)
                             .lineLimit(1)
@@ -456,5 +452,29 @@ private struct TextHover: ViewModifier {
             .opacity(hovering ? 1 : 0.75)
             .onHover { hovering = $0 }
             .animation(.easeOut(duration: 0.14), value: hovering)
+    }
+}
+
+
+/// Círculo con la foto local o, si no hay, la inicial sobre naranja.
+struct ProfileAvatar: View {
+    let profile: AccountService.Profile
+    var size: CGFloat = 40
+    private let photos = ProfilePhotoStore.shared
+
+    var body: some View {
+        Group {
+            if let image = photos.image {
+                Image(nsImage: image).resizable().scaledToFill()
+            } else {
+                Text(profile.initial)
+                    .font(SettingsStyle.semibold(size * 0.4))
+                    .foregroundStyle(.white)
+                    .frame(width: size, height: size)
+                    .background(SlotsColor.naranja)
+            }
+        }
+        .frame(width: size, height: size)
+        .clipShape(Circle())
     }
 }

@@ -2,6 +2,10 @@
 
 ## [Sin publicar]
 
+### Perfil
+
+- En Ajustes › Cuenta podés cargar tu nombre y apellido (se guarda en tu cuenta) y elegir una foto (se guarda solo en tu Mac).
+
 ### Arreglos
 
 - El aviso de actualización (hay versión nueva / ya estás al día) aparece siempre por delante del panel.

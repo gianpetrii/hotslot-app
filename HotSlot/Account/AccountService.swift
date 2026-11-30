@@ -25,9 +25,11 @@ final class AccountService: NSObject {
         let uid: String
         let email: String?
         let provider: Provider
+        var displayName: String?
 
         var initial: String {
-            (email ?? "S").first.map { String($0).uppercased() } ?? "S"
+            let base = (displayName?.isEmpty == false ? displayName : email) ?? "S"
+            return base.first.map { String($0).uppercased() } ?? "S"
         }
     }
 
@@ -58,9 +60,13 @@ final class AccountService: NSObject {
         FirebaseApp.configure()
         isConfigured = true
         listener = Auth.auth().addStateDidChangeListener { [weak self] _, user in
-            Task { @MainActor in self?.profile = user.flatMap(Self.makeProfile) }
+            Task { @MainActor in
+                self?.profile = user.flatMap(Self.makeProfile)
+                ProfilePhotoStore.shared.load(for: user?.uid)
+            }
         }
         profile = Auth.auth().currentUser.flatMap(Self.makeProfile)
+        ProfilePhotoStore.shared.load(for: profile?.uid)
     }
 
     private static func makeProfile(_ user: User) -> Profile {
@@ -70,7 +76,21 @@ final class AccountService: NSObject {
         case "google.com": .google
         default: .email
         }
-        return Profile(uid: user.uid, email: user.email ?? user.providerData.first?.email, provider: provider)
+        let name = user.displayName?.trimmingCharacters(in: .whitespacesAndNewlines)
+        return Profile(uid: user.uid, email: user.email ?? user.providerData.first?.email, provider: provider, displayName: (name?.isEmpty == false) ? name : nil)
+    }
+
+    /// Nombre y apellido: se guardan en Firebase Auth (gratis), junto al resto de la cuenta.
+    func updateDisplayName(_ name: String) async throws {
+        guard let user = Auth.auth().currentUser else { return }
+        let change = user.createProfileChangeRequest()
+        change.displayName = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        do {
+            try await change.commitChanges()
+            profile = Self.makeProfile(user)
+        } catch {
+            throw Self.failure(from: error)
+        }
     }
 
     // MARK: - Email
@@ -195,7 +215,9 @@ final class AccountService: NSObject {
                 }
                 try await user.reauthenticate(with: EmailAuthProvider.credential(withEmail: email, password: password))
             }
+            let uid = user.uid
             try await user.delete()
+            ProfilePhotoStore.shared.delete(for: uid)
             GIDSignIn.sharedInstance.signOut()
         } catch let error as Failure {
             throw error

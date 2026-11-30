@@ -92,6 +92,7 @@
 		CDCC4BC8F2CB2B20B54B4F94 /* Sparkle in Frameworks */ = {isa = PBXBuildFile; productRef = 68A08721B90AA8DAEF581ABC /* Sparkle */; };
 		CE22760276774C6B27A032C5 /* HistoryStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5BD5D3779C3ADA48B9820C77 /* HistoryStore.swift */; };
 		D810C7327C80F74198279734 /* SlotCardCopy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D886AD42BBF26566EF79845 /* SlotCardCopy.swift */; };
+		D8B26528CDD838287AE89C12 /* ProfilePhotoStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = E677A712BD5A5F48E8E2AC8E /* ProfilePhotoStore.swift */; };
 		DD176F09A23EF962DF1A68A9 /* MenuBarGuide.swift in Sources */ = {isa = PBXBuildFile; fileRef = 279A89FD0850AFC9891FEE6D /* MenuBarGuide.swift */; };
 		E3C1B25F547214457D59A281 /* DeveloperMenuActions.swift in Sources */ = {isa = PBXBuildFile; fileRef = E2013A4CBF10BC877FFB0ABA /* DeveloperMenuActions.swift */; };
 		E4EF388A93D722D36DE2BA7F /* AppSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD36EA0DCFD93B6DFACE95B8 /* AppSettings.swift */; };
@@ -217,6 +218,7 @@
 		E40CD0B60757E63BD68A2371 /* NotchShelfController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotchShelfController.swift; sourceTree = "<group>"; };
 		E49192713FE49EA8C0DC9E8D /* EmptyStateView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EmptyStateView.swift; sourceTree = "<group>"; };
 		E6611E81B03FD128CF983626 /* WorkspaceDatabaseTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkspaceDatabaseTests.swift; sourceTree = "<group>"; };
+		E677A712BD5A5F48E8E2AC8E /* ProfilePhotoStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfilePhotoStore.swift; sourceTree = "<group>"; };
 		E6EC3D3E2333667DF451CACC /* NotchHoverGlow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotchHoverGlow.swift; sourceTree = "<group>"; };
 		E8BB191D891B51BE059A339F /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
 		E9978112D3F44AE2BCE41F5E /* ClipItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClipItem.swift; sourceTree = "<group>"; };
@@ -305,6 +307,7 @@
 				D697DFC9EBC19B0C64E5C844 /* AccountFlowModel.swift */,
 				8372124D424A631073AD7AED /* AccountService.swift */,
 				7AF0454A036C0C508088A7F3 /* AccountWindowController.swift */,
+				E677A712BD5A5F48E8E2AC8E /* ProfilePhotoStore.swift */,
 			);
 			path = Account;
 			sourceTree = "<group>";
@@ -786,6 +789,7 @@
 				2666AEEE1C23121AC660B2AC /* PanelView.swift in Sources */,
 				7BF8D66985DA3B637EC97587 /* PasteService.swift in Sources */,
 				C4701F22F4DF19F9D5457B39 /* PasteboardHelper.swift in Sources */,
+				D8B26528CDD838287AE89C12 /* ProfilePhotoStore.swift in Sources */,
 				4B9572F6AA1ECE0D715425CC /* RenameLibraryFormView.swift in Sources */,
 				46D1ED282C7A266DAB17B65B /* RichTextStore.swift in Sources */,
 				E9D59B6C31AEA7D35793C698 /* SampleDataFixture.swift in Sources */,

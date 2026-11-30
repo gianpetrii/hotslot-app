@@ -3,6 +3,13 @@ import Foundation
 /// Traducciones al inglés. Clave: el texto en español tal como está en el código.
 enum EnglishStrings {
     static let table: [String: String] = [
+        "Foto": "Photo",
+        "Se guarda solo en esta Mac.": "Stored only on this Mac.",
+        "Quitar": "Remove",
+        "Elegir foto": "Choose photo",
+        "Nombre y apellido": "Full name",
+        "Se guarda en tu cuenta de Slots.": "Saved in your Slots account.",
+        "Tu nombre": "Your name",
         "Último paso · opcional": "Last step · optional",
         "Creá tu cuenta de Slots": "Create your Slots account",
         "Así vas a poder guardar tu licencia en tu cuenta y, cuando llegue la sincronización, tener tus slots también en el iPhone.": "This is how you'll keep your license in your account and, when sync arrives, have your slots on your iPhone too.",
