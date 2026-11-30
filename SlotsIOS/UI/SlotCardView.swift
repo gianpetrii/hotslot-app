@@ -53,8 +53,8 @@ struct SlotCardView: View {
                         .font(.system(size: 10, weight: .bold))
                         .foregroundStyle(SlotsColor.tinta)
                         .frame(width: 28, height: 28)
-                        .background(usesLightContent ? Color.white.opacity(0.9) : SlotsColor.botonSecundario, in: Circle())
-                        .overlay { Circle().strokeBorder(SlotsColor.linea, lineWidth: isEmpty ? 1 : 0) }
+                        .background(usesLightContent ? Color.white.opacity(0.9) : SlotsColor.botonSecundario, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+                        .overlay { RoundedRectangle(cornerRadius: 9, style: .continuous).strokeBorder(SlotsColor.linea, lineWidth: isEmpty ? 1 : 0) }
                 }
                 // En modo Editar no se repite el tipo y el detalle (ni el número de un slot vacío): ya se ven en la vista normal.
                 if !showsHandle {
@@ -69,14 +69,14 @@ struct SlotCardView: View {
                         .font(.system(size: 11, weight: .bold))
                         .foregroundStyle(usesLightContent ? SlotsColor.naranja : .white)
                         .frame(width: 24, height: 24)
-                        .background(usesLightContent ? Color.white : SlotsColor.naranja, in: Circle())
+                        .background(usesLightContent ? Color.white : SlotsColor.naranja, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
                 } else if showsHandle {
                     Image(systemName: "circle.grid.2x2.fill")
                         .font(.system(size: 9, weight: .bold))
                         .foregroundStyle(SlotsColor.tinta)
                         .frame(width: 28, height: 28)
-                        .background(usesLightContent ? Color.white.opacity(0.9) : SlotsColor.botonSecundario, in: Circle())
-                        .overlay { Circle().strokeBorder(SlotsColor.linea, lineWidth: isEmpty ? 1 : 0) }
+                        .background(usesLightContent ? Color.white.opacity(0.9) : SlotsColor.botonSecundario, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+                        .overlay { RoundedRectangle(cornerRadius: 9, style: .continuous).strokeBorder(SlotsColor.linea, lineWidth: isEmpty ? 1 : 0) }
                 } else if !isEmpty {
                     // Lápiz: abre el editor sin pasar por el menú. El toque lo recibe un botón aparte.
                     Image(systemName: "pencil")
