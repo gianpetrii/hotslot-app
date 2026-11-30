@@ -18,7 +18,6 @@ struct SettingsView: View {
     @State private var selectedTab: SettingsTab = .general
 
     @State private var accountBusy = false
-    @State private var nameDraft = ""
     @State private var languagePreference: AppLanguage? = LanguageStore.shared.preference
 
     /// La pestaña Cuenta solo aparece si Firebase está configurado.
@@ -339,14 +338,7 @@ struct SettingsView: View {
                                 }
                             }
                             SettingsRow(title: tr("Nombre y apellido"), detail: tr("Se guarda en tu cuenta de Slots.")) {
-                                HStack(spacing: 8) {
-                                    SettingsTextField(placeholder: tr("Tu nombre"), text: $nameDraft, width: 200)
-                                        .onSubmit { saveName() }
-                                    if nameDraft.trimmingCharacters(in: .whitespaces) != (profile.displayName ?? "") {
-                                        SettingsPillButton(title: tr("Guardar"), kind: .primary) { saveName() }
-                                    }
-                                }
-                                .onAppear { nameDraft = profile.displayName ?? "" }
+                                ProfileNameField(account: account, current: profile.displayName ?? "")
                             }
                             SettingsRow(title: profile.email ?? tr("Cuenta de Slots"), detail: trf("Conectada con %@", profile.provider.title)) {
                                 SettingsPillButton(title: tr("Cerrar sesión")) {
@@ -441,14 +433,6 @@ struct SettingsView: View {
         case .deviceLimit?: return tr("Llegaste al máximo de 3 dispositivos.")
         case .needsVerification?: return tr("Confirmá tu email para usar Slots.")
         case nil: return tr("Verificando…")
-        }
-    }
-
-    private func saveName() {
-        let name = nameDraft
-        Task {
-            try? await appState.account.updateDisplayName(name)
-            nameDraft = appState.account.profile?.displayName ?? ""
         }
     }
 
@@ -610,5 +594,52 @@ struct SettingsSidebarItem: View {
         }
         .buttonStyle(.plain)
         .onHover { isHovering = $0 }
+    }
+}
+
+
+/// Nombre y apellido: texto libre. Se guarda solo al salir del campo (o al cerrar Ajustes), con un tilde dentro del campo.
+private struct ProfileNameField: View {
+    let account: AccountService
+    let current: String
+    @State private var text = ""
+    @State private var saved = false
+    @FocusState private var focused: Bool
+
+    var body: some View {
+        TextField("", text: $text, prompt: Text(tr("Tu nombre")).foregroundStyle(SlotsColor.textoSecundario.opacity(0.6)))
+            .textFieldStyle(.plain)
+            .font(SettingsStyle.regular(13))
+            .foregroundStyle(SlotsColor.tinta)
+            .focused($focused)
+            .padding(.leading, 12)
+            .padding(.trailing, 34)
+            .frame(width: 230, height: 34)
+            .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(SettingsStyle.campo))
+            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(focused ? SlotsColor.naranja.opacity(0.6) : SettingsStyle.borde, lineWidth: 1))
+            .overlay(alignment: .trailing) {
+                Image(systemName: "checkmark")
+                    .font(.system(size: 11, weight: .bold))
+                    .foregroundStyle(SlotsColor.naranja)
+                    .padding(.trailing, 12)
+                    .opacity(saved ? 1 : 0)
+                    .scaleEffect(saved ? 1 : 0.6)
+            }
+            .onAppear { text = current }
+            .onSubmit { save() }
+            .onChange(of: focused) { _, isFocused in if !isFocused { save() } }
+            .onDisappear { save() }
+    }
+
+    private func save() {
+        let name = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard name != current else { return }
+        Task {
+            guard (try? await account.updateDisplayName(name)) != nil else { return }
+            text = name
+            withAnimation(.spring(response: 0.3, dampingFraction: 0.6)) { saved = true }
+            try? await Task.sleep(for: .seconds(1.6))
+            withAnimation(.easeOut(duration: 0.25)) { saved = false }
+        }
     }
 }
