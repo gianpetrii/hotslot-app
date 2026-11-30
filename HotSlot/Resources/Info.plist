@@ -32,6 +32,8 @@
 	<string>q+NPeHiBJ2ipX/KBNeHX36SkvQRJFNLnvatXUEU/XSs=</string>
 	<key>SUEnableAutomaticChecks</key>
 	<true/>
+	<key>SUScheduledCheckInterval</key>
+	<integer>86400</integer>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>NSAccessibilityUsageDescription</key>

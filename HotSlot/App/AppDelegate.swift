@@ -246,6 +246,24 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     @MainActor
     func checkForUpdates() {
         updaterController?.checkForUpdates(nil)
+        raiseUpdateWindows()
+    }
+
+    /// Las ventanas de Sparkle (hay versión nueva / ya estás al día) nacen en nivel normal y el panel
+    /// flota encima: las subimos por encima de todo lo nuestro.
+    @MainActor
+    private func raiseUpdateWindows() {
+        for delay in [0.1, 0.4, 1.0, 2.0] {
+            DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
+                for window in NSApp.windows where window.isVisible && window.styleMask.contains(.titled) {
+                    window.level = NSWindow.Level(rawValue: NSWindow.Level.floating.rawValue + 10)
+                    window.orderFrontRegardless()
+                }
+                if NSApp.windows.contains(where: { $0.isVisible && $0.level.rawValue > NSWindow.Level.floating.rawValue + 9 }) {
+                    NSApp.activate(ignoringOtherApps: true)
+                }
+            }
+        }
     }
 
     @MainActor
@@ -386,7 +404,11 @@ extension AppDelegate: SPUStandardUserDriverDelegate {
         forUpdate update: SUAppcastItem,
         state: SPUUserUpdateState
     ) {
-        guard !handleShowingUpdate, !state.userInitiated else { return }
+        if handleShowingUpdate {
+            Task { @MainActor [weak self] in self?.raiseUpdateWindows() }
+            return
+        }
+        guard !state.userInitiated else { return }
         let version = update.displayVersionString
         Task { @MainActor [weak self] in
             self?.appState?.availableUpdateVersion = version

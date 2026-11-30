@@ -9,6 +9,7 @@ struct TutorialView: View {
 
     @State private var appeared = false
     @State private var pulse = false
+    @State private var notchDropped = false
     @State private var balloonSize: CGSize = CGSize(width: 320, height: 200)
     @State private var panelFrames: [TutorialTarget: CGRect] = [:]
 
@@ -348,16 +349,26 @@ struct TutorialView: View {
         let hole = holeRect(origin: origin, step: step, screen: screen)
 
         ZStack(alignment: .topLeading) {
-            // Fondo desenfocado: el panel de muestra entero.
-            mock(origin: origin)
-                .blur(radius: 10)
-                .saturation(0.85)
-            Color(slotsHex: 0x1C140E, opacity: 0.30)
+            // Fondo desenfocado: el panel de muestra entero (en el paso del notch no hay panel: baja la barra).
+            if step?.target != .notch {
+                mock(origin: origin)
+                    .blur(radius: 10)
+                    .saturation(0.85)
+            }
+            Color(slotsHex: 0x1C140E, opacity: step?.target == .notch ? 0.5 : 0.30)
+
+            if step?.target == .notch {
+                TutorialNotchDemo(neckWidth: appState.notchNeckWidth, neckHeight: appState.notchNeckHeight, dropped: notchDropped)
+                    .frame(width: screen.width, alignment: .top)
+                    .animation(.spring(response: 0.5, dampingFraction: 0.8), value: notchDropped)
+            }
 
             if let step, let hole {
                 // Nítido solo dentro del hueco.
-                mock(origin: origin)
-                    .mask { holeMask(hole, radius: step.holeRadius) }
+                if step.target != .notch {
+                    mock(origin: origin)
+                        .mask { holeMask(hole, radius: step.holeRadius) }
+                }
 
                 focusRing(hole, radius: step.holeRadius)
 
@@ -383,6 +394,17 @@ struct TutorialView: View {
             }
         }
         .animation(.easeInOut(duration: 0.3), value: model.phase)
+        .animation(.spring(response: 0.5, dampingFraction: 0.8), value: notchDropped)
+        .onChange(of: step?.target) { _, target in
+            notchDropped = false
+            guard target == .notch else { return }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.1) { notchDropped = true }
+        }
+        .onAppear {
+            if step?.target == .notch {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1.1) { notchDropped = true }
+            }
+        }
     }
 
     private var currentStep: TutorialStep? {
@@ -431,6 +453,10 @@ struct TutorialView: View {
         if let step, step.target == .notch {
             // El notch está arriba de todo, centrado: el hueco lo rodea y el globo baja debajo.
             let width = appState.notchNeckWidth, height = appState.notchNeckHeight
+            if notchDropped {
+                let bar = TutorialNotchDemo.size(neckHeight: height)
+                return CGRect(x: screen.width / 2 - bar.width / 2 - 8, y: -8, width: bar.width + 16, height: bar.height + 16)
+            }
             return CGRect(x: screen.width / 2 - width / 2 - 8, y: -8, width: width + 16, height: height + 16)
         }
         guard let step, let frame = absolute(step.target, origin: origin) else { return nil }

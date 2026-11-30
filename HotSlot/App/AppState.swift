@@ -72,7 +72,10 @@ final class AppState {
     /// Pestaña a abrir la próxima vez que se muestren Ajustes (p. ej. tras el tour).
     var pendingSettingsTab: SettingsTab?
     /// Versión nueva encontrada en segundo plano. Sparkle no la muestra sola en apps de barra de menú.
-    var availableUpdateVersion: String?
+    var availableUpdateVersion: String? {
+        didSet { onUpdatePendingChanged?(availableUpdateVersion != nil) }
+    }
+    @ObservationIgnored var onUpdatePendingChanged: ((Bool) -> Void)?
     /// Sube cuando cambia un atajo grabado, para refrescar badges sin relanzar.
     var shortcutEpoch = 0
     /// Incrementa al cambiar biblioteca activa (animación del cuerpo del panel).

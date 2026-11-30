@@ -26,7 +26,13 @@ final class StatusBarController {
         self.statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
 
         configureButton()
+        appState.onUpdatePendingChanged = { [weak self] pending in
+            self?.updatePending = pending
+            self?.configureButton()
+        }
     }
+
+    private var updatePending = false
 
     /// Llamar al volver a `.accessory` (Ajustes/onboarding) por si el sistema ocultó el ítem.
     func refreshVisibility() {
@@ -44,7 +50,7 @@ final class StatusBarController {
         button.appearsDisabled = false
 
         if let image = Self.menuBarImage() {
-            button.image = image
+            button.image = updatePending ? Self.withUpdateDot(image) : image
         } else {
             button.title = "S"
             button.font = NSFont.systemFont(ofSize: 13, weight: .bold)
@@ -71,6 +77,23 @@ final class StatusBarController {
             return template
         }
         return nil
+    }
+
+    /// Ícono con un puntito naranja arriba a la derecha: hay una actualización esperando.
+    private static func withUpdateDot(_ base: NSImage) -> NSImage {
+        let size = base.size
+        let image = NSImage(size: size, flipped: false) { rect in
+            base.draw(in: rect)
+            NSColor.labelColor.set()
+            rect.fill(using: .sourceAtop)
+            let d: CGFloat = 6
+            let dot = NSRect(x: rect.maxX - d - 0.5, y: rect.maxY - d - 0.5, width: d, height: d)
+            NSColor(srgbRed: 1.0, green: 0.42, blue: 0.1, alpha: 1).setFill()
+            NSBezierPath(ovalIn: dot).fill()
+            return true
+        }
+        image.isTemplate = false
+        return image
     }
 
     private func buildContextMenu(includeDeveloperItems: Bool) -> NSMenu {

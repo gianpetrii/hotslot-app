@@ -2,6 +2,13 @@
 
 ## [Sin publicar]
 
+### Arreglos
+
+- El aviso de actualización (hay versión nueva / ya estás al día) aparece siempre por delante del panel.
+- Un puntito naranja en el ícono de la barra de menú indica que hay una actualización esperando.
+- La búsqueda automática de actualizaciones queda fijada en una vez por día.
+- En el tutorial, el paso del notch muestra cómo baja la barra con tus slots.
+
 ### Idioma
 
 - La app está en español e inglés. Al primer arranque usa el idioma del sistema (inglés si no es español) y se puede cambiar en Ajustes › General › Idioma (Automático, Español o English).

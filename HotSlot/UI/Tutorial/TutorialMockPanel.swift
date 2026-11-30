@@ -147,7 +147,7 @@ struct TutorialWrapLayout: Layout {
 
 // MARK: - Datos de muestra (solo en memoria)
 
-private struct SampleSlot {
+struct SampleSlot {
     enum Look { case flyer, paper, dark }
     let index: Int
     let kind: String
@@ -156,7 +156,7 @@ private struct SampleSlot {
     let shortcut: String
 }
 
-private let sampleSlots: [Int: SampleSlot] = [
+let sampleSlots: [Int: SampleSlot] = [
     1: SampleSlot(index: 1, kind: tr("Imagen"), title: tr("Flyer\nExpo"), look: .flyer, shortcut: "⌘⇧A"),
     2: SampleSlot(index: 2, kind: "meet.google.com", title: tr("Link de la reunión"), look: .paper, shortcut: "⌘⇧S"),
     3: SampleSlot(index: 3, kind: tr("Texto"), title: tr("Respuesta presupuesto"), look: .paper, shortcut: "⌘⇧D"),
@@ -407,7 +407,7 @@ struct TutorialContextMenu: View {
 
 // MARK: - Card de muestra
 
-private struct MockSlotCard: View {
+struct MockSlotCard: View {
     let slot: SampleSlot
 
     var body: some View {
@@ -479,5 +479,68 @@ private struct MockSlotCard: View {
                 startPoint: .top, endPoint: .bottom
             )
         }
+    }
+}
+
+
+// MARK: - Barra del notch de muestra
+
+/// La barra del notch como en la app: resplandor, y después baja con cuatro slots y las bibliotecas.
+struct TutorialNotchDemo: View {
+    let neckWidth: CGFloat
+    let neckHeight: CGFloat
+    let dropped: Bool
+
+    static func size(neckHeight: CGFloat) -> CGSize {
+        CGSize(width: NotchShelfMetrics.contentWidth, height: NotchShelfMetrics.contentHeight + neckHeight)
+    }
+
+    var body: some View {
+        let size = Self.size(neckHeight: neckHeight)
+        let shape = NotchGlassShape(neckWidth: neckWidth, neckHeight: neckHeight)
+        ZStack(alignment: .top) {
+            // Resplandor alrededor del notch mientras «espera».
+            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .stroke(SlotsColor.naranja.opacity(0.9), lineWidth: 10)
+                .blur(radius: 9)
+                .frame(width: neckWidth + 6, height: neckHeight + 3)
+                .frame(width: size.width, height: size.height, alignment: .top)
+                .opacity(dropped ? 0 : 1)
+
+            ZStack(alignment: .top) {
+                shape.fill(Color(slotsHex: 0xF6F3EF, opacity: 0.94))
+                VStack(alignment: .leading, spacing: NotchShelfMetrics.sectionGap) {
+                    HStack(spacing: NotchShelfMetrics.gap) {
+                        ForEach([3, 2, 4, 5], id: \.self) { index in
+                            MockSlotCard(slot: sampleSlots[index]!)
+                                .frame(width: NotchShelfMetrics.tileWidth, height: NotchShelfMetrics.tileHeight)
+                        }
+                        RoundedRectangle(cornerRadius: NotchShelfMetrics.tileCorner, style: .continuous)
+                            .strokeBorder(SlotsColor.tinta.opacity(0.25), style: StrokeStyle(lineWidth: 1.5, dash: [5, 4]))
+                            .overlay(Image(systemName: "plus").font(.system(size: 18, weight: .medium)).foregroundStyle(SlotsColor.tinta.opacity(0.5)))
+                            .frame(width: NotchShelfMetrics.tileWidth, height: NotchShelfMetrics.tileHeight)
+                    }
+                    HStack(spacing: SlotsSpace.s) {
+                        ForEach([tr("Trabajo"), tr("Personal"), tr("Ideas")].indices, id: \.self) { i in
+                            Text([tr("Trabajo"), tr("Personal"), tr("Ideas")][i])
+                                .font(SettingsStyle.medium(13))
+                                .foregroundStyle(i == 0 ? Color.white : SlotsColor.tinta)
+                                .padding(.horizontal, 14)
+                                .frame(height: SlotsRadius.controlAlto)
+                                .background(Capsule(style: .continuous).fill(i == 0 ? SlotsColor.tinta : Color.white))
+                        }
+                    }
+                }
+                .padding(.top, neckHeight + NotchShelfMetrics.padVertical)
+                .frame(width: size.width - NotchShelfMetrics.pad * 2, height: size.height, alignment: .top)
+            }
+            .frame(width: size.width, height: size.height)
+            .clipShape(shape)
+            .shadow(color: Color(slotsHex: 0x462D14, opacity: 0.30), radius: 18, y: 8)
+            .offset(y: dropped ? 0 : -(size.height + 40))
+            .opacity(dropped ? 1 : 0)
+        }
+        .frame(width: size.width, height: size.height, alignment: .top)
+        .allowsHitTesting(false)
     }
 }
