@@ -2,6 +2,11 @@ import XCTest
 @testable import HotSlot
 
 final class ClipItemTests: XCTestCase {
+    override func setUp() {
+        super.setUp()
+        LanguageStore.shared.language = .es
+    }
+
     func testCodableRoundTrip() throws {
         let item = ClipItem(
             content: .text("Hola HotSlot"),

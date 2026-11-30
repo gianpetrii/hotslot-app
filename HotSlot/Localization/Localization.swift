@@ -19,7 +19,7 @@ enum AppLanguage: String, CaseIterable {
 final class LanguageStore: @unchecked Sendable {
     static let shared = LanguageStore()
 
-    private(set) var language: AppLanguage
+    internal(set) var language: AppLanguage
 
     /// `nil` = seguir el idioma del sistema.
     var preference: AppLanguage? { AppSettings.load().language.flatMap(AppLanguage.init(rawValue:)) }
