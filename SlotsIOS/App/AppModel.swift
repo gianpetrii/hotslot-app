@@ -9,6 +9,7 @@ final class AppModel {
     init() {
         #if DEBUG
         DebugSampleData.loadIfRequested(into: store)
+        DebugSampleData.loadScreenshotsIfRequested(into: store)
         #endif
     }
 

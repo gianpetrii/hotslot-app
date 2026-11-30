@@ -149,8 +149,12 @@ struct OnboardingView: View {
                 quickRow("button.horizontal.top.press", "Botón de Acción", "En los iPhone que lo tienen")
                 quickRow("switch.2", "Centro de Control", "Y botones de la pantalla de bloqueo")
                 quickRow("square.grid.2x2", "Widgets", "Tocá un slot para copiarlo")
+                quickRow("clock.arrow.circlepath", "Historial", "Un atajo guarda lo que copiás")
             }
-            actionPill("Ver cómo configurarlo", icon: "questionmark.circle") { showGuide = true }
+            HStack(spacing: SlotsSpace.s) {
+                actionPill("Agregar el atajo", icon: "plus.circle") { UIApplication.shared.open(HistoryShortcut.url) }
+                actionPill("Ver cómo configurarlo", icon: "questionmark.circle") { showGuide = true }
+            }
             Spacer(minLength: 0)
         }
     }

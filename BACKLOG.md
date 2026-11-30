@@ -297,6 +297,10 @@ Implementar a futuro: telemetría, licencia/compra universal (StoreKit 2), tecla
 
 Onboarding de iPhone (hecho el recorrido de tres pantallas: Tus slots, Un permiso y listo, Abrí Slots más rápido; se repite desde Ajustes). Pendiente: probar en el iPhone que la fila «Pegar desde otras apps» aparece en Ajustes tras «Probar pegado», y ofrecer la tarjeta de respaldo la primera vez que se pega. Idea acordada: incluir un paso para evitar el aviso «Permitir pegar» de iOS. Idea acordada: la primera vez que la persona usa un botón que lee el portapapeles («Usar», «Guardar como slot», «Pegar portapapeles», «Reemplazar con el portapapeles»), mostrar una tarjeta propia que explique el aviso y la lleve a Ajustes (`UIApplication.openSettingsURLString`) para elegir «Pegar desde otras apps › Permitir». No hay API para leer ese ajuste ni para cambiarlo desde la app; la fila de Ajustes puede aparecer solo después de la primera lectura. Sin cambiar el diseño de los botones.
 
+Historial de iPhone (hecho, pendiente de probar en dispositivo): «Guardar en el historial» por Tocar atrás, Botón de Acción, Centro de Control y Atajos, y el botón de la hoja. Dudas a verificar en el iPhone: que el atajo pueda leer el portapapeles sin abrir la app (si iOS lo bloquea en segundo plano, hay que abrir la app un instante) y que con «Permitir» en Ajustes no aparezca el aviso. Después: archivos en el historial.
+
+Guardar desde la hoja de compartir (pendiente): con el atajo de Atajos falló para links (la «Entrada del atajo» de tipo URL se cuelga al convertirse a archivo o texto). Camino previsto: una extensión de compartir propia (Slots en la fila de apps) que reciba texto, links e imágenes sin pasar por las conversiones de Atajos. Mientras tanto el atajo usa «Obtener portapapeles».
+
 Falta testear en dispositivo:
 
 - Sync Mac ↔ iPhone en ambos sentidos (texto, imagen y archivo «Solo en otro dispositivo»), con el Mac instalado desde el DMG (Producción).

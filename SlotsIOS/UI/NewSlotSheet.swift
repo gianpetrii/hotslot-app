@@ -12,6 +12,8 @@ struct NewSlotSheet: View {
         var useClipboard = false
         /// Desde la card «Nuevo slot»: siempre agrega uno al final, sin llenar un hueco.
         var atEnd = false
+        /// Contenido ya elegido (por ejemplo, un ítem del historial).
+        var prefill: ClipContent?
     }
 
     enum Kind: String, CaseIterable, Identifiable {
@@ -277,7 +279,15 @@ struct NewSlotSheet: View {
     private func setUp() {
         libraryId = request.slotId.flatMap { model.store.slot(id: $0)?.libraryId } ?? model.activeLibraryId
         clipboardAvailable = ClipboardReader.hasContent
-        if request.useClipboard { useClipboard() }
+        if let prefill = request.prefill {
+            switch prefill {
+            case .text(let string): kind = .text; text = string
+            case .image: kind = .image; attachment = prefill
+            case .file: kind = .file; attachment = prefill
+            }
+        } else if request.useClipboard {
+            useClipboard()
+        }
     }
 
     /// Acá sí se lee el portapapeles: lo pidió la persona. El tipo se detecta solo.

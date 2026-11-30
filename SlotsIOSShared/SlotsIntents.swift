@@ -208,3 +208,81 @@ struct CopySlotFromWidgetIntent: AppIntent {
         return .result()
     }
 }
+
+/// «Guardar en el historial»: guarda en el historial de Slots lo que recibe.
+/// iOS no deja que una app lea el portapapeles en segundo plano, pero Atajos sí. Por eso se usa en un atajo:
+/// «Obtener portapapeles» y después esta acción. Ese atajo se asigna a Tocar atrás o al Botón de Acción.
+struct SaveClipboardToHistoryIntent: AppIntent {
+    static let title: LocalizedStringResource = "Guardar en el historial"
+    static let description = IntentDescription("Guarda en el historial de Slots lo que le pases, por ejemplo el portapapeles. Usalo después de «Obtener portapapeles».")
+
+    /// Solo imagen y texto: si se acepta también «URL», Atajos intenta descargar la página del link
+    /// (y pide permiso para cargar contenido de internet) en vez de pasar la dirección como texto.
+    @Parameter(title: "Contenido", supportedContentTypes: [.image, .plainText])
+    var content: IntentFile?
+
+    /// Texto o link. Es el camino confiable para los links: Atajos convierte un link a texto con su dirección.
+    @Parameter(title: "Texto")
+    var text: String?
+
+    static var parameterSummary: some ParameterSummary {
+        Summary("Guardar \(\.$text) en el historial") {
+            \.$content
+        }
+    }
+
+    init() {}
+
+    @MainActor
+    func perform() async throws -> some IntentResult {
+        let result: ClipboardHistory.CaptureResult
+        var detail = ""
+        let typed = text?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        let isImageFile = content?.type?.conforms(to: .image) == true
+        if let content, isImageFile {
+            // Una imagen siempre gana: algunos tipos se convierten también a texto («Imagen»).
+            detail = "imagen, \(content.data.count) bytes"
+            result = ClipboardHistory.save(data: content.data, isImage: true)
+        } else if !typed.isEmpty {
+            detail = "texto, \(typed.count) caracteres"
+            result = ClipboardHistory.save(data: Data(typed.utf8), isImage: false)
+        } else if let content {
+            var data = content.data
+            if ClipboardHistory.text(from: data) == nil {
+                if let url = content.fileURL, !url.isFileURL {
+                    data = Data(url.absoluteString.utf8)
+                } else if let fileURL = content.fileURL, let local = try? Data(contentsOf: fileURL) {
+                    data = local
+                }
+            }
+            detail = "archivo \(content.type?.identifier ?? "sin tipo"), \(content.data.count) bytes"
+            result = ClipboardHistory.save(data: data, isImage: false)
+        } else {
+            // Sin nada, intenta leer el portapapeles: solo funciona con Slots en primer plano.
+            result = ClipboardHistory.capture()
+            detail = "no llegó texto ni archivo: revisá que la acción tenga el Portapapeles en «Texto»"
+        }
+        // Al guardar no se muestra nada propio: Atajos ya avisa con el nombre del atajo. Solo se informa si falló.
+        switch result {
+        case .saved, .duplicate: return .result()
+        case .empty: throw HistoryError.empty(detail)
+        case .sensitive: throw HistoryError.sensitive
+        }
+    }
+}
+
+enum HistoryError: Error, CustomLocalizedStringResourceConvertible {
+    case empty(String), sensitive
+
+    var localizedStringResource: LocalizedStringResource {
+        switch self {
+        case .empty(let detail): return "No hay nada copiado para guardar. (\(detail))"
+        case .sensitive: return "No se guardó: es contenido sensible."
+        }
+    }
+}
+
+/// Atajo ya armado para guardar el portapapeles en el historial. La persona lo agrega con un toque.
+enum HistoryShortcut {
+    static let url = URL(string: "https://www.icloud.com/shortcuts/bb77e1387c6e40509dda27eb12939e91")!
+}

@@ -19,5 +19,14 @@ struct SlotsShortcuts: AppShortcutsProvider {
             shortTitle: "Copiar slot",
             systemImageName: "doc.on.doc"
         )
+        AppShortcut(
+            intent: SaveClipboardToHistoryIntent(),
+            phrases: [
+                "Guardar en el historial de \(.applicationName)",
+                "Guardar lo copiado en \(.applicationName)",
+            ],
+            shortTitle: "Guardar en el historial",
+            systemImageName: "clock.arrow.circlepath"
+        )
     }
 }

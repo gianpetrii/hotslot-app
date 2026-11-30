@@ -6,6 +6,8 @@ struct SettingsSheet: View {
     @Environment(\.dismiss) private var dismiss
     @AppStorage("confirmLibraryDelete") private var confirmLibraryDelete = true
     @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding = true
+    @AppStorage(ClipboardHistory.limitKey, store: ClipboardHistory.defaults) private var historyLimit = ClipboardHistory.defaultLimit
+    @AppStorage(ClipboardHistory.skipSensitiveKey, store: ClipboardHistory.defaults) private var skipSensitive = false
     @State private var iCloudStatus = "Comprobando…"
 
     private static let privacyURL = URL(string: "https://hotslot-app.vercel.app/privacy.html")!
@@ -47,6 +49,37 @@ struct SettingsSheet: View {
                     rowButton("Abrir Ajustes de Slots", icon: "gearshape") {
                         if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
                     }
+                }
+
+                section("Historial", caption: "Lo que guardás del portapapeles de este iPhone. No se sincroniza y es independiente del historial del Mac.") {
+                    guide(
+                        icon: "clock.arrow.circlepath",
+                        title: "Guardar lo que copiás",
+                        steps: [
+                            "Tocá «Agregar el atajo a Atajos» (abajo) y confirmá. Si preferís armarlo vos: en Atajos tocá «+» y buscá «Obtener portapapeles».",
+                            "Agregá debajo la acción «Guardar en el historial» de Slots y poné «Portapapeles» como contenido.",
+                            "Ponele un nombre claro, por ejemplo «Guardar en el historial de Slots», y asignalo a Tocar atrás o al Botón de Acción (Ajustes › Accesibilidad › Tocar › Tocar atrás).",
+                            "También podés agregarlo al Centro de Control con el control «Atajos» de iOS.",
+                            "Para usarlo: copiá en cualquier app y tocá dos veces la tapa. Guarda sin abrir Slots y sin avisos.",
+                        ]
+                    )
+                    rowButton("Agregar el atajo a Atajos", icon: "plus.circle") { UIApplication.shared.open(HistoryShortcut.url) }
+                    Stepper("Límite: \(historyLimit) ítems", value: $historyLimit, in: 10...200, step: 10)
+                        .slotsText(15)
+                        .foregroundStyle(SlotsColor.tinta)
+                        .padding(SlotsSpace.m)
+                        .background(.white, in: RoundedRectangle(cornerRadius: SlotsRadius.card, style: .continuous))
+                        .onChange(of: historyLimit) { _, _ in ClipboardHistory.enforceLimit() }
+                    Toggle(isOn: $skipSensitive) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Ignorar contenido sensible").slotsText(15).foregroundStyle(SlotsColor.tinta)
+                            Text("No guarda lo que un administrador de contraseñas marca como oculto.")
+                                .slotsText(13, medium: false).foregroundStyle(SlotsColor.textoSecundario)
+                        }
+                    }
+                    .tint(SlotsColor.naranja)
+                    .padding(SlotsSpace.m)
+                    .background(.white, in: RoundedRectangle(cornerRadius: SlotsRadius.card, style: .continuous))
                 }
 
                 section("Abrir Slots más rápido", caption: "iPhone no permite gestos propios, pero podés usar los de iOS.") {

@@ -28,6 +28,7 @@ struct SlotsScreen: View {
     // Renombrar un slot desde el menú.
     @State private var renameRequest: RenameRequest?
     @State private var viewingSlot: SlotRecord?
+    @State private var showHistory = false
     @AppStorage("confirmLibraryDelete") private var confirmLibraryDelete = true
     @State private var newSlot: NewSlotSheet.Request?
     @State private var editSlot: EditSlotSheet.Request?
@@ -120,6 +121,7 @@ struct SlotsScreen: View {
         .sheet(isPresented: $showNewLibrary) { NewLibrarySheet() }
         .sheet(isPresented: $showSettings) { SettingsSheet() }
         .sheet(item: $renameRequest) { request in renameSheet(for: request) }
+        .sheet(isPresented: $showHistory) { HistorySheet() }
         .sheet(item: $viewingSlot) { slot in
             SlotContentSheet(slot: slot) { _ = model.copy(slot) }
         }
@@ -161,6 +163,16 @@ struct SlotsScreen: View {
                 .onTapGesture { if !isEditing, let library = activeLibrary { renameRequest = .library(library) } }
                 .accessibilityAction(named: "Renombrar biblioteca") { if let library = activeLibrary { renameRequest = .library(library) } }
             Spacer(minLength: SlotsSpace.s)
+            if !isEditing {
+                Button { showHistory = true } label: {
+                    Image(systemName: "clock.arrow.circlepath")
+                        .font(.system(size: 17, weight: .medium))
+                        .foregroundStyle(SlotsColor.tinta)
+                        .frame(width: 48, height: 48)
+                        .background(SlotsColor.botonSecundario, in: Circle())
+                }
+                .accessibilityLabel("Historial")
+            }
             if isEditing {
                 Button { showSettings = true } label: {
                     Image(systemName: "gearshape")
