@@ -177,7 +177,7 @@ struct SettingsSwitch: View {
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(.isButton)
-        .accessibilityValue(isOn ? "Activado" : "Desactivado")
+        .accessibilityValue(isOn ? tr("Activado") : tr("Desactivado"))
     }
 }
 
@@ -296,7 +296,7 @@ struct SettingsPermissionChip: View {
         if granted {
             HStack(spacing: 6) {
                 Circle().fill(SlotsColor.naranja).frame(width: 6, height: 6)
-                Text("Concedido")
+                Text(tr("Concedido"))
                     .font(SettingsStyle.medium(13))
                     .foregroundStyle(SlotsColor.tinta)
             }
@@ -305,7 +305,7 @@ struct SettingsPermissionChip: View {
             .background(Capsule(style: .continuous).fill(SettingsStyle.opciones))
         } else {
             Button { action?() } label: {
-                Text("Dar permiso")
+                Text(tr("Dar permiso"))
                     .font(SettingsStyle.medium(13))
                     .foregroundStyle(.white)
                     .padding(.horizontal, 14)

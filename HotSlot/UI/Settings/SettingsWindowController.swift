@@ -47,7 +47,7 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
                 backing: .buffered,
                 defer: false
             )
-            settingsWindow.title = "Ajustes de \(BrandDisplay.name)"
+            settingsWindow.title = trf("Ajustes de %@", BrandDisplay.name)
             settingsWindow.isReleasedWhenClosed = false
             settingsWindow.delegate = self
             settingsWindow.level = NSWindow.Level(rawValue: NSWindow.Level.floating.rawValue + 2)

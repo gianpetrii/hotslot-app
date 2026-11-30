@@ -157,11 +157,11 @@ private struct SampleSlot {
 }
 
 private let sampleSlots: [Int: SampleSlot] = [
-    1: SampleSlot(index: 1, kind: "Imagen", title: "Flyer\nExpo", look: .flyer, shortcut: "⌘⇧A"),
-    2: SampleSlot(index: 2, kind: "meet.google.com", title: "Link de la reunión", look: .paper, shortcut: "⌘⇧S"),
-    3: SampleSlot(index: 3, kind: "Texto", title: "Respuesta presupuesto", look: .paper, shortcut: "⌘⇧D"),
+    1: SampleSlot(index: 1, kind: tr("Imagen"), title: tr("Flyer\nExpo"), look: .flyer, shortcut: "⌘⇧A"),
+    2: SampleSlot(index: 2, kind: "meet.google.com", title: tr("Link de la reunión"), look: .paper, shortcut: "⌘⇧S"),
+    3: SampleSlot(index: 3, kind: tr("Texto"), title: tr("Respuesta presupuesto"), look: .paper, shortcut: "⌘⇧D"),
     4: SampleSlot(index: 4, kind: "Color", title: "#E2501D", look: .dark, shortcut: "⌘⇧Q"),
-    5: SampleSlot(index: 5, kind: "Texto", title: "Gracias por escribir", look: .paper, shortcut: "⌘⇧W"),
+    5: SampleSlot(index: 5, kind: tr("Texto"), title: tr("Gracias por escribir"), look: .paper, shortcut: "⌘⇧W"),
 ]
 
 private struct SampleHistoryRow: Identifiable {
@@ -171,12 +171,12 @@ private struct SampleHistoryRow: Identifiable {
 }
 
 private let sampleHistory: [SampleHistoryRow] = [
-    SampleHistoryRow(title: "meet.google.com/abc-defg-hij", detail: "Link · hace 2 min"),
-    SampleHistoryRow(title: "Hola Lucía, te paso el presupuesto con los cambios que hablamos.", detail: "Texto · hace 9 min"),
-    SampleHistoryRow(title: "#E2501D", detail: "Color · hace 21 min"),
-    SampleHistoryRow(title: "Gracias por escribir, te respondo en el día.", detail: "Texto · hace 1 h"),
-    SampleHistoryRow(title: "flyer-expo-2026.png", detail: "Imagen · hace 3 h"),
-    SampleHistoryRow(title: "Av. Santa Fe 3253, Palermo", detail: "Texto · ayer"),
+    SampleHistoryRow(title: "meet.google.com/abc-defg-hij", detail: tr("Link · hace 2 min")),
+    SampleHistoryRow(title: tr("Hola Lucía, te paso el presupuesto con los cambios que hablamos."), detail: tr("Texto · hace 9 min")),
+    SampleHistoryRow(title: "#E2501D", detail: tr("Color · hace 21 min")),
+    SampleHistoryRow(title: tr("Gracias por escribir, te respondo en el día."), detail: tr("Texto · hace 1 h")),
+    SampleHistoryRow(title: "flyer-expo-2026.png", detail: tr("Imagen · hace 3 h")),
+    SampleHistoryRow(title: "Av. Santa Fe 3253, Palermo", detail: tr("Texto · ayer")),
 ]
 
 // MARK: - Panel de muestra
@@ -233,7 +233,7 @@ struct TutorialMockPanel: View {
                     .font(.system(size: 14, weight: .medium))
                     .foregroundStyle(SlotsColor.tinta)
             }
-            Text("Buscar en slots e historial")
+            Text(tr("Buscar en slots e historial"))
                 .font(SlotsFont.textoUI)
                 .foregroundStyle(SlotsColor.textoSecundario)
             Spacer(minLength: 0)
@@ -294,11 +294,11 @@ struct TutorialMockPanel: View {
     private var history: some View {
         VStack(alignment: .leading, spacing: SlotsSpace.s) {
             HStack {
-                Text("Historial")
+                Text(tr("Historial"))
                     .font(SlotsFont.tituloHistorial)
                     .foregroundStyle(SlotsColor.tinta)
                 Spacer()
-                Text("Arrastrá a un slot")
+                Text(tr("Arrastrá a un slot"))
                     .font(SlotsFont.etiqueta)
                     .foregroundStyle(SlotsColor.textoSecundario)
             }
@@ -329,7 +329,7 @@ struct TutorialMockPanel: View {
         HStack(spacing: SlotsSpace.m) {
             HStack(spacing: SlotsSpace.s) {
                 LibraryPillLabel(name: "Trabajo", count: 5, isActive: true)
-                LibraryPillLabel(name: "Música", count: 4, isActive: false)
+                LibraryPillLabel(name: tr("Música"), count: 4, isActive: false)
                 LibraryPillLabel(name: "Personal", count: 3, isActive: false)
                 Image(systemName: "plus")
                     .font(.system(size: 16, weight: .medium))
@@ -340,7 +340,7 @@ struct TutorialMockPanel: View {
             .tutorialTarget(.pills)
             Spacer(minLength: 0)
             HStack(spacing: 0) {
-                Text("Guardar portapapeles")
+                Text(tr("Guardar portapapeles"))
                     .font(SlotsFont.textoUI)
                     .foregroundStyle(.white)
                     .padding(.leading, 20)
@@ -364,10 +364,10 @@ struct TutorialMockPanel: View {
 /// Muestra del menú de clic derecho: es el menú real, dibujado a mano.
 struct TutorialContextMenu: View {
     private let items: [(String, Bool)] = [
-        ("Renombrar…", false),
-        ("Color de fondo", true),
-        ("Reemplazar con el portapapeles", false),
-        ("Mover a…", true),
+        (tr("Renombrar…"), false),
+        (tr("Color de fondo"), true),
+        (tr("Reemplazar con el portapapeles"), false),
+        (tr("Mover a…"), true),
     ]
 
     var body: some View {
@@ -386,7 +386,7 @@ struct TutorialContextMenu: View {
             }
             Rectangle().fill(SlotsColor.tinta.opacity(0.1)).frame(height: 1).padding(.vertical, 4)
             HStack {
-                Text("Vaciar slot")
+                Text(tr("Vaciar slot"))
                 Spacer()
             }
             .font(SettingsStyle.regular(13))
@@ -432,9 +432,9 @@ private struct MockSlotCard: View {
                 if slot.look == .flyer {
                     VStack(alignment: .leading, spacing: 4) {
                         Spacer(minLength: 0)
-                        Text("EXPO DISEÑO 26").font(SettingsStyle.medium(12)).foregroundStyle(.white.opacity(0.85))
-                        Text("14—16\nNOV").font(SettingsStyle.medium(34)).tracking(-1.2).foregroundStyle(.white)
-                        Text("PALERMO, CABA\n18 A 22 H\nENTRADA LIBRE").font(SettingsStyle.regular(11)).foregroundStyle(.white.opacity(0.85))
+                        Text(tr("EXPO DISEÑO 26")).font(SettingsStyle.medium(12)).foregroundStyle(.white.opacity(0.85))
+                        Text(tr("14—16\nNOV")).font(SettingsStyle.medium(34)).tracking(-1.2).foregroundStyle(.white)
+                        Text(tr("PALERMO, CABA\n18 A 22 H\nENTRADA LIBRE")).font(SettingsStyle.regular(11)).foregroundStyle(.white.opacity(0.85))
                         Spacer(minLength: 0)
                     }
                     .padding(.top, 8)

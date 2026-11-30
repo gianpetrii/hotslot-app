@@ -127,7 +127,7 @@ struct NotchShelfView: View {
                 }
 
                 NotchPageButton(systemImage: "plus", isEnabled: libraryDrag == nil, pointer: pointer, action: onNewLibrary)
-                    .help("Nueva biblioteca")
+                    .help(tr("Nueva biblioteca"))
 
                 openPanelButton
             }
@@ -459,7 +459,7 @@ private struct NotchNewSlotTile: View {
             VStack(spacing: 6) {
                 Image(systemName: "plus")
                     .font(.system(size: 16, weight: .semibold))
-                Text("Nuevo slot")
+                Text(tr("Nuevo slot"))
                     .font(.custom("InterTight-Medium", size: 14))
             }
             .foregroundStyle(SlotsColor.textoSecundario)
@@ -478,7 +478,7 @@ private struct NotchNewSlotTile: View {
         .slotsHoverLift(isHovering, scales: true)
         .animation(.easeOut(duration: 0.16), value: isHovering)
         .pointerHover(pointer, isHovering: $isHovering)
-        .help("Guarda el portapapeles en un slot nuevo")
+        .help(tr("Guarda el portapapeles en un slot nuevo"))
     }
 }
 
@@ -526,12 +526,12 @@ private struct NotchShelfLibraryPill: View {
             }
             // Mismas acciones que el menú de la pill en el panel; reordenar con «Mover» en lugar de arrastrar.
             .contextMenu {
-                Button("Renombrar…", action: onRename)
-                if let onMoveLeft { Button("Mover a la izquierda", action: onMoveLeft) }
-                if let onMoveRight { Button("Mover a la derecha", action: onMoveRight) }
+                Button(tr("Renombrar…"), action: onRename)
+                if let onMoveLeft { Button(tr("Mover a la izquierda"), action: onMoveLeft) }
+                if let onMoveRight { Button(tr("Mover a la derecha"), action: onMoveRight) }
                 if let onDelete {
                     Divider()
-                    Button("Eliminar «\(name)»…", role: .destructive, action: onDelete)
+                    Button(trf("Eliminar «%@»…", name), role: .destructive, action: onDelete)
                 }
             }
     }
@@ -598,7 +598,7 @@ private struct NotchShelfTile: View {
                             .modifier(SlotReadableText(onDark: prefersLight))
                     } else if !hasContent {
                         // Sin botón de guardar: el clic en un slot vacío guarda el portapapeles.
-                        Text("Clic para guardar el portapapeles")
+                        Text(tr("Clic para guardar el portapapeles"))
                             .font(SlotsFont.etiqueta)
                             .foregroundStyle(SlotsColor.textoSecundario)
                             .lineLimit(2)
@@ -607,7 +607,7 @@ private struct NotchShelfTile: View {
 
                     Spacer(minLength: 0)
 
-                    Text(isCopied ? "Copiado" : SlotCardCopy.visibleCardTitle(for: slot))
+                    Text(isCopied ? tr("Copiado") : SlotCardCopy.visibleCardTitle(for: slot))
                         .font(.custom("InterTight-Medium", size: 14))
                         .foregroundStyle(titleColor)
                         .lineLimit(1)

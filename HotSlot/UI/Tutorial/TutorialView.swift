@@ -85,7 +85,7 @@ struct TutorialView: View {
                         .tracking(-4.8)
                         .foregroundStyle(SlotsColor.tinta)
                 }
-                Text("Bienvenido")
+                Text(tr("Bienvenido"))
                     .font(SettingsStyle.medium(28))
                     .foregroundStyle(SlotsColor.textoTerciario)
                     .opacity(popup ? 0 : 1)
@@ -114,15 +114,15 @@ struct TutorialView: View {
 
     private var popupCard: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Primera vez en Slots")
+            Text(tr("Primera vez en Slots"))
                 .font(SettingsStyle.medium(12))
                 .foregroundStyle(SlotsColor.textoSecundario)
-            Text("¿Te mostramos cómo funciona?")
+            Text(tr("¿Te mostramos cómo funciona?"))
                 .font(SettingsStyle.medium(30))
                 .tracking(-1.05)
                 .foregroundStyle(SlotsColor.tinta)
                 .fixedSize(horizontal: false, vertical: true)
-            Text("Un recorrido de \(model.stepCount) pasos con slots de ejemplo. Al terminar los sacamos y tu panel queda vacío para empezar.")
+            Text(trf("Un recorrido de %lld pasos con slots de ejemplo. Al terminar los sacamos y tu panel queda vacío para empezar.", model.stepCount))
                 .font(SettingsStyle.regular(15))
                 .foregroundStyle(SlotsColor.textoTerciario)
                 .lineSpacing(3)
@@ -131,7 +131,7 @@ struct TutorialView: View {
             VStack(spacing: 8) {
                 Button { model.startTour() } label: {
                     HStack(spacing: 8) {
-                        Text("Recorrido rápido")
+                        Text(tr("Recorrido rápido"))
                             .font(SettingsStyle.medium(16))
                             .foregroundStyle(.white)
                         Spacer()
@@ -152,7 +152,7 @@ struct TutorialView: View {
 
                 Button { model.close() } label: {
                     HStack {
-                        Text("Manos a la obra")
+                        Text(tr("Manos a la obra"))
                             .font(SettingsStyle.medium(16))
                             .foregroundStyle(SlotsColor.tinta)
                         Spacer()
@@ -168,7 +168,7 @@ struct TutorialView: View {
             }
             .padding(.top, 4)
 
-            Text("Podés verlo cuando quieras desde Ajustes › General.")
+            Text(tr("Podés verlo cuando quieras desde Ajustes › General."))
                 .font(SettingsStyle.regular(12))
                 .foregroundStyle(SlotsColor.textoSecundario)
                 .frame(maxWidth: .infinity)
@@ -268,29 +268,29 @@ struct TutorialView: View {
     private var permissionCard: some View {
         setupCard(
             icon: "lock.open",
-            eyebrow: "Un permiso y listo",
-            title: "Para pegar en cualquier app",
-            text: "macOS te pide habilitar Accesibilidad. Slots solo la usa para pegar lo que elegís en la app que tenés abierta."
+            eyebrow: tr("Un permiso y listo"),
+            title: tr("Para pegar en cualquier app"),
+            text: tr("macOS te pide habilitar Accesibilidad. Slots solo la usa para pegar lo que elegís en la app que tenés abierta.")
         ) {
             VStack(spacing: 8) {
                 if model.permissionGranted {
                     HStack(spacing: 8) {
                         Circle().fill(SlotsColor.naranja).frame(width: 8, height: 8)
-                        Text("Permiso concedido")
+                        Text(tr("Permiso concedido"))
                             .font(SettingsStyle.medium(14))
                             .foregroundStyle(SlotsColor.tinta)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.bottom, 2)
-                    primaryPill("Seguir") { model.close() }
+                    primaryPill(tr("Seguir")) { model.close() }
                 } else {
-                    primaryPill("Permitir Accesibilidad", arrow: true) { model.requestPermission?() }
-                    secondaryPill("Ahora no") { model.close() }
+                    primaryPill(tr("Permitir Accesibilidad"), arrow: true) { model.requestPermission?() }
+                    secondaryPill(tr("Ahora no")) { model.close() }
                 }
             }
             .padding(.top, 4)
 
-            Text("Podés darlo después en Ajustes › Permisos.")
+            Text(tr("Podés darlo después en Ajustes › Permisos."))
                 .font(SettingsStyle.regular(12))
                 .foregroundStyle(SlotsColor.textoSecundario)
                 .frame(maxWidth: .infinity)
@@ -301,12 +301,12 @@ struct TutorialView: View {
     private var privacyCard: some View {
         setupCard(
             icon: "chart.bar",
-            eyebrow: "Opcional",
-            title: "Ayudanos a mejorar",
-            text: "Si querés, compartí datos de uso anónimos: qué funciones se usan y con qué frecuencia. Nunca enviamos lo que copiás, nombres de archivos, bibliotecas o slots, ni quién sos."
+            eyebrow: tr("Opcional"),
+            title: tr("Ayudanos a mejorar"),
+            text: tr("Si querés, compartí datos de uso anónimos: qué funciones se usan y con qué frecuencia. Nunca enviamos lo que copiás, nombres de archivos, bibliotecas o slots, ni quién sos.")
         ) {
             HStack {
-                Text("Compartir uso anónimo")
+                Text(tr("Compartir uso anónimo"))
                     .font(SettingsStyle.medium(15))
                     .foregroundStyle(SlotsColor.tinta)
                 Spacer()
@@ -317,9 +317,9 @@ struct TutorialView: View {
             .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(SlotsColor.teclaFondo))
             .padding(.top, 4)
 
-            primaryPill("Listo") { model.close() }
+            primaryPill(tr("Listo")) { model.close() }
 
-            Text("Está apagado y lo cambiás cuando quieras en Ajustes › General › Privacidad.")
+            Text(tr("Está apagado y lo cambiás cuando quieras en Ajustes › General › Privacidad."))
                 .font(SettingsStyle.regular(12))
                 .foregroundStyle(SlotsColor.textoSecundario)
                 .multilineTextAlignment(.center)
@@ -464,7 +464,7 @@ struct TutorialView: View {
         let title = absolute(.title, origin: origin) ?? .zero
         return HStack(spacing: 8) {
             Circle().fill(SlotsColor.naranja).frame(width: 8, height: 8)
-            Text("Slots de ejemplo · se borran al terminar")
+            Text(tr("Slots de ejemplo · se borran al terminar"))
                 .font(SettingsStyle.medium(13))
                 .foregroundStyle(.white)
         }
@@ -531,7 +531,7 @@ struct TutorialView: View {
         let index = stepIndex
         return VStack(alignment: .leading, spacing: 10) {
             HStack {
-                Text("\(index + 1) de \(model.stepCount)")
+                Text(trf("%lld de %lld", index + 1, model.stepCount))
                     .font(SettingsStyle.medium(12))
                     .foregroundStyle(SlotsColor.textoSecundario)
                 Spacer()
@@ -549,13 +549,13 @@ struct TutorialView: View {
                 .foregroundStyle(SlotsColor.tinta)
             TutorialRichText(tokens: step.text)
             HStack {
-                Button("Saltar tutorial") { model.close() }
+                Button(tr("Saltar tutorial")) { model.close() }
                     .buttonStyle(.plain)
                     .font(SettingsStyle.regular(13))
                     .foregroundStyle(SlotsColor.textoSecundario)
                 Spacer()
                 Button { model.next() } label: {
-                    Text("Siguiente")
+                    Text(tr("Siguiente"))
                         .font(SettingsStyle.medium(14))
                         .foregroundStyle(.white)
                         .padding(.horizontal, 18)
@@ -590,17 +590,17 @@ struct TutorialView: View {
                 .foregroundStyle(.white)
                 .frame(width: 48, height: 48)
                 .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(SlotsColor.tinta))
-            Text("Todo listo")
+            Text(tr("Todo listo"))
                 .font(SettingsStyle.medium(26))
                 .tracking(-0.9)
                 .foregroundStyle(SlotsColor.tinta)
             TutorialRichText(tokens: [
-                .text("Sacamos los slots de ejemplo: tu panel queda vacío y listo para llenar. Cuando guardes o pegues algo, te avisamos arriba, junto al notch. Abrí el panel cuando quieras con "),
+                .text(tr("Sacamos los slots de ejemplo: tu panel queda vacío y listo para llenar. Cuando guardes o pegues algo, te avisamos arriba, junto al notch. Abrí el panel cuando quieras con ")),
                 .keys(model.togglePanelKeys),
-                .text(". Podés cambiarlo en Ajustes › Atajos."),
+                .text(tr(". Podés cambiarlo en Ajustes › Atajos.")),
             ], fontSize: 15)
             Button { model.close() } label: {
-                Text("Empezar a usar Slots")
+                Text(tr("Empezar a usar Slots"))
                     .font(SettingsStyle.medium(16))
                     .foregroundStyle(.white)
                     .frame(maxWidth: .infinity)

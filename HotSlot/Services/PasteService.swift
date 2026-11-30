@@ -26,7 +26,7 @@ final class PasteService {
     func copyToClipboard(content: ClipContent, slotIndex: Int? = nil) {
         guard !content.isMissingFile else {
             FeedbackSound.play(.pasteFailed)
-            onShowToast?("El archivo ya no está en su lugar")
+            onShowToast?(tr("El archivo ya no está en su lugar"))
             return
         }
         let changeCount = PasteboardHelper.copyContentToPasteboard(content)
@@ -41,8 +41,8 @@ final class PasteService {
     func paste(content: ClipContent, targetApp: NSRunningApplication?, slotIndex: Int? = nil) -> PasteResult {
         guard !content.isMissingFile else {
             FeedbackSound.play(.pasteFailed)
-            onShowToast?("El archivo ya no está en su lugar")
-            return .failed("Archivo no encontrado")
+            onShowToast?(tr("El archivo ya no está en su lugar"))
+            return .failed(tr("Archivo no encontrado"))
         }
         let changeCount = PasteboardHelper.copyContentToPasteboard(content)
         clipboardService?.suppressUntilChangeCount = changeCount
@@ -51,7 +51,7 @@ final class PasteService {
         guard let target else {
             logger.debug("Paste sin destino pasteable")
             FeedbackSound.play(.pasteFailed)
-            onShowToast?("Contenido copiado al portapapeles")
+            onShowToast?(tr("Contenido copiado al portapapeles"))
             return .copiedNeedsManualPaste
         }
 
@@ -70,7 +70,7 @@ final class PasteService {
 
             if Self.frontIsNonPasteable() {
                 FeedbackSound.play(.pasteFailed)
-                self.onShowToast?("Contenido copiado al portapapeles")
+                self.onShowToast?(tr("Contenido copiado al portapapeles"))
                 return
             }
 
@@ -83,12 +83,12 @@ final class PasteService {
             if (targetIsFront || attempt >= maxAttempts), !stillUs {
                 guard FocusTracker.pasteTarget(preferred: target) != nil else {
                     FeedbackSound.play(.pasteFailed)
-                    self.onShowToast?("Contenido copiado al portapapeles")
+                    self.onShowToast?(tr("Contenido copiado al portapapeles"))
                     return
                 }
                 guard HIDKeystroke.commandV() else {
                     FeedbackSound.play(.pasteFailed)
-                    self.onShowToast?("Contenido listo — concedé Accesibilidad a \(BrandDisplay.name) o pulsá ⌘V")
+                    self.onShowToast?(trf("Contenido listo — concedé Accesibilidad a %@ o pulsá ⌘V", BrandDisplay.name))
                     return
                 }
                 FeedbackSound.play(.pasteSuccess)
@@ -99,7 +99,7 @@ final class PasteService {
 
             if attempt >= maxAttempts {
                 FeedbackSound.play(.pasteFailed)
-                self.onShowToast?("Contenido copiado al portapapeles")
+                self.onShowToast?(tr("Contenido copiado al portapapeles"))
                 return
             }
 
@@ -118,8 +118,8 @@ final class PasteService {
     func pasteFromSlot(index: Int, slotStore: SlotStore, focusTracker: FocusTracker) -> PasteResult {
         guard let content = slotStore.content(at: index) else {
             FeedbackSound.play(.pasteFailed)
-            onShowToast?("El slot \(index) está vacío")
-            return .failed("Slot vacío")
+            onShowToast?(trf("El slot %lld está vacío", index))
+            return .failed(tr("Slot vacío"))
         }
         return paste(content: content, targetApp: focusTracker.pasteDestination(), slotIndex: index)
     }

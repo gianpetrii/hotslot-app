@@ -1,5 +1,11 @@
 # Changelog
 
+## [Sin publicar]
+
+### Idioma
+
+- La app está en español e inglés. Al primer arranque usa el idioma del sistema (inglés si no es español) y se puede cambiar en Ajustes › General › Idioma (Automático, Español o English).
+
 ## [1.4.1] — 2026-11-25
 
 ### Tutorial

@@ -9,17 +9,17 @@ enum ClickItemAction: String, Codable, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .copyToClipboard: return "Copiar al portapapeles"
-        case .pasteAtFocus: return "Pegar donde estaba el cursor"
+        case .copyToClipboard: return tr("Copiar al portapapeles")
+        case .pasteAtFocus: return tr("Pegar donde estaba el cursor")
         }
     }
 
     var caption: String {
         switch self {
         case .copyToClipboard:
-            return "El clic deja el contenido copiado; lo pegás vos con ⌘V donde quieras. Los atajos de teclado siguen pegando solos."
+            return tr("El clic deja el contenido copiado; lo pegás vos con ⌘V donde quieras. Los atajos de teclado siguen pegando solos.")
         case .pasteAtFocus:
-            return "El clic pega en la app que tenías delante, igual que los atajos. Hace falta permiso de Accesibilidad."
+            return tr("El clic pega en la app que tenías delante, igual que los atajos. Hace falta permiso de Accesibilidad.")
         }
     }
 }
@@ -47,6 +47,8 @@ struct AppSettings: Codable, Equatable {
     /// Uso anónimo opcional (TelemetryDeck). Apagado hasta que la persona lo activa.
     var analyticsEnabled: Bool
     var hasAnsweredAnalyticsPrompt: Bool
+    /// `nil` = idioma del sistema; si no, "es" o "en".
+    var language: String?
 
     static let `default` = AppSettings(
         historyLimit: 50,
@@ -69,7 +71,7 @@ struct AppSettings: Codable, Equatable {
 
     private enum CodingKeys: String, CodingKey {
         case historyLimit, launchAtLogin, playSoundOnPaste, showNotchNotice, showNotchShelf, notchHoverDelay, clickItemAction, debugClipboard, hasCompletedOnboarding, hasSeenMenuBarHint
-        case tutorialVisto, firstInstallDate, licenseKey, isLicensed, confirmLibraryDelete, analyticsEnabled, hasAnsweredAnalyticsPrompt
+        case tutorialVisto, language, firstInstallDate, licenseKey, isLicensed, confirmLibraryDelete, analyticsEnabled, hasAnsweredAnalyticsPrompt
     }
 
     init(
@@ -89,7 +91,8 @@ struct AppSettings: Codable, Equatable {
         isLicensed: Bool = false,
         confirmLibraryDelete: Bool = true,
         analyticsEnabled: Bool = false,
-        hasAnsweredAnalyticsPrompt: Bool = false
+        hasAnsweredAnalyticsPrompt: Bool = false,
+        language: String? = nil
     ) {
         self.historyLimit = historyLimit
         self.launchAtLogin = launchAtLogin
@@ -108,6 +111,7 @@ struct AppSettings: Codable, Equatable {
         self.confirmLibraryDelete = confirmLibraryDelete
         self.analyticsEnabled = analyticsEnabled
         self.hasAnsweredAnalyticsPrompt = hasAnsweredAnalyticsPrompt
+        self.language = language
     }
 
     init(from decoder: Decoder) throws {
@@ -130,6 +134,7 @@ struct AppSettings: Codable, Equatable {
         confirmLibraryDelete = try container.decodeIfPresent(Bool.self, forKey: .confirmLibraryDelete) ?? true
         analyticsEnabled = try container.decodeIfPresent(Bool.self, forKey: .analyticsEnabled) ?? false
         hasAnsweredAnalyticsPrompt = try container.decodeIfPresent(Bool.self, forKey: .hasAnsweredAnalyticsPrompt) ?? false
+        language = try container.decodeIfPresent(String.self, forKey: .language)
     }
 
     static func load() -> AppSettings {

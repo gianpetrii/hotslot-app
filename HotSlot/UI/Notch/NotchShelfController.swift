@@ -166,7 +166,7 @@ final class NotchShelfController {
     /// La barra queda abierta: el usuario ve el slot nuevo y puede seguir con otra cosa.
     private func newSlot() {
         guard let content = appState.clipboardService.currentContent() else {
-            appState.presentNotch(.plain("Nada en el portapapeles"))
+            appState.presentNotch(.plain(tr("Nada en el portapapeles")))
             return
         }
         _ = appState.saveToNewSlot(content: content)

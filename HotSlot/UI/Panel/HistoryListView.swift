@@ -16,11 +16,11 @@ struct HistoryListView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: SlotsSpace.s) {
             HStack(alignment: .firstTextBaseline) {
-                Text("Historial")
+                Text(tr("Historial"))
                     .font(SlotsFont.tituloHistorial)
                     .foregroundStyle(SlotsColor.tinta)
                 Spacer(minLength: 8)
-                Text("Arrastrá a un slot")
+                Text(tr("Arrastrá a un slot"))
                     .font(SlotsFont.textoUI)
                     .foregroundStyle(SlotsColor.textoSecundario)
             }
@@ -37,11 +37,11 @@ struct HistoryListView: View {
 
             if items.isEmpty {
                 EmptyStateView(
-                    title: isSearching ? "Sin resultados" : "Sin historial",
+                    title: isSearching ? tr("Sin resultados") : tr("Sin historial"),
                     systemImage: isSearching ? "magnifyingglass" : "clock",
                     subtitle: isSearching
-                        ? "Probá con otro término de búsqueda"
-                        : "Copiá algo en cualquier app y aparecerá aquí"
+                        ? tr("Probá con otro término de búsqueda")
+                        : tr("Copiá algo en cualquier app y aparecerá aquí")
                 )
                 .transition(.opacity.combined(with: .scale(scale: 0.98)))
             } else {
@@ -132,13 +132,13 @@ private struct HistoryRowChromeModifier: ViewModifier {
     func body(content: Content) -> some View {
         content
             .contextMenu {
-                Button(item.isPinned ? "Desfijar" : "Fijar arriba") {
+                Button(item.isPinned ? tr("Desfijar") : tr("Fijar arriba")) {
                     withAnimation(listAnimation) {
                         historyStore.togglePin(id: item.id)
                     }
                 }
-                Button(AppSettings.load().clickItemAction == .copyToClipboard ? "Copiar" : "Pegar", action: onPaste)
-                Button("Eliminar", role: .destructive) {
+                Button(AppSettings.load().clickItemAction == .copyToClipboard ? tr("Copiar") : tr("Pegar"), action: onPaste)
+                Button(tr("Eliminar"), role: .destructive) {
                     withAnimation(listAnimation) {
                         historyStore.remove(id: item.id)
                     }

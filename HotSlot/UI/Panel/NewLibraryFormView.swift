@@ -8,18 +8,18 @@ struct NewLibraryFormView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: SlotsSpace.m) {
-            Text("Nueva biblioteca")
+            Text(tr("Nueva biblioteca"))
                 .font(SlotsFont.tituloCard)
 
-            TextField("Nombre", text: $name)
+            TextField(tr("Nombre"), text: $name)
                 .textFieldStyle(.roundedBorder)
                 .font(SlotsFont.textoUI)
 
             HStack {
                 Spacer()
-                Button("Cancelar", action: onCancel)
+                Button(tr("Cancelar"), action: onCancel)
                     .buttonStyle(SlotsSecondaryButtonStyle())
-                Button("Crear biblioteca", action: onCreate)
+                Button(tr("Crear biblioteca"), action: onCreate)
                     .buttonStyle(SlotsPrimaryButtonStyle())
                     .keyboardShortcut(.defaultAction)
                     .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)

@@ -21,11 +21,11 @@ enum ClipContent: Codable, Equatable, Sendable {
         switch self {
         case .text(let string):
             let trimmed = string.trimmingCharacters(in: .whitespacesAndNewlines)
-            if trimmed.isEmpty { return "Texto vacío" }
+            if trimmed.isEmpty { return tr("Texto vacío") }
             let singleLine = trimmed.replacingOccurrences(of: "\n", with: " ")
             return singleLine.count > 80 ? String(singleLine.prefix(80)) + "…" : singleLine
         case .image:
-            return "Imagen"
+            return tr("Imagen")
         case .file:
             return fileName
         }
@@ -35,12 +35,12 @@ enum ClipContent: Codable, Equatable, Sendable {
         switch self {
         case .text(let string):
             let trimmed = string.trimmingCharacters(in: .whitespacesAndNewlines)
-            if trimmed.isEmpty { return "Texto vacío" }
+            if trimmed.isEmpty { return tr("Texto vacío") }
             let singleLine = trimmed.replacingOccurrences(of: "\n", with: " ")
             return singleLine.count > 60 ? String(singleLine.prefix(60)) + "…" : singleLine
         case .image(let fileName):
             let ext = (fileName as NSString).pathExtension.uppercased()
-            if ext.isEmpty { return "Imagen" }
+            if ext.isEmpty { return tr("Imagen") }
             return "Imagen.\(ext.lowercased())"
         case .file:
             return fileName
@@ -49,14 +49,14 @@ enum ClipContent: Codable, Equatable, Sendable {
 
     var typeLabel: String {
         switch self {
-        case .text: return "Texto"
+        case .text: return tr("Texto")
         case .image(let fileName):
             let ext = (fileName as NSString).pathExtension.uppercased()
-            return ext.isEmpty ? "Imagen" : "Imagen \(ext)"
+            return ext.isEmpty ? tr("Imagen") : "Imagen \(ext)"
         case .file:
-            if isFolder { return "Carpeta" }
+            if isFolder { return tr("Carpeta") }
             let ext = (fileName as NSString).pathExtension.uppercased()
-            return ext.isEmpty ? "Archivo" : "Archivo \(ext)"
+            return ext.isEmpty ? tr("Archivo") : "Archivo \(ext)"
         }
     }
 
@@ -74,9 +74,9 @@ extension ClipItem {
         let time = createdAt.formatted(date: .omitted, time: .shortened)
         let when: String
         if Calendar.current.isDateInToday(createdAt) {
-            when = "Copiado \(time)"
+            when = trf("Copiado %@", time)
         } else if Calendar.current.isDateInYesterday(createdAt) {
-            when = "Ayer \(time)"
+            when = trf("Ayer %@", time)
         } else {
             when = createdAt.formatted(date: .abbreviated, time: .shortened)
         }
@@ -108,7 +108,7 @@ extension ClipItem {
         switch content {
         case .text(let string):
             let trimmed = string.trimmingCharacters(in: .whitespacesAndNewlines)
-            if trimmed.isEmpty { return "Texto vacío" }
+            if trimmed.isEmpty { return tr("Texto vacío") }
             return trimmed
                 .replacingOccurrences(of: "\r\n", with: "\n")
                 .replacingOccurrences(of: #"\n[ \t]*\n(?:[ \t]*\n)+"#, with: "\n\n", options: .regularExpression)
@@ -121,9 +121,9 @@ extension ClipItem {
         let seconds = max(0, Date().timeIntervalSince(createdAt))
         if seconds < 45 { return "ahora" }
         let minutes = Int(seconds / 60)
-        if minutes < 60 { return "hace \(minutes) min" }
+        if minutes < 60 { return trf("hace %lld min", minutes) }
         let hours = minutes / 60
-        if hours < 24 { return "hace \(hours) h" }
-        return "hace \(hours / 24) d"
+        if hours < 24 { return trf("hace %lld h", hours) }
+        return trf("hace %lld d", hours / 24)
     }
 }

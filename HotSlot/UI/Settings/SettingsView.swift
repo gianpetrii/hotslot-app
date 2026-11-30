@@ -20,6 +20,7 @@ struct SettingsView: View {
     @State private var licensed = Entitlements.hasFullAccess
 
     @State private var accountBusy = false
+    @State private var languagePreference: AppLanguage? = LanguageStore.shared.preference
 
     /// La pestaña Cuenta solo aparece si Firebase está configurado.
     private static var visibleTabs: [SettingsTab] { [.general, .hotkeys, .permissions, .account] }
@@ -130,14 +131,28 @@ struct SettingsView: View {
         ScrollViewReader { proxy in
             ScrollView {
                 VStack(alignment: .leading, spacing: 27) {
-                    SettingsSection("Inicio") {
+                    SettingsSection(tr("Idioma")) {
                         SettingsCard {
-                            SettingsRow(title: "Abrir al iniciar sesión") {
+                            SettingsRow(title: tr("Idioma")) {
+                                SettingsOptions(
+                                    options: [(nil, tr("Automático")), (AppLanguage.es, "Español"), (AppLanguage.en, "English")],
+                                    selection: $languagePreference
+                                )
+                            }
+                        }
+                    }
+                    .onChange(of: languagePreference) { _, value in
+                        LanguageStore.shared.choose(value)
+                    }
+
+                    SettingsSection(tr("Inicio")) {
+                        SettingsCard {
+                            SettingsRow(title: tr("Abrir al iniciar sesión")) {
                                 SettingsSwitch(isOn: $launchAtLogin)
                             }
                             SettingsRow(
-                                title: "Mostrar aviso en el notch",
-                                detail: "Aviso breve arriba al centro, bajo el notch o la barra de menú. Negro al confirmar, naranja si pide una acción."
+                                title: tr("Mostrar aviso en el notch"),
+                                detail: tr("Aviso breve arriba al centro, bajo el notch o la barra de menú. Negro al confirmar, naranja si pide una acción.")
                             ) {
                                 SettingsSwitch(isOn: $showNotchNotice)
                             }
@@ -148,21 +163,21 @@ struct SettingsView: View {
                         saveSetting { $0.showNotchNotice = newValue }
                     }
 
-                    SettingsSection("Barra del notch") {
+                    SettingsSection(tr("Barra del notch")) {
                         SettingsCard {
                             SettingsRow(
-                                title: "Mostrar la barra al pasar el mouse por el notch",
-                                detail: "Muestra tus slots y bibliotecas al pasar por el notch (o el centro de la barra de menú). También se abre al arrastrar un archivo hacia ahí."
+                                title: tr("Mostrar la barra al pasar el mouse por el notch"),
+                                detail: tr("Muestra tus slots y bibliotecas al pasar por el notch (o el centro de la barra de menú). También se abre al arrastrar un archivo hacia ahí.")
                             ) {
                                 SettingsSwitch(isOn: $showNotchShelf)
                             }
                             SettingsRow(
-                                title: "Tiempo para abrir",
-                                detail: "Cuánto hay que dejar el mouse sobre el notch para que se abra la barra. Evita aperturas sin querer.",
+                                title: tr("Tiempo para abrir"),
+                                detail: tr("Cuánto hay que dejar el mouse sobre el notch para que se abra la barra. Evita aperturas sin querer."),
                                 disabled: !showNotchShelf
                             ) {
                                 SettingsOptions(
-                                    options: [(0.15, "Rápido"), (0.3, "Normal"), (0.6, "Lento")],
+                                    options: [(0.15, tr("Rápido")), (0.3, tr("Normal")), (0.6, tr("Lento"))],
                                     selection: $notchHoverDelay
                                 )
                             }
@@ -177,18 +192,18 @@ struct SettingsView: View {
                         NotificationCenter.default.post(name: .notchShelfSettingChanged, object: nil)
                     }
 
-                    SettingsSection("Licencia") {
+                    SettingsSection(tr("Licencia")) {
                         SettingsCard {
                             licenseSectionBody
                         }
                     }
                     .id("settings-license")
 
-                    SettingsSection("Barra de menú") {
+                    SettingsSection(tr("Barra de menú")) {
                         SettingsCard {
                             linkRow(
-                                "Cómo mantener \(BrandDisplay.name) visible…",
-                                detail: "macOS no permite fijar el ícono de \(BrandDisplay.name) por código. Arrastralo con ⌘ hacia la derecha (junto al reloj) para que no lo reemplacen otros íconos."
+                                trf("Cómo mantener %@ visible…", BrandDisplay.name),
+                                detail: trf("macOS no permite fijar el ícono de %@ por código. Arrastralo con ⌘ hacia la derecha (junto al reloj) para que no lo reemplacen otros íconos.", BrandDisplay.name)
                             ) {
                                 appState.suppressSettingsAutoClose()
                                 MenuBarGuide.present()
@@ -196,9 +211,9 @@ struct SettingsView: View {
                         }
                     }
 
-                    SettingsSection("Al hacer clic en un slot o el historial") {
+                    SettingsSection(tr("Al hacer clic en un slot o el historial")) {
                         SettingsCard {
-                            SettingsRow(title: "Acción", detail: clickItemAction.caption) {
+                            SettingsRow(title: tr("Acción"), detail: clickItemAction.caption) {
                                 SettingsPicker(
                                     options: ClickItemAction.allCases.map { ($0, $0.title) },
                                     selection: $clickItemAction
@@ -210,9 +225,9 @@ struct SettingsView: View {
                         saveSetting { $0.clickItemAction = newValue }
                     }
 
-                    SettingsSection("Bibliotecas") {
+                    SettingsSection(tr("Bibliotecas")) {
                         SettingsCard {
-                            SettingsRow(title: "Confirmar antes de eliminar una biblioteca") {
+                            SettingsRow(title: tr("Confirmar antes de eliminar una biblioteca")) {
                                 SettingsSwitch(isOn: $confirmLibraryDelete)
                             }
                         }
@@ -221,17 +236,17 @@ struct SettingsView: View {
                         appState.setConfirmLibraryDelete(newValue)
                     }
 
-                    SettingsSection("Historial") {
+                    SettingsSection(tr("Historial")) {
                         SettingsCard {
-                            SettingsRow(title: "Límite: \(historyLimit) ítems") {
+                            SettingsRow(title: trf("Límite: %lld ítems", historyLimit)) {
                                 SettingsStepper(value: $historyLimit, range: 10...500, step: 10)
                             }
-                            SettingsRow(title: "Vaciar historial", destructive: true) {
-                                SettingsPillButton(title: "Vaciar") {
+                            SettingsRow(title: tr("Vaciar historial"), destructive: true) {
+                                SettingsPillButton(title: tr("Vaciar")) {
                                     appState.confirm?(AppConfirmation(
-                                        title: "¿Vaciar el historial?",
-                                        message: "Se borran los ítems del historial. Los slots no se tocan.",
-                                        confirmTitle: "Vaciar historial",
+                                        title: tr("¿Vaciar el historial?"),
+                                        message: tr("Se borran los ítems del historial. Los slots no se tocan."),
+                                        confirmTitle: tr("Vaciar historial"),
                                         destructive: true
                                     ) { appState.historyStore.clear() })
                                 }
@@ -243,11 +258,11 @@ struct SettingsView: View {
                         appState.historyStore.historyLimit = newValue
                     }
 
-                    SettingsSection("Sonido") {
+                    SettingsSection(tr("Sonido")) {
                         SettingsCard {
                             SettingsRow(
-                                title: "Sonidos de acciones",
-                                detail: "Pegar, guardar en un slot o cuando no se puede completar la acción."
+                                title: tr("Sonidos de acciones"),
+                                detail: tr("Pegar, guardar en un slot o cuando no se puede completar la acción.")
                             ) {
                                 SettingsSwitch(isOn: $playSound)
                             }
@@ -258,15 +273,15 @@ struct SettingsView: View {
                     }
 
                     if Telemetry.isConfigured {
-                        SettingsSection("Privacidad") {
+                        SettingsSection(tr("Privacidad")) {
                             SettingsCard {
                                 SettingsRow(
-                                    title: "Compartir uso anónimo",
-                                    detail: "Cuenta qué funciones se usan, sin enviar lo que copiás, nombres de archivos, bibliotecas o slots, ni quién sos. Apagado por defecto."
+                                    title: tr("Compartir uso anónimo"),
+                                    detail: tr("Cuenta qué funciones se usan, sin enviar lo que copiás, nombres de archivos, bibliotecas o slots, ni quién sos. Apagado por defecto.")
                                 ) {
                                     SettingsSwitch(isOn: $analyticsEnabled)
                                 }
-                                linkRow("Política de privacidad") {
+                                linkRow(tr("Política de privacidad")) {
                                     appState.suppressSettingsAutoClose(for: 30)
                                     NSWorkspace.shared.open(Self.privacyURL)
                                 }
@@ -281,17 +296,17 @@ struct SettingsView: View {
                         }
                     }
 
-                    SettingsSection("Ayuda") {
+                    SettingsSection(tr("Ayuda")) {
                         SettingsCard {
-                            linkRow("Cómo usar \(BrandDisplay.name)") {
+                            linkRow(trf("Cómo usar %@", BrandDisplay.name)) {
                                 appState.openTutorial?()
                             }
                         }
                     }
 
-                    SettingsSection("Acerca de") {
+                    SettingsSection(tr("Acerca de")) {
                         SettingsCard {
-                            SettingsRow(title: "Versión") {
+                            SettingsRow(title: tr("Versión")) {
                                 SettingsValue(text: Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0")
                             }
                         }
@@ -299,7 +314,7 @@ struct SettingsView: View {
                             appState.suppressSettingsAutoClose(for: 30)
                             NSWorkspace.shared.open(Self.iconAttributionURL)
                         } label: {
-                            Text("Reporte iconos creados por Magnific - Flaticon")
+                            Text(tr("Reporte iconos creados por Magnific - Flaticon"))
                                 .font(SettingsStyle.regular(13))
                                 .foregroundStyle(SlotsColor.textoSecundario)
                                 .padding(.horizontal, 4)
@@ -322,30 +337,30 @@ struct SettingsView: View {
     private var licenseSectionBody: some View {
         if Entitlements.hasFullAccess {
             if AppSettings.load().isLicensed {
-                SettingsTextRow(text: "Compra activa")
+                SettingsTextRow(text: tr("Compra activa"))
             } else if let end = Entitlements.trialEndsAt {
-                SettingsTextRow(text: "Prueba gratuita hasta \(end.formatted(date: .abbreviated, time: .omitted))")
+                SettingsTextRow(text: trf("Prueba gratuita hasta %@", end.formatted(.dateTime.day().month(.abbreviated).year().locale(LanguageStore.shared.language.locale))))
             }
         } else {
             SettingsTextRow(text: "La prueba terminó. Comprá una licencia (USD 10, pago único) o seguí usando solo el slot 1.")
         }
 
-        SettingsRow(title: "Clave del email de compra (UUID)") {
+        SettingsRow(title: tr("Clave del email de compra (UUID)")) {
             SettingsTextField(placeholder: "", text: $licenseKeyInput, width: 232)
         }
 
         HStack(spacing: 8) {
             Spacer()
-            SettingsPillButton(title: "Comprar…") {
+            SettingsPillButton(title: tr("Comprar…")) {
                 appState.openPurchasePage()
             }
-            SettingsPillButton(title: "Activar licencia", kind: .primary) {
+            SettingsPillButton(title: tr("Activar licencia"), kind: .primary) {
                 Task {
                     if let error = await Entitlements.activateLicenseKeyOnline(licenseKeyInput) {
                         appState.showToast(error)
                     } else {
                         licensed = true
-                        appState.showToast("Licencia activada — gracias")
+                        appState.showToast(tr("Licencia activada — gracias"))
                     }
                 }
             }
@@ -372,29 +387,29 @@ struct SettingsView: View {
                 SettingsSection {
                     SettingsCard {
                         if let profile = account.profile {
-                            SettingsRow(title: profile.email ?? "Cuenta de Slots", detail: "Conectada con \(profile.provider.title)") {
-                                SettingsPillButton(title: "Cerrar sesión") {
+                            SettingsRow(title: profile.email ?? tr("Cuenta de Slots"), detail: trf("Conectada con %@", profile.provider.title)) {
+                                SettingsPillButton(title: tr("Cerrar sesión")) {
                                     appState.confirm?(AppConfirmation(
-                                        title: "¿Cerrar sesión?",
-                                        message: "Tus slots siguen en esta Mac.",
-                                        confirmTitle: "Cerrar sesión"
+                                        title: tr("¿Cerrar sesión?"),
+                                        message: tr("Tus slots siguen en esta Mac."),
+                                        confirmTitle: tr("Cerrar sesión")
                                     ) { appState.account.signOut() })
                                 }
                             }
                         } else {
                             SettingsRow(
-                                title: "Sin sesión iniciada",
-                                detail: "Iniciá sesión para tener tu cuenta de Slots. Más adelante vas a poder guardar tu licencia ahí y sincronizar con el iPhone."
+                                title: tr("Sin sesión iniciada"),
+                                detail: tr("Iniciá sesión para tener tu cuenta de Slots. Más adelante vas a poder guardar tu licencia ahí y sincronizar con el iPhone.")
                             ) {
-                                SettingsPillButton(title: "Iniciar sesión", kind: .primary) {
+                                SettingsPillButton(title: tr("Iniciar sesión"), kind: .primary) {
                                     appState.openAccount?()
                                 }
                                 .disabled(!account.isConfigured)
                             }
                         }
                         SettingsRow(
-                            title: "Sincronización",
-                            detail: "Próximamente. Vas a necesitar una cuenta.",
+                            title: tr("Sincronización"),
+                            detail: tr("Próximamente. Vas a necesitar una cuenta."),
                             disabled: true
                         ) {
                             SettingsSwitch(isOn: .constant(false))
@@ -403,14 +418,14 @@ struct SettingsView: View {
                 }
 
                 if account.profile != nil {
-                    SettingsSection("Zona de cuidado") {
+                    SettingsSection(tr("Zona de cuidado")) {
                         SettingsCard {
                             SettingsRow(
-                                title: "Eliminar cuenta",
-                                detail: "Borra tu cuenta y sus datos en la nube. No borra los slots de esta Mac.",
+                                title: tr("Eliminar cuenta"),
+                                detail: tr("Borra tu cuenta y sus datos en la nube. No borra los slots de esta Mac."),
                                 destructive: true
                             ) {
-                                SettingsPillButton(title: accountBusy ? "Eliminando…" : "Eliminar") {
+                                SettingsPillButton(title: accountBusy ? tr("Eliminando…") : tr("Eliminar")) {
                                     requestDeleteAccount()
                                 }
                                 .disabled(accountBusy)
@@ -431,9 +446,9 @@ struct SettingsView: View {
             deleteAccount()
         } else {
             appState.confirm?(AppConfirmation(
-                title: "¿Eliminar tu cuenta?",
-                message: "Se borra tu cuenta y sus datos en la nube. No se puede deshacer. Tus slots en esta Mac no se tocan.",
-                confirmTitle: "Eliminar cuenta",
+                title: tr("¿Eliminar tu cuenta?"),
+                message: tr("Se borra tu cuenta y sus datos en la nube. No se puede deshacer. Tus slots en esta Mac no se tocan."),
+                confirmTitle: tr("Eliminar cuenta"),
                 destructive: true
             ) { deleteAccount() })
         }
@@ -462,11 +477,11 @@ struct SettingsView: View {
                 // Google abre el navegador: Ajustes se baja para que el navegador quede primero.
                 if profile.provider == .google { appState.setSettingsFloating?(false) }
                 try await appState.account.deleteAccount(password: password, presenting: NSApp.keyWindow)
-                appState.showToast("Cuenta eliminada")
+                appState.showToast(tr("Cuenta eliminada"))
             } catch let failure as AccountService.Failure {
                 if !failure.message.isEmpty { appState.showToast(failure.message) }
             } catch {
-                appState.showToast("No se pudo eliminar la cuenta. Probá de nuevo.")
+                appState.showToast(tr("No se pudo eliminar la cuenta. Probá de nuevo."))
             }
         }
     }
@@ -474,18 +489,18 @@ struct SettingsView: View {
     private var permissionsTab: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
-                SettingsSection("Accesibilidad") {
+                SettingsSection(tr("Accesibilidad")) {
                     SettingsCard {
                         SettingsRow(
-                            title: "Estado",
-                            detail: "Hace falta para pegar automáticamente el ítem elegido en la app donde estabas."
+                            title: tr("Estado"),
+                            detail: tr("Hace falta para pegar automáticamente el ítem elegido en la app donde estabas.")
                         ) {
                             SettingsPermissionChip(granted: accessibilityTrusted) {
                                 appState.suppressSettingsAutoClose()
                                 AccessibilityPermission.requestAccessForPaste(focusWindow: appState.accessibilityPresentingWindow)
                             }
                         }
-                        SettingsRow(title: accessibilityTrusted ? "Permiso concedido" : "Cómo darlo") {
+                        SettingsRow(title: accessibilityTrusted ? tr("Permiso concedido") : tr("Cómo darlo")) {
                             VStack(alignment: .trailing, spacing: 8) {
                                 AccessibilityGrantSection(isTrusted: $accessibilityTrusted)
                             }
@@ -523,7 +538,7 @@ struct SettingsView: View {
                 try SMAppService.mainApp.unregister()
             }
         } catch {
-            appState.showToast("No se pudo configurar inicio automático")
+            appState.showToast(tr("No se pudo configurar inicio automático"))
         }
     }
 }

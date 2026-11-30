@@ -8,26 +8,26 @@ struct DeleteLibraryFormView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: SlotsSpace.m) {
-            Text("Eliminar biblioteca")
+            Text(tr("Eliminar biblioteca"))
                 .font(SlotsFont.tituloCard)
 
-            Text("«\(libraryName)» y sus 5 slots se borran. Esta acción no se puede deshacer.")
+            Text(trf("«%@» y sus 5 slots se borran. Esta acción no se puede deshacer.", libraryName))
                 .font(SlotsFont.textoUI)
                 .foregroundStyle(SlotsColor.textoSecundario)
                 .fixedSize(horizontal: false, vertical: true)
 
-            Toggle("No volver a preguntar", isOn: $dontAskAgain)
+            Toggle(tr("No volver a preguntar"), isOn: $dontAskAgain)
                 .toggleStyle(.checkbox)
                 .font(SlotsFont.textoUI)
                 .foregroundStyle(SlotsColor.textoSecundario)
-                .help("Se puede volver a activar en Ajustes → General")
+                .help(tr("Se puede volver a activar en Ajustes → General"))
 
             HStack {
                 Spacer()
-                Button("Cancelar", action: onCancel)
+                Button(tr("Cancelar"), action: onCancel)
                     .buttonStyle(SlotsSecondaryButtonStyle())
                     .keyboardShortcut(.cancelAction)
-                Button("Eliminar", role: .destructive, action: onDelete)
+                Button(tr("Eliminar"), role: .destructive, action: onDelete)
                     .buttonStyle(SlotsPrimaryButtonStyle())
                     .keyboardShortcut(.defaultAction)
             }

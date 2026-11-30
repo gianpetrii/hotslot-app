@@ -5,9 +5,9 @@ enum SlotsPalette {
     static let brandGradientAsset = "asset:degrade-naranja"
 
     static let slotBackgrounds: [(name: String, hex: UInt32)] = [
-        ("Tinta", 0x111111),
-        ("Naranja", 0xE2501D),
-        ("Arena", 0xE7DED2),
+        (tr("Tinta"), 0x111111),
+        (tr("Naranja"), 0xE2501D),
+        (tr("Arena"), 0xE7DED2),
     ]
 
     static func isBrandGradient(_ hexString: String?) -> Bool {

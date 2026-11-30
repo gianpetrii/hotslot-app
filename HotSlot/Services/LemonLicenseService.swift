@@ -21,7 +21,7 @@ enum LemonLicenseService {
     static func activate(licenseKey: String) async -> (success: Bool, message: String?) {
         let key = licenseKey.trimmingCharacters(in: .whitespacesAndNewlines)
         guard LicenseKeyFormat.isLemonKey(key) else {
-            return (false, "Formato de clave no reconocido")
+            return (false, tr("Formato de clave no reconocido"))
         }
 
         let instanceName = instanceLabel()
@@ -36,10 +36,10 @@ enum LemonLicenseService {
         do {
             let (data, response) = try await URLSession.shared.data(for: request)
             guard let http = response as? HTTPURLResponse else {
-                return (false, "Sin respuesta del servidor")
+                return (false, tr("Sin respuesta del servidor"))
             }
             guard (200 ... 299).contains(http.statusCode) else {
-                return (false, "No se pudo activar (código \(http.statusCode))")
+                return (false, trf("No se pudo activar (código %lld)", http.statusCode))
             }
 
             let decoded = try JSONDecoder().decode(ActivateResponse.self, from: data)
@@ -47,12 +47,12 @@ enum LemonLicenseService {
                 return (false, error)
             }
             guard decoded.activated else {
-                return (false, "Clave rechazada o sin activaciones disponibles")
+                return (false, tr("Clave rechazada o sin activaciones disponibles"))
             }
 
             return (true, nil)
         } catch {
-            return (false, "Revisá tu conexión e intentá de nuevo")
+            return (false, tr("Revisá tu conexión e intentá de nuevo"))
         }
     }
 

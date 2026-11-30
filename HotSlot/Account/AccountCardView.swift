@@ -48,9 +48,9 @@ struct AccountCardView: View {
     private var options: some View {
         Group {
             SlotsLogoMark(height: 40)
-            if model.isFirstRun { eyebrow("Último paso · opcional") }
-            title("Creá tu cuenta de Slots")
-            bodyText("Así vas a poder guardar tu licencia en tu cuenta y, cuando llegue la sincronización, tener tus slots también en el iPhone.")
+            if model.isFirstRun { eyebrow(tr("Último paso · opcional")) }
+            title(tr("Creá tu cuenta de Slots"))
+            bodyText(tr("Así vas a poder guardar tu licencia en tu cuenta y, cuando llegue la sincronización, tener tus slots también en el iPhone."))
 
             VStack(spacing: 8) {
                 if model.account.isAppleSignInAvailable {
@@ -60,7 +60,7 @@ struct AccountCardView: View {
                             .font(.system(size: 18, weight: .medium))
                             .foregroundStyle(.white)
                             .offset(y: -1)
-                        Text("Continuar con Apple")
+                        Text(tr("Continuar con Apple"))
                             .font(SettingsStyle.medium(16))
                             .foregroundStyle(.white)
                     }
@@ -78,7 +78,7 @@ struct AccountCardView: View {
                         Image("GoogleG")
                             .resizable()
                             .frame(width: 18, height: 18)
-                        Text("Continuar con Google")
+                        Text(tr("Continuar con Google"))
                             .font(SettingsStyle.medium(16))
                             .foregroundStyle(SlotsColor.tinta)
                     }
@@ -92,7 +92,7 @@ struct AccountCardView: View {
                 .modifier(PillHover())
 
                 Button { model.go(.email) } label: {
-                    Text("Continuar con email")
+                    Text(tr("Continuar con email"))
                         .font(SettingsStyle.medium(16))
                         .foregroundStyle(SlotsColor.tinta)
                         .frame(maxWidth: .infinity)
@@ -107,7 +107,7 @@ struct AccountCardView: View {
 
             errorLine
 
-            Button("Ahora no") {
+            Button(tr("Ahora no")) {
                 // El clic se ve un instante antes de que la tarjeta se vaya.
                 flashingDismiss = true
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.16) { model.onFinish() }
@@ -119,7 +119,7 @@ struct AccountCardView: View {
                 .frame(maxWidth: .infinity)
                 .padding(.top, 4)
 
-            Text("Al continuar aceptás la [Política de privacidad](https://hotslot-app-docs.vercel.app/privacy.html).")
+            Text(tr("Al continuar aceptás la [Política de privacidad](https://hotslot-app-docs.vercel.app/privacy.html)."))
                 .font(SettingsStyle.regular(12))
                 .foregroundStyle(SlotsColor.textoSecundario)
                 .tint(SlotsColor.textoSecundario)
@@ -133,28 +133,28 @@ struct AccountCardView: View {
     private var emailForm: some View {
         Group {
             Spacer().frame(height: 28)
-            eyebrow("Continuar con email")
-            title(model.mode == .signUp ? "Creá tu cuenta" : "Entrá a tu cuenta")
+            eyebrow(tr("Continuar con email"))
+            title(model.mode == .signUp ? tr("Creá tu cuenta") : tr("Entrá a tu cuenta"))
             bodyText(model.mode == .signUp
-                ? "Elegí una contraseña de al menos 6 caracteres."
-                : "Escribí el email y la contraseña con los que te registraste.")
+                ? tr("Elegí una contraseña de al menos 6 caracteres.")
+                : tr("Escribí el email y la contraseña con los que te registraste."))
 
-            field("Email", text: $model.email, secure: false, focus: .email)
+            field(tr("Email"), text: $model.email, secure: false, focus: .email)
                 .padding(.top, 4)
-            field("Contraseña", text: $model.password, secure: true, focus: .password)
+            field(tr("Contraseña"), text: $model.password, secure: true, focus: .password)
 
             errorLine
 
-            primaryButton(model.mode == .signUp ? "Crear cuenta" : "Entrar") { model.submitEmail() }
+            primaryButton(model.mode == .signUp ? tr("Crear cuenta") : tr("Entrar")) { model.submitEmail() }
 
             HStack {
-                Button(model.mode == .signUp ? "¿Ya tenés cuenta? Entrá" : "¿No tenés cuenta? Creá una") {
+                Button(model.mode == .signUp ? tr("¿Ya tenés cuenta? Entrá") : tr("¿No tenés cuenta? Creá una")) {
                     model.mode = model.mode == .signUp ? .signIn : .signUp
                     model.errorMessage = nil
                 }
                 Spacer()
                 if model.mode == .signIn {
-                    Button("Olvidé mi contraseña") { model.go(.reset) }
+                    Button(tr("Olvidé mi contraseña")) { model.go(.reset) }
                 }
             }
             .buttonStyle(TextLinkPressStyle())
@@ -173,13 +173,13 @@ struct AccountCardView: View {
     private var resetForm: some View {
         Group {
             Spacer().frame(height: 28)
-            eyebrow("Restablecer contraseña")
-            title("¿Cuál es tu email?")
-            bodyText("Te mandamos un mail para que elijas una contraseña nueva.")
-            field("Email", text: $model.email, secure: false, focus: .email)
+            eyebrow(tr("Restablecer contraseña"))
+            title(tr("¿Cuál es tu email?"))
+            bodyText(tr("Te mandamos un mail para que elijas una contraseña nueva."))
+            field(tr("Email"), text: $model.email, secure: false, focus: .email)
                 .padding(.top, 4)
             errorLine
-            primaryButton("Enviarme el mail") { model.sendReset() }
+            primaryButton(tr("Enviarme el mail")) { model.sendReset() }
         }
         .onAppear { focus = .email }
     }
@@ -187,9 +187,9 @@ struct AccountCardView: View {
     private var resetSent: some View {
         Group {
             Spacer().frame(height: 28)
-            title("Revisá tu mail")
-            bodyText("Mandamos un mail a \(model.email.trimmingCharacters(in: .whitespacesAndNewlines)). Abrí el link para elegir una contraseña nueva. Si no te llega, fijate en spam.")
-            primaryButton("Volver a entrar") { model.mode = .signIn; model.go(.email) }
+            title(tr("Revisá tu mail"))
+            bodyText(trf("Mandamos un mail a %@. Abrí el link para elegir una contraseña nueva. Si no te llega, fijate en spam.", model.email.trimmingCharacters(in: .whitespacesAndNewlines)))
+            primaryButton(tr("Volver a entrar")) { model.mode = .signIn; model.go(.email) }
                 .padding(.top, 4)
         }
     }
@@ -203,7 +203,7 @@ struct AccountCardView: View {
                 .foregroundStyle(.white)
                 .frame(width: 48, height: 48)
                 .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(SlotsColor.tinta))
-            title(model.mode == .signUp && model.account.profile?.provider == .email ? "Listo, ya tenés cuenta" : "Listo, ya estás adentro")
+            title(model.mode == .signUp && model.account.profile?.provider == .email ? tr("Listo, ya tenés cuenta") : tr("Listo, ya estás adentro"))
 
             if let profile = model.account.profile {
                 HStack(spacing: 12) {
@@ -213,11 +213,11 @@ struct AccountCardView: View {
                         .frame(width: 40, height: 40)
                         .background(Circle().fill(SlotsColor.naranja))
                     VStack(alignment: .leading, spacing: 1) {
-                        Text(profile.email ?? "Cuenta de Slots")
+                        Text(profile.email ?? tr("Cuenta de Slots"))
                             .font(SettingsStyle.medium(15))
                             .foregroundStyle(SlotsColor.tinta)
                             .lineLimit(1)
-                        Text("Conectada con \(profile.provider.title)")
+                        Text(trf("Conectada con %@", profile.provider.title))
                             .font(SettingsStyle.regular(13))
                             .foregroundStyle(SlotsColor.textoSecundario)
                     }
@@ -228,8 +228,8 @@ struct AccountCardView: View {
                 .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(SlotsColor.teclaFondo))
             }
 
-            bodyText("Podés cerrar sesión o eliminar tu cuenta cuando quieras desde Ajustes › Cuenta.")
-            primaryButton(model.isFirstRun ? "Empezar a usar Slots" : "Listo") { model.onFinish() }
+            bodyText(tr("Podés cerrar sesión o eliminar tu cuenta cuando quieras desde Ajustes › Cuenta."))
+            primaryButton(model.isFirstRun ? tr("Empezar a usar Slots") : tr("Listo")) { model.onFinish() }
                 .padding(.top, 4)
         }
     }
@@ -238,14 +238,14 @@ struct AccountCardView: View {
 
     private var confirmDelete: some View {
         Group {
-            eyebrow("Eliminar cuenta")
-            title("Confirmá tu contraseña")
-            bodyText("Por seguridad, escribí tu contraseña para eliminar tu cuenta. No se puede deshacer y tus slots en esta Mac no se tocan.")
-            field("Contraseña", text: $model.password, secure: true, focus: .password)
+            eyebrow(tr("Eliminar cuenta"))
+            title(tr("Confirmá tu contraseña"))
+            bodyText(tr("Por seguridad, escribí tu contraseña para eliminar tu cuenta. No se puede deshacer y tus slots en esta Mac no se tocan."))
+            field(tr("Contraseña"), text: $model.password, secure: true, focus: .password)
                 .padding(.top, 4)
             errorLine
             Button { model.confirmDelete() } label: {
-                Text("Eliminar cuenta")
+                Text(tr("Eliminar cuenta"))
                     .font(SettingsStyle.medium(16))
                     .foregroundStyle(SlotsColor.oxido)
                     .frame(maxWidth: .infinity)
@@ -255,7 +255,7 @@ struct AccountCardView: View {
             }
             .buttonStyle(TutorialPressStyle(scale: 0.95))
             .modifier(PillHover())
-            primaryButton("Cancelar") { model.back() }
+            primaryButton(tr("Cancelar")) { model.back() }
         }
         .onAppear { focus = .password }
     }
@@ -271,7 +271,7 @@ struct AccountCardView: View {
             VStack(spacing: 8) {
                 if destructive {
                     Button { model.performConfirmation() } label: {
-                        Text(confirmation?.confirmTitle ?? "Aceptar")
+                        Text(confirmation?.confirmTitle ?? tr("Aceptar"))
                             .font(SettingsStyle.medium(16))
                             .foregroundStyle(SlotsColor.oxido)
                             .frame(maxWidth: .infinity)
@@ -281,11 +281,11 @@ struct AccountCardView: View {
                     }
                     .buttonStyle(TutorialPressStyle(scale: 0.95))
                     .modifier(PillHover())
-                    primaryButton("Cancelar") { model.back() }
+                    primaryButton(tr("Cancelar")) { model.back() }
                 } else {
-                    primaryButton(confirmation?.confirmTitle ?? "Aceptar") { model.performConfirmation() }
+                    primaryButton(confirmation?.confirmTitle ?? tr("Aceptar")) { model.performConfirmation() }
                     Button { model.back() } label: {
-                        Text("Cancelar")
+                        Text(tr("Cancelar"))
                             .font(SettingsStyle.medium(16))
                             .foregroundStyle(SlotsColor.tinta)
                             .frame(maxWidth: .infinity)
@@ -391,7 +391,7 @@ struct AccountCardView: View {
                 }
                 .buttonStyle(TutorialPressStyle(scale: 0.88))
                 .padding(.trailing, 6)
-                .help(model.showPassword ? "Ocultar contraseña" : "Mostrar contraseña")
+                .help(model.showPassword ? tr("Ocultar contraseña") : tr("Mostrar contraseña"))
             }
         }
         .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(focus == target ? Color.white : SettingsStyle.campo))

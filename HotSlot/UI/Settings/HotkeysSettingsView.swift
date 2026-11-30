@@ -10,29 +10,29 @@ struct HotkeysSettingsView: View {
             VStack(alignment: .leading, spacing: 24) {
                 if !issues.isEmpty {
                     SettingsNote(
-                        text: "Algunos atajos coinciden con otro de \(BrandDisplay.name) o con macOS (\(issues.map(\.shortcutDescription).joined(separator: ", "))). No los cambiamos solos: grabá uno distinto desde el panel o restaurá los valores por defecto."
+                        text: trf("Algunos atajos coinciden con otro de %@ o con macOS (%@). No los cambiamos solos: grabá uno distinto desde el panel o restaurá los valores por defecto.", BrandDisplay.name, issues.map(\.shortcutDescription).joined(separator: ", "))
                     )
                 }
 
                 SettingsCard {
                     SettingsRow(
-                        title: "Abrir / cerrar panel",
-                        detail: "Slots a la izquierda, historial a la derecha"
+                        title: tr("Abrir / cerrar panel"),
+                        detail: tr("Slots a la izquierda, historial a la derecha")
                     ) {
                         KeyboardShortcuts.Recorder(for: .togglePanel)
                     }
                     SettingsRow(
-                        title: "Atajos de cada slot",
-                        detail: "Se editan desde el panel: pasá el mouse por un slot y hacé clic en su atajo. Pegar usa ⌘⇧ y guardar usa ⌘⌃ más A, S, D, Q, W."
+                        title: tr("Atajos de cada slot"),
+                        detail: tr("Se editan desde el panel: pasá el mouse por un slot y hacé clic en su atajo. Pegar usa ⌘⇧ y guardar usa ⌘⌃ más A, S, D, Q, W.")
                     ) {
                         EmptyView()
                     }
-                    SettingsRow(title: "Restaurar atajos", destructive: true) {
-                        SettingsPillButton(title: "Restaurar") {
+                    SettingsRow(title: tr("Restaurar atajos"), destructive: true) {
+                        SettingsPillButton(title: tr("Restaurar")) {
                             appState.confirm?(AppConfirmation(
-                                title: "¿Restaurar todos los atajos?",
-                                message: "Se aplicarán los atajos por defecto (⌘⇧V, pegar ⌘⇧A S D Q W, guardar ⌘⌃ iguales).",
-                                confirmTitle: "Restaurar",
+                                title: tr("¿Restaurar todos los atajos?"),
+                                message: tr("Se aplicarán los atajos por defecto (⌘⇧V, pegar ⌘⇧A S D Q W, guardar ⌘⌃ iguales)."),
+                                confirmTitle: tr("Restaurar"),
                                 destructive: true
                             ) {
                                 KeyboardShortcuts.Name.resetAllToDefaults()
@@ -43,7 +43,7 @@ struct HotkeysSettingsView: View {
                 }
 
                 SettingsNote(
-                    text: "Si un atajo no responde, otra app puede estar usándolo. Grabá uno nuevo o restaurá los valores por defecto."
+                    text: tr("Si un atajo no responde, otra app puede estar usándolo. Grabá uno nuevo o restaurá los valores por defecto.")
                 )
             }
             .padding(.bottom, 8)

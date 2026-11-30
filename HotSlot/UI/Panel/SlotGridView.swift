@@ -268,7 +268,7 @@ struct SlotGridView: View {
     private var noShortcutDivider: some View {
         HStack(spacing: 12) {
             Rectangle().fill(SlotsColor.tinta.opacity(0.14)).frame(height: 1)
-            Text("Sin atajo de fábrica · asignale uno desde la card o arrastralo arriba de esta línea")
+            Text(tr("Sin atajo de fábrica · asignale uno desde la card o arrastralo arriba de esta línea"))
                 .font(.system(size: 12))
                 .foregroundStyle(SlotsColor.textoSecundario)
                 .fixedSize()
@@ -475,7 +475,7 @@ private struct SlotCardView: View {
                         .modifier(SlotReadableText(onDark: prefersLightContent))
                         .animation(.easeOut(duration: 0.15), value: isHovering)
                 } else if !hasContent {
-                    Text(isNewlyCreated ? "Soltá algo acá o pegá con ⌘V" : SlotCardCopy.emptyHint(slotIndex: slot.index))
+                    Text(isNewlyCreated ? tr("Soltá algo acá o pegá con ⌘V") : SlotCardCopy.emptyHint(slotIndex: slot.index))
                         .font(SlotsFont.textoUI)
                         .foregroundStyle(emptyHintColor)
                         .lineLimit(4)
@@ -572,14 +572,14 @@ private struct SlotCardView: View {
                     SlotHeaderActionChip(systemImage: "trash", foreground: headerChipInk, plate: headerChipPlate)
                 }
                 .buttonStyle(.plain)
-                .help("Eliminar slot")
+                .help(tr("Eliminar slot"))
                 .transition(.opacity.combined(with: .scale(scale: 0.88)))
             } else if hasContent, isHovering {
                 Button(action: onClear) {
                     SlotHeaderActionChip(systemImage: "xmark", foreground: headerChipInk, plate: headerChipPlate)
                 }
                 .buttonStyle(.plain)
-                .help("Vaciar slot")
+                .help(tr("Vaciar slot"))
                 .transition(.opacity.combined(with: .scale(scale: 0.88)))
             }
 
@@ -605,7 +605,7 @@ private struct SlotCardView: View {
                     SlotHandoffShortcutChip(name: visibleShortcut, ink: headerChipInk, plate: headerChipPlate)
                 }
                 .buttonStyle(.plain)
-                .help(hasContent ? "Atajo pegar · clic para editar ambos" : "Atajo guardar · clic para editar ambos")
+                .help(hasContent ? tr("Atajo pegar · clic para editar ambos") : tr("Atajo guardar · clic para editar ambos"))
                 .popover(isPresented: $isEditingShortcuts, arrowEdge: .leading) {
                     SlotShortcutEditorPopover(slotIndex: slot.index)
                 }
@@ -614,7 +614,7 @@ private struct SlotCardView: View {
                 Button {
                     isEditingShortcuts = true
                 } label: {
-                    Text("+ Atajo")
+                    Text(tr("+ Atajo"))
                         .font(SlotsFont.etiqueta)
                         .foregroundStyle(headerChipInk.opacity(0.8))
                         .padding(.horizontal, 5)
@@ -624,7 +624,7 @@ private struct SlotCardView: View {
                         }
                 }
                 .buttonStyle(.plain)
-                .help("Este slot no tiene atajo · clic para asignarle uno")
+                .help(tr("Este slot no tiene atajo · clic para asignarle uno"))
                 .popover(isPresented: $isEditingShortcuts, arrowEdge: .leading) {
                     SlotShortcutEditorPopover(slotIndex: slot.index)
                 }
@@ -661,9 +661,9 @@ private struct SlotCardView: View {
 
     private var clickHelp: String {
         let action = appState.settings.clickItemAction == .copyToClipboard
-            ? "Clic para copiar (⌘V para pegar)"
-            : "Clic para pegar"
-        return "\(action) · Arrastrá para intercambiar o soltá un clip del historial."
+            ? tr("Clic para copiar (⌘V para pegar)")
+            : tr("Clic para pegar")
+        return trf("%@ · Arrastrá para intercambiar o soltá un clip del historial.", action)
     }
 
     @ViewBuilder
@@ -671,7 +671,7 @@ private struct SlotCardView: View {
         HStack(alignment: .bottom, spacing: 6) {
             Group {
                 if isEditingLabel {
-                    TextField(isNewlyCreated ? "Nombre del slot" : "Título", text: $labelDraft)
+                    TextField(isNewlyCreated ? tr("Nombre del slot") : tr("Título"), text: $labelDraft)
                         .textFieldStyle(.plain)
                         .font(SlotsFont.tituloCard)
                         .foregroundStyle(titleColor)
@@ -685,7 +685,7 @@ private struct SlotCardView: View {
                         .onSubmit { commitLabelEdit() }
                         .transition(.opacity.combined(with: .scale(scale: 0.98)))
                 } else {
-                    Text(isCopied ? "Copiado" : SlotCardCopy.visibleCardTitle(for: slot))
+                    Text(isCopied ? tr("Copiado") : SlotCardCopy.visibleCardTitle(for: slot))
                         .font(SlotsFont.tituloCard)
                         .foregroundStyle(titleColor)
                         .lineLimit(2)
@@ -703,15 +703,15 @@ private struct SlotCardView: View {
 
     @ViewBuilder
     private var slotContextMenu: some View {
-        Button("Renombrar…") {
+        Button(tr("Renombrar…")) {
             beginLabelEdit()
         }
-        Menu("Color de fondo") {
+        Menu(tr("Color de fondo")) {
             Button { onSetBackground(nil) } label: {
-                Label { Text("Predeterminado (Piedra)") } icon: { Image(nsImage: Self.colorDot(0xE6E3DE)) }
+                Label { Text(tr("Predeterminado (Piedra)")) } icon: { Image(nsImage: Self.colorDot(0xE6E3DE)) }
             }
             Button { onSetBackground(SlotsPalette.brandGradientAsset) } label: {
-                Label { Text("Degradé naranja (marca)") } icon: { Image(nsImage: Self.colorDot(0xE2501D)) }
+                Label { Text(tr("Degradé naranja (marca)")) } icon: { Image(nsImage: Self.colorDot(0xE2501D)) }
             }
             ForEach(SlotsPalette.slotBackgrounds, id: \.hex) { entry in
                 Button {
@@ -721,11 +721,11 @@ private struct SlotCardView: View {
                 }
             }
         }
-        Button("Reemplazar con el portapapeles") {
+        Button(tr("Reemplazar con el portapapeles")) {
             onReplaceFromClipboard()
         }
         if !otherLibraries.isEmpty {
-            Menu("Mover a…") {
+            Menu(tr("Mover a…")) {
                 ForEach(otherLibraries) { library in
                     Button(library.name) {
                         onMoveToLibrary(library.id)
@@ -734,12 +734,12 @@ private struct SlotCardView: View {
             }
         }
         Divider()
-        Button(appState.settings.clickItemAction == .copyToClipboard ? "Copiar" : "Pegar") { confirmCopy() }
+        Button(appState.settings.clickItemAction == .copyToClipboard ? tr("Copiar") : tr("Pegar")) { confirmCopy() }
         if hasContent {
-            Button("Vaciar slot", role: .destructive) { onClear() }
+            Button(tr("Vaciar slot"), role: .destructive) { onClear() }
         }
         if let onDelete {
-            Button("Eliminar slot", role: .destructive) { onDelete() }
+            Button(tr("Eliminar slot"), role: .destructive) { onDelete() }
         }
     }
 
@@ -1055,12 +1055,12 @@ private struct NewSlotCardView: View {
                         }
                 }
                 Spacer(minLength: 0)
-                Text(isDropTarget ? "Soltá para crear el slot" : "Nuevo slot")
+                Text(isDropTarget ? tr("Soltá para crear el slot") : tr("Nuevo slot"))
                     .font(SlotsFont.tituloCard)
                     .foregroundStyle(isDropTarget ? SlotsColor.naranja : SlotsColor.tinta)
                     .lineLimit(2)
                 if !isDropTarget {
-                    Text("Clic, ⌘N o arrastrá algo del historial")
+                    Text(tr("Clic, ⌘N o arrastrá algo del historial"))
                         .font(.system(size: 13))
                         .foregroundStyle(SlotsColor.textoSecundario)
                         .padding(.top, 2)
@@ -1098,7 +1098,7 @@ private struct NewSlotCardView: View {
         }
         .animation(.easeOut(duration: 0.12), value: isHovering)
         .animation(.easeOut(duration: 0.12), value: isDropTarget)
-        .help("Nuevo slot al final de la biblioteca")
+        .help(tr("Nuevo slot al final de la biblioteca"))
     }
 
     private func handleDrop(_ providers: [NSItemProvider]) -> Bool {

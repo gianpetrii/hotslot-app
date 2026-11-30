@@ -141,15 +141,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         guard Telemetry.isConfigured, settings.hasCompletedOnboarding, !settings.hasAnsweredAnalyticsPrompt else { return }
 
         let alert = NSAlert()
-        alert.messageText = "¿Ayudás a mejorar \(BrandDisplay.name)?"
-        alert.informativeText = """
-        Podés compartir datos de uso anónimos: qué funciones se usan y con qué frecuencia.
-
-        Nunca enviamos lo que copiás, nombres de archivos, bibliotecas o slots, ni quién sos. Está apagado hasta que lo aceptes, y lo cambiás cuando quieras en Ajustes → General → Privacidad.
-        """
+        alert.messageText = trf("¿Ayudás a mejorar %@?", BrandDisplay.name)
+        alert.informativeText = tr("Podés compartir datos de uso anónimos: qué funciones se usan y con qué frecuencia.\n\nNunca enviamos lo que copiás, nombres de archivos, bibliotecas o slots, ni quién sos. Está apagado hasta que lo aceptes, y lo cambiás cuando quieras en Ajustes → General → Privacidad.")
         alert.alertStyle = .informational
-        alert.addButton(withTitle: "Compartir uso anónimo")
-        alert.addButton(withTitle: "No, gracias")
+        alert.addButton(withTitle: tr("Compartir uso anónimo"))
+        alert.addButton(withTitle: tr("No, gracias"))
         NSApp.activate(ignoringOtherApps: true)
         let accepted = alert.runModal() == .alertFirstButtonReturn
 
@@ -394,7 +390,7 @@ extension AppDelegate: SPUStandardUserDriverDelegate {
         let version = update.displayVersionString
         Task { @MainActor [weak self] in
             self?.appState?.availableUpdateVersion = version
-            self?.appState?.presentNotch(.plain("Hay una versión nueva (\(version)) · ícono de la barra de menú"))
+            self?.appState?.presentNotch(.plain(trf("Hay una versión nueva (%@) · ícono de la barra de menú", version)))
         }
     }
 

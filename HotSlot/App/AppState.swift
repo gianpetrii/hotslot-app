@@ -16,10 +16,10 @@ enum SettingsTab: Int {
 
     var title: String {
         switch self {
-        case .general: "General"
-        case .hotkeys: "Atajos"
-        case .permissions: "Permisos"
-        case .account: "Cuenta"
+        case .general: tr("General")
+        case .hotkeys: tr("Atajos")
+        case .permissions: tr("Permisos")
+        case .account: tr("Cuenta")
         }
     }
 }
@@ -212,7 +212,7 @@ final class AppState {
                     self.presentNotch(.saved(slotIndex: index, title: self.slotDisplayTitle(at: index)))
                 } else {
                     FeedbackSound.play(.pasteFailed)
-                    self.showToast("Nada seleccionado para guardar")
+                    self.showToast(tr("Nada seleccionado para guardar"))
                 }
             }
         }
@@ -262,8 +262,8 @@ final class AppState {
         if content.isMissingFile {
             FeedbackSound.play(.pasteFailed)
             presentNotch(.plain(content.isRemoteOnlyFile
-                ? "Este archivo está en otro dispositivo"
-                : "El archivo ya no está en su lugar"))
+                ? tr("Este archivo está en otro dispositivo")
+                : tr("El archivo ya no está en su lugar")))
             return
         }
         let close = {
@@ -321,7 +321,7 @@ final class AppState {
                 AccessibilityPermission.surfaceSystemPrompt(over: self?.accessibilityPresentingWindow)
             }
             presentNotch(.noAccessibility)
-            showToast("Permití el control en el diálogo del sistema (Accesibilidad)")
+            showToast(tr("Permití el control en el diálogo del sistema (Accesibilidad)"))
             FeedbackSound.play(.pasteFailed)
             return false
         }
@@ -403,7 +403,7 @@ final class AppState {
     /// «Guardar portapapeles»: usa el primer slot vacío; si están todos ocupados, crea uno al final.
     func saveClipboardFromPanel() {
         guard let content = clipboardService.currentContent() else {
-            showToast("Nada en el portapapeles")
+            showToast(tr("Nada en el portapapeles"))
             FeedbackSound.play(.pasteFailed)
             return
         }
@@ -457,7 +457,7 @@ final class AppState {
     func saveClipboardToPendingSlot() {
         guard let order = pendingNewSlot else { return }
         guard let content = clipboardService.currentContent() else {
-            showToast("Nada en el portapapeles")
+            showToast(tr("Nada en el portapapeles"))
             FeedbackSound.play(.pasteFailed)
             return
         }
@@ -527,7 +527,7 @@ final class AppState {
         }
         guard slotStore.removeSlot(index: index) else { return }
         UsageEventLog.shared.record("slot_eliminar", detail: "\(index)")
-        showToast("Slot eliminado")
+        showToast(tr("Slot eliminado"))
     }
 
     /// Manda un slot al final de la biblioteca; los demás se corren para tapar el hueco.
@@ -541,7 +541,7 @@ final class AppState {
     func saveClipboardToSlot(_ index: Int, replaceExisting: Bool) {
         guard ensureCanUseSlot(index) else { return }
         guard let content = clipboardService.currentContent() else {
-            showToast("Nada en el portapapeles")
+            showToast(tr("Nada en el portapapeles"))
             return
         }
         let occupied = slotStore.content(at: index) != nil
@@ -583,7 +583,7 @@ final class AppState {
     /// Eliminar desde tacho o menú: confirma salvo que el usuario haya elegido no volver a preguntar.
     func requestDeleteLibrary(_ library: Library) {
         guard libraryWorkspace.workspace.libraries.count > 1 else {
-            showToast("Tiene que quedar al menos una biblioteca")
+            showToast(tr("Tiene que quedar al menos una biblioteca"))
             return
         }
         if settings.confirmLibraryDelete {
@@ -622,7 +622,7 @@ final class AppState {
     func replaceSlotFromClipboard(index: Int) {
         guard ensureCanUseSlot(index) else { return }
         guard let content = clipboardService.currentContent() else {
-            showToast("Nada en el portapapeles")
+            showToast(tr("Nada en el portapapeles"))
             return
         }
         saveToSlot(index: index, content: content)
@@ -657,7 +657,7 @@ final class AppState {
 
     private func noEmptySlotFeedback() {
         FeedbackSound.play(.pasteFailed)
-        showToast("No hay slot vacío en esa biblioteca")
+        showToast(tr("No hay slot vacío en esa biblioteca"))
     }
 
     private func slotDisplayTitle(at index: Int) -> String? {

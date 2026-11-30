@@ -11,11 +11,11 @@ enum AccessibilityGrantFlow {
             if DevelopmentAppInstall.runsFromDerivedData {
                 switch DevelopmentAppInstall.copyCurrentBuildToApplications() {
                 case .success:
-                    appState.showToast("Se abrió Slots desde Aplicaciones. Repetí Permisos → pedir permiso ahí.")
+                    appState.showToast(tr("Se abrió Slots desde Aplicaciones. Repetí Permisos → pedir permiso ahí."))
                     DevelopmentAppInstall.openApplicationsCopy()
                     return
                 case .failure(let error):
-                    appState.showToast("No se pudo copiar: \(error.localizedDescription)")
+                    appState.showToast(trf("No se pudo copiar: %@", error.localizedDescription))
                 }
             }
 
@@ -26,10 +26,10 @@ enum AccessibilityGrantFlow {
                 onResult(trusted)
                 guard !trusted else { return }
                 if AccessibilityPermission.surfaceSystemPrompt(over: appState.accessibilityPresentingWindow) {
-                    appState.showToast("En el aviso, tocá «Abrir Ajustes del Sistema» y activá Slots.")
+                    appState.showToast(tr("En el aviso, tocá «Abrir Ajustes del Sistema» y activá Slots."))
                 } else {
                     AccessibilityPermission.openSettings()
-                    appState.showToast("Activá el interruptor junto a Slots en Accesibilidad.")
+                    appState.showToast(tr("Activá el interruptor junto a Slots en Accesibilidad."))
                 }
             }
         }
@@ -44,7 +44,7 @@ struct AccessibilityGrantSection: View {
     var body: some View {
         Group {
             if isTrusted {
-                SettingsPillButton(title: "Administrar en Ajustes del Sistema") {
+                SettingsPillButton(title: tr("Administrar en Ajustes del Sistema")) {
                     appState.suppressSettingsAutoClose()
                     AccessibilityPermission.openSettings()
                 }
@@ -52,7 +52,7 @@ struct AccessibilityGrantSection: View {
                 SettingsPillButton(title: primaryButtonTitle, kind: .primary) {
                     AccessibilityGrantFlow.request(appState: appState) { isTrusted = $0 }
                 }
-                SettingsPillButton(title: "Abrir panel de Accesibilidad en Ajustes…") {
+                SettingsPillButton(title: tr("Abrir panel de Accesibilidad en Ajustes…")) {
                     appState.suppressSettingsAutoClose()
                     AccessibilityPermission.openSettings()
                 }
@@ -62,9 +62,9 @@ struct AccessibilityGrantSection: View {
 
     private var primaryButtonTitle: String {
         if DevelopmentAppInstall.runsFromDerivedData {
-            return "Copiar a Aplicaciones y pedir permiso…"
+            return tr("Copiar a Aplicaciones y pedir permiso…")
         }
-        return "Permitir Accesibilidad (diálogo del sistema)"
+        return tr("Permitir Accesibilidad (diálogo del sistema)")
     }
 }
 

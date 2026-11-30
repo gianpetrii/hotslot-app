@@ -50,7 +50,7 @@ final class StatusBarController {
             button.font = NSFont.systemFont(ofSize: 13, weight: .bold)
         }
 
-        button.toolTip = "\(BrandDisplay.name) — atajo para abrir el panel (editable en Ajustes)"
+        button.toolTip = trf("%@ — atajo para abrir el panel (editable en Ajustes)", BrandDisplay.name)
         button.action = #selector(statusBarClicked)
         button.target = self
         button.sendAction(on: [.leftMouseUp, .rightMouseUp])
@@ -78,7 +78,7 @@ final class StatusBarController {
 
         if let version = appState.availableUpdateVersion {
             let updateItem = NSMenuItem(
-                title: "Actualización disponible: \(version)…",
+                title: trf("Actualización disponible: %@…", version),
                 action: #selector(checkForUpdates),
                 keyEquivalent: ""
             )
@@ -87,11 +87,11 @@ final class StatusBarController {
             menu.addItem(.separator())
         }
 
-        let openItem = NSMenuItem(title: "Ver todo", action: #selector(togglePanel), keyEquivalent: "")
+        let openItem = NSMenuItem(title: tr("Ver todo"), action: #selector(togglePanel), keyEquivalent: "")
         openItem.target = self
         menu.addItem(openItem)
 
-        let libraryItem = NSMenuItem(title: "Biblioteca", action: nil, keyEquivalent: "")
+        let libraryItem = NSMenuItem(title: tr("Biblioteca"), action: nil, keyEquivalent: "")
         let libraryMenu = NSMenu()
         let libraries = appState.libraryWorkspace.workspace.libraries.sorted { $0.order < $1.order }
         let activeId = appState.libraryWorkspace.workspace.activeLibraryId
@@ -110,29 +110,29 @@ final class StatusBarController {
 
         menu.addItem(.separator())
 
-        let settingsItem = NSMenuItem(title: "Ajustes…", action: #selector(openSettings), keyEquivalent: ",")
+        let settingsItem = NSMenuItem(title: tr("Ajustes…"), action: #selector(openSettings), keyEquivalent: ",")
         settingsItem.target = self
         menu.addItem(settingsItem)
 
-        let licenseItem = NSMenuItem(title: "Licencia…", action: #selector(openLicense), keyEquivalent: "")
+        let licenseItem = NSMenuItem(title: tr("Licencia…"), action: #selector(openLicense), keyEquivalent: "")
         licenseItem.target = self
         menu.addItem(licenseItem)
 
-        let purchaseItem = NSMenuItem(title: "Comprar licencia…", action: #selector(openPurchase), keyEquivalent: "")
+        let purchaseItem = NSMenuItem(title: tr("Comprar licencia…"), action: #selector(openPurchase), keyEquivalent: "")
         purchaseItem.target = self
         menu.addItem(purchaseItem)
 
-        let tourItem = NSMenuItem(title: "Cómo usar \(BrandDisplay.name)", action: #selector(openTour), keyEquivalent: "")
+        let tourItem = NSMenuItem(title: trf("Cómo usar %@", BrandDisplay.name), action: #selector(openTour), keyEquivalent: "")
         tourItem.target = self
         menu.addItem(tourItem)
 
-        let updatesItem = NSMenuItem(title: "Buscar actualizaciones…", action: #selector(checkForUpdates), keyEquivalent: "")
+        let updatesItem = NSMenuItem(title: tr("Buscar actualizaciones…"), action: #selector(checkForUpdates), keyEquivalent: "")
         updatesItem.target = self
         menu.addItem(updatesItem)
 
         menu.addItem(.separator())
 
-        let quitItem = NSMenuItem(title: "Salir de \(BrandDisplay.name)", action: #selector(quit), keyEquivalent: "q")
+        let quitItem = NSMenuItem(title: trf("Salir de %@", BrandDisplay.name), action: #selector(quit), keyEquivalent: "q")
         quitItem.target = self
         menu.addItem(quitItem)
 

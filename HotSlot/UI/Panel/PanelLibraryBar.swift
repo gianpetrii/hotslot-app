@@ -123,19 +123,19 @@ struct PanelLibraryBar: View {
                 .onEnded { _ in finishLibraryDrag() }
         )
         .contextMenu {
-            Button("Renombrar…") {
+            Button(tr("Renombrar…")) {
                 appState.renameLibraryTarget = library
             }
             Divider()
             if libraries.count > 1 {
-                Button("Eliminar «\(library.name)»…", role: .destructive) {
+                Button(trf("Eliminar «%@»…", library.name), role: .destructive) {
                     withAnimation(reorderAnimation) {
                         appState.requestDeleteLibrary(library)
                     }
                 }
             }
         }
-        .help("Clic cambiar · Arrastrá para reordenar o soltá en el tacho para eliminar")
+        .help(tr("Clic cambiar · Arrastrá para reordenar o soltá en el tacho para eliminar"))
         .onDrop(of: [UTType.hotslotPanelDrag], isTargeted: Binding(
             get: { pillHoverTargetId == library.id },
             set: { pillHoverTargetId = $0 ? library.id : nil }
@@ -271,7 +271,7 @@ struct PanelLibraryBar: View {
         .buttonStyle(AddLibraryButtonStyle())
         .scaleEffect(addClickScale)
         .animation(.spring(response: 0.34, dampingFraction: 0.55), value: addClickScale)
-        .help("Nueva biblioteca")
+        .help(tr("Nueva biblioteca"))
     }
 
     /// El pulso corre entero aunque el clic dure un instante. El formulario entra cuando el botón ya se achicó.
@@ -290,7 +290,7 @@ struct PanelLibraryBar: View {
             appState.saveClipboardFromPanel()
         } label: {
             HStack(spacing: 0) {
-                Text("Guardar portapapeles")
+                Text(tr("Guardar portapapeles"))
                     .font(SlotsFont.textoUI)
                     .foregroundStyle(.white)
                     .padding(.leading, 20)
@@ -313,7 +313,7 @@ struct PanelLibraryBar: View {
             }
         }
         .buttonStyle(.plain)
-        .help("Guarda el portapapeles en el primer slot vacío")
+        .help(tr("Guarda el portapapeles en el primer slot vacío"))
     }
 }
 

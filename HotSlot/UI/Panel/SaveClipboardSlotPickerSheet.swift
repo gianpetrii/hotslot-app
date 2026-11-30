@@ -7,10 +7,10 @@ struct SaveClipboardSlotPickerSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: SlotsSpace.m) {
-            Text("Guardar portapapeles")
+            Text(tr("Guardar portapapeles"))
                 .font(SlotsFont.tituloCard)
 
-            Text("Todos los slots tienen contenido. Elegí cuál reemplazar; lo anterior pasa al historial.")
+            Text(tr("Todos los slots tienen contenido. Elegí cuál reemplazar; lo anterior pasa al historial."))
                 .font(SlotsFont.textoUI)
                 .foregroundStyle(SlotsColor.textoSecundario)
                 .fixedSize(horizontal: false, vertical: true)
@@ -53,10 +53,10 @@ struct SaveClipboardSlotPickerSheet: View {
 
             if replaceIndex != nil {
                 VStack(alignment: .leading, spacing: SlotsSpace.xs) {
-                    Text("¿Reemplazar «\(replaceTitle)»?")
+                    Text(trf("¿Reemplazar «%@»?", replaceTitle))
                         .font(SlotsFont.textoUI)
                         .foregroundStyle(SlotsColor.tinta)
-                    Text("Lo que tenía el slot queda en el historial por si lo necesitás.")
+                    Text(tr("Lo que tenía el slot queda en el historial por si lo necesitás."))
                         .font(SlotsFont.etiqueta)
                         .foregroundStyle(SlotsColor.textoSecundario)
                 }
@@ -66,10 +66,10 @@ struct SaveClipboardSlotPickerSheet: View {
             HStack {
                 Spacer()
                 if let index = replaceIndex {
-                    Button("Cancelar") { replaceIndex = nil }
+                    Button(tr("Cancelar")) { replaceIndex = nil }
                         .buttonStyle(SlotsSecondaryButtonStyle())
                         .keyboardShortcut(.cancelAction)
-                    Button("Reemplazar") {
+                    Button(tr("Reemplazar")) {
                         appState.saveClipboardToSlot(index, replaceExisting: true)
                         replaceIndex = nil
                         closePicker()
@@ -77,7 +77,7 @@ struct SaveClipboardSlotPickerSheet: View {
                     .buttonStyle(SlotsPrimaryButtonStyle())
                     .keyboardShortcut(.defaultAction)
                 } else {
-                    Button("Cancelar", action: closePicker)
+                    Button(tr("Cancelar"), action: closePicker)
                         .buttonStyle(SlotsSecondaryButtonStyle())
                         .keyboardShortcut(.cancelAction)
                 }
@@ -94,7 +94,7 @@ struct SaveClipboardSlotPickerSheet: View {
 
     private var replaceTitle: String {
         guard let index = replaceIndex,
-              let slot = appState.slotStore.slot(at: index) else { return "este slot" }
+              let slot = appState.slotStore.slot(at: index) else { return tr("este slot") }
         return SlotCardCopy.displayTitle(for: slot)
     }
 }

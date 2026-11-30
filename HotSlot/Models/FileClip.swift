@@ -53,9 +53,9 @@ extension ClipContent {
     /// «PDF · 2,4 MB», «Carpeta» o «No encontrado».
     var fileDetail: String {
         guard case .file = self else { return "" }
-        if isRemoteOnlyFile { return "Solo en otro dispositivo" }
-        guard let url = resolvedFileURL else { return "No encontrado" }
-        if isFolder { return "Carpeta" }
+        if isRemoteOnlyFile { return tr("Solo en otro dispositivo") }
+        guard let url = resolvedFileURL else { return tr("No encontrado") }
+        if isFolder { return tr("Carpeta") }
         let ext = url.pathExtension.uppercased()
         let size = (try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize).map {
             ByteCountFormatter.string(fromByteCount: Int64($0), countStyle: .file)
@@ -64,7 +64,7 @@ extension ClipContent {
         case (false, let size?): return "\(ext) · \(size)"
         case (false, nil): return ext
         case (true, let size?): return size
-        case (true, nil): return "Archivo"
+        case (true, nil): return tr("Archivo")
         }
     }
 }

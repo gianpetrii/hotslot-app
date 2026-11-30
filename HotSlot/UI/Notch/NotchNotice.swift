@@ -13,31 +13,31 @@ enum NotchNoticeKind: Equatable {
         switch self {
         case let .saved(index, title):
             if let title, !title.isEmpty {
-                return "\(index) · \(title) · Guardado ✓"
+                return trf("%lld · %@ · Guardado ✓", index, title)
             }
-            return "\(index) · Guardado ✓"
+            return trf("%lld · Guardado ✓", index)
         case let .pasted(index, title):
             if let index, let title, !title.isEmpty {
-                return "\(index) · \(title) · Pegado ✓"
+                return trf("%lld · %@ · Pegado ✓", index, title)
             }
             if let index {
-                return "\(index) · Pegado ✓"
+                return trf("%lld · Pegado ✓", index)
             }
-            return "Pegado ✓"
+            return tr("Pegado ✓")
         case let .copied(index, title):
             if let index, let title, !title.isEmpty {
-                return "\(index) · \(title) · Copiado · ⌘V"
+                return trf("%lld · %@ · Copiado · ⌘V", index, title)
             }
             if let index {
-                return "\(index) · Copiado · ⌘V"
+                return trf("%lld · Copiado · ⌘V", index)
             }
-            return "Copiado · ⌘V para pegar"
+            return tr("Copiado · ⌘V para pegar")
         case let .emptySlot(index):
-            return "\(index) · Slot vacío · Guardá con \(Self.saveShortcut(for: index))"
+            return trf("%lld · Slot vacío · Guardá con %@", index, Self.saveShortcut(for: index))
         case .noAccessibility:
-            return "! \(BrandDisplay.name) no puede pegar · Dar permiso"
+            return trf("! %@ no puede pegar · Dar permiso", BrandDisplay.name)
         case .ready:
-            return "Listo · ⌘⇧V para ver tus slots"
+            return tr("Listo · ⌘⇧V para ver tus slots")
         case let .plain(text):
             return text
         }
@@ -55,11 +55,11 @@ enum NotchNoticeKind: Equatable {
     var structured: Structured? {
         switch self {
         case let .saved(index, title):
-            return Structured(badge: "\(index)", title: title ?? "", status: "Guardado", showsCheck: true, orangeBadge: true)
+            return Structured(badge: "\(index)", title: title ?? "", status: tr("Guardado"), showsCheck: true, orangeBadge: true)
         case let .pasted(index, title):
-            return Structured(badge: index.map(String.init), title: title ?? "", status: "Pegado", showsCheck: false, orangeBadge: false)
+            return Structured(badge: index.map(String.init), title: title ?? "", status: tr("Pegado"), showsCheck: false, orangeBadge: false)
         case let .copied(index, title):
-            return Structured(badge: index.map(String.init), title: title ?? "", status: "Copiado", showsCheck: true, orangeBadge: false)
+            return Structured(badge: index.map(String.init), title: title ?? "", status: tr("Copiado"), showsCheck: true, orangeBadge: false)
         default:
             return nil
         }

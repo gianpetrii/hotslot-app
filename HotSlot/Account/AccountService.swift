@@ -14,9 +14,9 @@ final class AccountService: NSObject {
 
         var title: String {
             switch self {
-            case .apple: "Apple"
-            case .google: "Google"
-            case .email: "email"
+            case .apple: tr("Apple")
+            case .google: tr("Google")
+            case .email: tr("email")
             }
         }
     }
@@ -112,13 +112,13 @@ final class AccountService: NSObject {
 
     private func googleCredential(presenting window: NSWindow?) async throws -> AuthCredential {
         guard let clientID = FirebaseApp.app()?.options.clientID, let window else {
-            throw Failure(message: "No se pudo abrir el inicio de sesión de Google.")
+            throw Failure(message: tr("No se pudo abrir el inicio de sesión de Google."))
         }
         GIDSignIn.sharedInstance.configuration = GIDConfiguration(clientID: clientID)
         do {
             let result = try await GIDSignIn.sharedInstance.signIn(withPresenting: window)
             guard let idToken = result.user.idToken?.tokenString else {
-                throw Failure(message: "Google no devolvió la identidad. Probá de nuevo.")
+                throw Failure(message: tr("Google no devolvió la identidad. Probá de nuevo."))
             }
             return GoogleAuthProvider.credential(withIDToken: idToken, accessToken: result.user.accessToken.tokenString)
         } catch let error as Failure {
@@ -163,7 +163,7 @@ final class AccountService: NSObject {
         guard let apple = authorization.credential as? ASAuthorizationAppleIDCredential,
               let tokenData = apple.identityToken,
               let idToken = String(data: tokenData, encoding: .utf8) else {
-            throw Failure(message: "Apple no devolvió la identidad. Probá de nuevo.")
+            throw Failure(message: tr("Apple no devolvió la identidad. Probá de nuevo."))
         }
         let code = apple.authorizationCode.flatMap { String(data: $0, encoding: .utf8) }
         let credential = OAuthProvider.appleCredential(withIDToken: idToken, rawNonce: nonce, fullName: nil)
@@ -191,7 +191,7 @@ final class AccountService: NSObject {
                 try await user.reauthenticate(with: credential)
             case .email:
                 guard let email = profile.email, let password, !password.isEmpty else {
-                    throw Failure(message: "Escribí tu contraseña para confirmar.")
+                    throw Failure(message: tr("Escribí tu contraseña para confirmar."))
                 }
                 try await user.reauthenticate(with: EmailAuthProvider.credential(withEmail: email, password: password))
             }
@@ -215,18 +215,18 @@ final class AccountService: NSObject {
             return Failure(message: "")
         }
         guard ns.domain == AuthErrorDomain, let code = AuthErrorCode(rawValue: ns.code) else {
-            return Failure(message: "No se pudo completar. Probá de nuevo.")
+            return Failure(message: tr("No se pudo completar. Probá de nuevo."))
         }
         switch code {
-        case .invalidEmail: return Failure(message: "Revisá el email.")
+        case .invalidEmail: return Failure(message: tr("Revisá el email."))
         case .wrongPassword, .invalidCredential, .userNotFound:
-            return Failure(message: "Email o contraseña incorrectos.")
-        case .emailAlreadyInUse: return Failure(message: "Ya hay una cuenta con ese email. Probá iniciar sesión.")
-        case .weakPassword: return Failure(message: "La contraseña es muy corta: usá al menos 6 caracteres.")
-        case .networkError: return Failure(message: "No hay conexión. Probá de nuevo en un rato.")
-        case .tooManyRequests: return Failure(message: "Demasiados intentos. Esperá un momento y probá de nuevo.")
-        case .requiresRecentLogin: return Failure(message: "Por seguridad, volvé a iniciar sesión y probá de nuevo.")
-        default: return Failure(message: "No se pudo completar. Probá de nuevo.")
+            return Failure(message: tr("Email o contraseña incorrectos."))
+        case .emailAlreadyInUse: return Failure(message: tr("Ya hay una cuenta con ese email. Probá iniciar sesión."))
+        case .weakPassword: return Failure(message: tr("La contraseña es muy corta: usá al menos 6 caracteres."))
+        case .networkError: return Failure(message: tr("No hay conexión. Probá de nuevo en un rato."))
+        case .tooManyRequests: return Failure(message: tr("Demasiados intentos. Esperá un momento y probá de nuevo."))
+        case .requiresRecentLogin: return Failure(message: tr("Por seguridad, volvé a iniciar sesión y probá de nuevo."))
+        default: return Failure(message: tr("No se pudo completar. Probá de nuevo."))
         }
     }
 

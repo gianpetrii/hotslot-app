@@ -89,7 +89,7 @@ final class AccountFlowModel {
 
     func confirmDelete() {
         guard !password.isEmpty else {
-            errorMessage = "Escribí tu contraseña."
+            errorMessage = tr("Escribí tu contraseña.")
             return
         }
         deleteCompletion?(password)
@@ -101,11 +101,11 @@ final class AccountFlowModel {
     func submitEmail() {
         let address = email.trimmingCharacters(in: .whitespacesAndNewlines)
         guard address.contains("@"), address.contains(".") else {
-            errorMessage = "Revisá el email."
+            errorMessage = tr("Revisá el email.")
             return
         }
         guard !password.isEmpty else {
-            errorMessage = mode == .signUp ? "Elegí una contraseña." : "Escribí tu contraseña."
+            errorMessage = mode == .signUp ? tr("Elegí una contraseña.") : tr("Escribí tu contraseña.")
             return
         }
         run {
@@ -120,7 +120,7 @@ final class AccountFlowModel {
     func sendReset() {
         let address = email.trimmingCharacters(in: .whitespacesAndNewlines)
         guard address.contains("@"), address.contains(".") else {
-            errorMessage = "Revisá el email."
+            errorMessage = tr("Revisá el email.")
             return
         }
         isBusy = true
@@ -133,7 +133,7 @@ final class AccountFlowModel {
             } catch let failure as AccountService.Failure {
                 errorMessage = failure.message.isEmpty ? nil : failure.message
             } catch {
-                errorMessage = "No se pudo completar. Probá de nuevo."
+                errorMessage = tr("No se pudo completar. Probá de nuevo.")
             }
         }
     }
@@ -156,7 +156,7 @@ final class AccountFlowModel {
             } catch let failure as AccountService.Failure {
                 errorMessage = failure.message.isEmpty ? nil : failure.message
             } catch {
-                errorMessage = "No se pudo completar. Probá de nuevo."
+                errorMessage = tr("No se pudo completar. Probá de nuevo.")
             }
         }
     }

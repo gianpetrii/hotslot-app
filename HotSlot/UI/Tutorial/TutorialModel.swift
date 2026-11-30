@@ -63,55 +63,55 @@ final class TutorialModel {
         let paste1 = Self.keys(for: .pasteSlotName(1), fallback: "⌘⇧A")
         steps = [
             TutorialStep(
-                target: .grid, side: .right, title: "Tus slots",
-                text: [.text("Cada slot guarda algo que mandás seguido: un link, un texto, una imagen. Hacé clic en un slot lleno y se pega en la app donde estabas.")],
+                target: .grid, side: .right, title: tr("Tus slots"),
+                text: [.text(tr("Cada slot guarda algo que mandás seguido: un link, un texto, una imagen. Hacé clic en un slot lleno y se pega en la app donde estabas."))],
                 holeRadius: 28
             ),
             TutorialStep(
-                target: .slot1, side: .right, title: "Guardá y pegá con atajos",
+                target: .slot1, side: .right, title: tr("Guardá y pegá con atajos"),
                 text: [
-                    .text("Seleccioná algo y apretá "), .keys(save1),
-                    .text(" para guardarlo en el slot 1. Con "), .keys(paste1),
-                    .text(" lo pegás donde estés. A · S · D · Q · W son los slots 1 a 5. Son los atajos de fábrica: hacé clic en el atajo de cualquier slot para cambiarlo."),
+                    .text(tr("Seleccioná algo y apretá ")), .keys(save1),
+                    .text(tr(" para guardarlo en el slot 1. Con ")), .keys(paste1),
+                    .text(tr(" lo pegás donde estés. A · S · D · Q · W son los slots 1 a 5. Son los atajos de fábrica: hacé clic en el atajo de cualquier slot para cambiarlo.")),
                 ],
                 holeRadius: 28
             ),
             TutorialStep(
-                target: .history, side: .left, title: "Lo último que copiaste",
-                text: [.text("El historial guarda lo que vas copiando. Arrastrá un ítem a un slot y queda guardado.")],
+                target: .history, side: .left, title: tr("Lo último que copiaste"),
+                text: [.text(tr("El historial guarda lo que vas copiando. Arrastrá un ítem a un slot y queda guardado."))],
                 holeRadius: 28
             ),
             TutorialStep(
-                target: .slot2, side: .below, title: "Cambiá nombre y orden",
-                text: [.text("Clic derecho en un slot para renombrarlo, cambiarle el color, reemplazar lo que tiene, moverlo a otra biblioteca o vaciarlo. Arrastralo para cambiarlo de lugar.")],
+                target: .slot2, side: .below, title: tr("Cambiá nombre y orden"),
+                text: [.text(tr("Clic derecho en un slot para renombrarlo, cambiarle el color, reemplazar lo que tiene, moverlo a otra biblioteca o vaciarlo. Arrastralo para cambiarlo de lugar."))],
                 holeRadius: 28, showsContextMenu: true
             ),
             TutorialStep(
-                target: .search, side: .below, title: "Encontrá todo",
+                target: .search, side: .below, title: tr("Encontrá todo"),
                 text: [
-                    .text("Buscá en tus slots y en el historial con "), .keys("⌘F"),
-                    .text(", o empezá a escribir con el panel abierto."),
+                    .text(tr("Buscá en tus slots y en el historial con ")), .keys("⌘F"),
+                    .text(tr(", o empezá a escribir con el panel abierto.")),
                 ],
                 holeRadius: 32
             ),
             TutorialStep(
-                target: .pills, side: .above, title: "Ordená por tema",
-                text: [.text("Cambiá de biblioteca tocando su nombre. Con el + creás una nueva y le ponés el nombre que quieras.")],
+                target: .pills, side: .above, title: tr("Ordená por tema"),
+                text: [.text(tr("Cambiá de biblioteca tocando su nombre. Con el + creás una nueva y le ponés el nombre que quieras."))],
                 holeRadius: 32
             ),
             TutorialStep(
-                target: .saveButton, side: .above, title: "Más slots",
-                text: [.text("Guardá lo que tenés copiado en un slot nuevo. ¿Necesitás más de 5? Scrolleá la grilla y tocá «Nuevo slot».")],
+                target: .saveButton, side: .above, title: tr("Más slots"),
+                text: [.text(tr("Guardá lo que tenés copiado en un slot nuevo. ¿Necesitás más de 5? Scrolleá la grilla y tocá «Nuevo slot»."))],
                 holeRadius: 32
             ),
             TutorialStep(
-                target: .notch, side: .below, title: "La barra del notch",
-                text: [.text("Pasá el mouse por el notch (o por el centro de la barra de menú) y, después de un instante, baja una barra con tus slots y bibliotecas. Un clic en un slot lo copia, sin abrir el panel. Se puede apagar o ajustar desde Ajustes.")],
+                target: .notch, side: .below, title: tr("La barra del notch"),
+                text: [.text(tr("Pasá el mouse por el notch (o por el centro de la barra de menú) y, después de un instante, baja una barra con tus slots y bibliotecas. Un clic en un slot lo copia, sin abrir el panel. Se puede apagar o ajustar desde Ajustes."))],
                 holeRadius: 20
             ),
             TutorialStep(
-                target: .settingsButton, side: .below, title: "Tus ajustes",
-                text: [.text("Cambiá tus atajos, incluido el que abre el panel, revisá los permisos y volvé a ver este recorrido cuando quieras.")],
+                target: .settingsButton, side: .below, title: tr("Tus ajustes"),
+                text: [.text(tr("Cambiá tus atajos, incluido el que abre el panel, revisá los permisos y volvé a ver este recorrido cuando quieras."))],
                 holeRadius: 32
             ),
         ]

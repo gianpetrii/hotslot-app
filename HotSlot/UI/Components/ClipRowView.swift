@@ -32,9 +32,9 @@ struct ClipRowView: View {
 
     private var clickHint: String {
         let action = AppSettings.load().clickItemAction == .copyToClipboard
-            ? "Clic para copiar, después ⌘V para pegar."
-            : "Clic para pegar."
-        return "\(action) Arrastrá para guardar en un slot."
+            ? tr("Clic para copiar, después ⌘V para pegar.")
+            : tr("Clic para pegar.")
+        return trf("%@ Arrastrá para guardar en un slot.", action)
     }
 
     var body: some View {
@@ -106,7 +106,7 @@ struct ClipRowView: View {
                         }
                 }
                 .buttonStyle(.plain)
-                .help(item.isPinned ? "Desfijar" : "Fijar arriba")
+                .help(item.isPinned ? tr("Desfijar") : tr("Fijar arriba"))
                 .padding(.top, 4)
                 .padding(.trailing, 2)
                 .transition(.scale(scale: 0.88).combined(with: .opacity))
@@ -408,7 +408,7 @@ private struct PinButton: View {
         PanelGlyphButton(
             systemImage: isPinned ? "pin.fill" : "pin",
             foreground: isPinned ? Color.accentColor : .secondary,
-            help: isPinned ? "Desfijar" : "Fijar arriba",
+            help: isPinned ? tr("Desfijar") : tr("Fijar arriba"),
             action: action
         )
     }
