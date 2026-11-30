@@ -6,7 +6,7 @@ enum LicenseConfig {
     /// Mientras el backend no esté desplegado y probado, la app no bloquea a nadie.
     static let isEnforced = false
     static let endpoint = URL(string: "https://us-central1-slots-app-65932.cloudfunctions.net/license")!
-    /// Checkout de la suscripción anual (Lemon Squeezy). Se completa cuando exista el producto.
+    /// Checkout de la suscripción anual (Polar). Se completa cuando exista el producto.
     static let checkoutURL: URL? = nil
     static let revalidateAfter: TimeInterval = 7 * 86_400
     static let offlineTolerance: TimeInterval = 14 * 86_400

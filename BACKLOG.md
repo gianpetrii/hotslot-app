@@ -185,7 +185,7 @@ Decisiones de Gianluca: login obligatorio en Mac y iPhone; licencia **anual de U
 | Estado | Pri | Tarea |
 |--------|-----|-------|
 | [ ] | P0 | **Idioma (inglés y español):** hoy la app está solo en español. Detectar el idioma al primer arranque (propuesta: idioma del sistema, no la IP: más fiable y sin enviar datos a un tercero), por defecto inglés si no es español, y que se pueda cambiar en Ajustes. Implica pasar todos los textos a un catálogo de cadenas y traducirlos (incluye tutorial, cuenta, licencia y avisos), más la política de privacidad y los términos en inglés. Hacerlo primero: todo lo nuevo se escribe ya localizado |
-| [ ] | P0 | **Licencia por cuenta:** servidor mínimo (Firebase Cloud Functions + Firestore, plan Blaze con alerta de gasto) que recibe el aviso de pago de Lemon Squeezy (suscripción anual) y guarda hasta cuándo está vigente cada cuenta; la prueba de 30 días se cuenta desde la creación de la cuenta con hora del servidor; la app valida cada 7 días con 14 de tolerancia sin internet; pantalla de bloqueo con «Suscribirme» al vencer; lista de dispositivos en Ajustes › Cuenta (máximo 3, se puede quitar uno); acceso libre por lista de mails verificados (Gianluca, socio, beta testers) |
+| [ ] | P0 | **Licencia por cuenta:** servidor mínimo (Firebase Cloud Functions + Firestore, plan Blaze con alerta de gasto) que recibe el aviso de pago de Polar (suscripción anual) y guarda hasta cuándo está vigente cada cuenta; la prueba de 30 días se cuenta desde la creación de la cuenta con hora del servidor; la app valida cada 7 días con 14 de tolerancia sin internet; pantalla de bloqueo con «Suscribirme» al vencer; lista de dispositivos en Ajustes › Cuenta (máximo 3, se puede quitar uno); acceso libre por lista de mails verificados (Gianluca, socio, beta testers) |
 | [ ] | P0 | **Login obligatorio:** después del tutorial la cuenta deja de ser opcional («Ahora no» desaparece); quien ya usa la app crea su cuenta al actualizar y empieza ahí su prueba |
 | [ ] | P1 | **Inicio de sesión con Apple por navegador** (el DMG no puede llevar el permiso nativo): Servicio ID y clave en Apple Developer, configurado en Firebase; prototipo primero (plan B: Mac App Store) |
 | [ ] | P1 | **Perfil:** nombre y apellido guardados en Firebase Auth (gratis) y foto solo local; sumar a la política de privacidad |
@@ -320,7 +320,7 @@ Fuente: [portapapeles / Magnific — Flaticon](https://www.flaticon.es/icono-gra
 
 ## Antes de activar la suscripción (`LicenseConfig.isEnforced = true`)
 
-- Revisar y publicar `docs/terms.html` (borrador, sin enlazar: confirmar plazo de reembolso de 14 días y ley aplicable) y enlazarlo desde la landing, el login y Lemon.
-- Actualizar `docs/privacy.html`: la cuenta pasa a ser obligatoria, se guardan los dispositivos (nombre y última vez) y el estado de la suscripción en Firebase (Firestore), y el pago lo procesa Lemon Squeezy.
-- Desplegar `functions/` (ver `functions/README.md`), crear el producto y el webhook en Lemon, cargar `allowlist` y poner `LicenseConfig.checkoutURL`.
+- Revisar y publicar `docs/terms.html` (borrador, sin enlazar: confirmar plazo de reembolso de 14 días y ley aplicable) y enlazarlo desde la landing, el login y Polar.
+- Actualizar `docs/privacy.html`: la cuenta pasa a ser obligatoria, se guardan los dispositivos (nombre y última vez) y el estado de la suscripción en Firebase (Firestore), y el pago lo procesa Polar (vendedor oficial).
+- Desplegar `functions/` (ver `functions/README.md`), crear el producto y el webhook en Polar, cargar `allowlist` y poner `LicenseConfig.checkoutURL`.
 - Probar con una cuenta nueva: prueba, vencimiento (bajar `TRIAL_DAYS` en el servidor), pago, cancelación, límite de 3 dispositivos y modo sin conexión.

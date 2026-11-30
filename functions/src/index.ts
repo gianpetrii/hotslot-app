@@ -7,7 +7,7 @@ import { onRequest } from "firebase-functions/v2/https";
 
 initializeApp();
 const db = getFirestore();
-const lemonSecret = defineSecret("LEMON_WEBHOOK_SECRET");
+const polarSecret = defineSecret("POLAR_WEBHOOK_SECRET");
 
 const TRIAL_DAYS = 30;
 const GRACE_DAYS = 3;
@@ -22,7 +22,7 @@ interface Device { name: string; lastSeen: number }
 
 const emailKey = (email: string) => email.trim().toLowerCase();
 
-/** Estado de la suscripción guardado por el webhook de Lemon Squeezy (clave: email de compra). */
+/** Estado de la suscripción guardado por el webhook de Polar (clave: email de compra). */
 async function subscriptionAccess(email: string, now: number): Promise<{ status: Status; until: number } | null> {
   const snap = await db.collection("subscriptions").doc(emailKey(email)).get();
   if (!snap.exists) return null;
@@ -91,24 +91,64 @@ export const license = onRequest({ region: "us-central1", cors: false }, async (
   }
 });
 
-/** Webhook de Lemon Squeezy (suscripciones). Firma HMAC-SHA256 en X-Signature. */
-export const lemonWebhook = onRequest({ region: "us-central1", secrets: [lemonSecret] }, async (req, res) => {
-  const signature = req.get("X-Signature") ?? "";
-  const expected = createHmac("sha256", lemonSecret.value()).update(req.rawBody).digest("hex");
-  const a = Buffer.from(signature), b = Buffer.from(expected);
-  if (a.length !== b.length || !timingSafeEqual(a, b)) { res.status(401).send("bad signature"); return; }
+/** Verifica la firma Standard Webhooks de Polar (secretos nuevos y antiguos). */
+function validSignature(req: { get(name: string): string | undefined; rawBody: Buffer }, secret: string): boolean {
+  const id = req.get("webhook-id") ?? "";
+  const timestamp = req.get("webhook-timestamp") ?? "";
+  const header = req.get("webhook-signature") ?? "";
+  if (!id || !timestamp || !header) return false;
+  if (Math.abs(Date.now() / 1000 - Number(timestamp)) > 300) return false;
 
-  const event = req.body?.meta?.event_name as string | undefined;
-  const attrs = req.body?.data?.attributes ?? {};
-  const email = attrs.user_email as string | undefined;
-  if (!event?.startsWith("subscription_") || !email) { res.status(200).send("ignored"); return; }
+  const keys = [Buffer.from(secret, "utf8")];
+  if (secret.startsWith("whsec_")) keys.push(Buffer.from(secret.slice(6), "base64"));
+  const signed = Buffer.concat([Buffer.from(`${id}.${timestamp}.`), req.rawBody]);
+  const given = header.split(" ").map((part) => part.replace(/^v1,/, ""));
+  return keys.some((key) => {
+    const expected = Buffer.from(createHmac("sha256", key).update(signed).digest("base64"));
+    return given.some((g) => {
+      const candidate = Buffer.from(g);
+      return candidate.length === expected.length && timingSafeEqual(candidate, expected);
+    });
+  });
+}
 
-  await db.collection("subscriptions").doc(emailKey(email)).set({
-    status: attrs.status, // active | cancelled | past_due | expired | unpaid | paused
-    renewsAt: attrs.renews_at ? Date.parse(attrs.renews_at) : null,
-    endsAt: attrs.ends_at ? Date.parse(attrs.ends_at) : null,
+/**
+ * Webhook de Polar. Se suscribe solo a `subscription.updated` (incluye alta, renovación,
+ * cancelación, pago fallido y fin). Guarda el estado por email de compra.
+ */
+export const polarWebhook = onRequest({ region: "us-central1", secrets: [polarSecret] }, async (req, res) => {
+  if (!validSignature(req, polarSecret.value())) { res.status(403).send("bad signature"); return; }
+
+  const event = req.body?.type as string | undefined;
+  const sub = req.body?.data ?? {};
+  const email = (sub.customer?.email ?? sub.user?.email) as string | undefined;
+  if (!event?.startsWith("subscription.") || !email) { res.status(202).send("ignored"); return; }
+
+  const modifiedAt = Date.parse(sub.modified_at ?? sub.created_at ?? "") || Date.now();
+  const ref = db.collection("subscriptions").doc(emailKey(email));
+  const previous = (await ref.get()).data() as { sourceAt?: number } | undefined;
+  if (previous?.sourceAt && previous.sourceAt > modifiedAt) { res.status(202).send("stale"); return; }
+
+  const periodEnd = sub.current_period_end ? Date.parse(sub.current_period_end) : null;
+  const endedAt = sub.ends_at ?? sub.ended_at;
+  let status: string;
+  switch (sub.status) {
+    case "active":
+    case "trialing":
+      status = sub.cancel_at_period_end ? "cancelled" : "active"; break; // cancelada pero vigente hasta el fin del período
+    case "past_due":
+      status = "past_due"; break;
+    default:
+      status = "expired"; // canceled | unpaid | incomplete*
+  }
+
+  await ref.set({
+    status,
+    renewsAt: periodEnd,
+    endsAt: sub.cancel_at_period_end ? periodEnd : (endedAt ? Date.parse(endedAt) : null),
     updatedAt: Date.now(),
-    lemonId: req.body?.data?.id ?? null,
+    sourceAt: modifiedAt,
+    polarId: sub.id ?? null,
   }, { merge: true });
-  res.status(200).send("ok");
+  res.status(202).send("ok");
 });
