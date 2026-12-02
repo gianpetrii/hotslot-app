@@ -2,6 +2,8 @@
 
 ## [Sin publicar]
 
+## [1.5.0] — 2026-12-02
+
 ### Licencia (preparada, todavía apagada)
 
 - Cliente de licencia: prueba de 30 días desde la cuenta, suscripción anual, 3 dispositivos, tarjeta de bloqueo y login obligatorio. Queda desactivado hasta desplegar el backend (`functions/`).

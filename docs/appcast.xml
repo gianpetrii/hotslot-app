@@ -3,6 +3,14 @@
     <channel>
         <title>Slots</title>
         <item>
+            <title>1.5.0</title>
+            <pubDate>Wed, 02 Dec 2026 16:20:00 -0300</pubDate>
+            <sparkle:version>41</sparkle:version>
+            <sparkle:shortVersionString>1.5.0</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
+            <enclosure url="https://github.com/gianpetrii/hotslot-app/releases/download/v1.5.0/Slots-1.5.0.dmg" length="7553236" type="application/octet-stream" sparkle:edSignature="g4cr6PLiCfvjqAaviYO5Apr7cGMkjeVlIcvd9t8TwfOA17Ng4Ebz+GIc6+A9lCkz+OyJfRebNThBa7BqLm9tDQ=="/>
+        </item>
+        <item>
             <title>1.4.1</title>
             <pubDate>Wed, 25 Nov 2026 09:50:00 -0300</pubDate>
             <sparkle:version>40</sparkle:version>
