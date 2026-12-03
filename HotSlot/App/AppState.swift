@@ -355,7 +355,7 @@ final class AppState {
         Telemetry.purchaseClicked()
         if let url = LicenseConfig.checkoutURL {
             var parts = URLComponents(url: url, resolvingAgainstBaseURL: false)
-            if let email = account.profile?.email { parts?.queryItems = [URLQueryItem(name: "checkout[email]", value: email)] }
+            if let email = account.profile?.email { parts?.queryItems = [URLQueryItem(name: "customer_email", value: email)] }
             NSWorkspace.shared.open(parts?.url ?? url)
         }
     }
