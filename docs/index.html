@@ -660,6 +660,19 @@ footer{padding-block:72px 48px}
 .pie{display:flex;justify-content:space-between;flex-wrap:wrap;gap:16px;margin-top:48px;font-size:14px;color:var(--mute)}
 
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+
+.plats{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.plat{background:var(--card);border-radius:24px;padding:28px;display:flex;flex-direction:column;gap:14px;align-items:flex-start}
+.plat h3{font-size:24px;letter-spacing:-.02em;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.plat p{color:var(--mute);line-height:1.45}
+.plat small{color:var(--mute);font-size:14px}
+.plat .btn{margin-top:auto}
+.plat.principal{background:var(--card-osc);color:#F2F2F0}
+.plat.principal p,.plat.principal small{color:var(--sobre-osc)}
+.plat .tag{font-size:12px;font-weight:500;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);background:var(--papel);border-radius:999px;padding:4px 10px}
+.precio-card{background:var(--card);border-radius:24px;padding:36px;max-width:640px}
+.precio-monto{font-size:20px;color:var(--mute);margin-bottom:20px}
+.precio-monto b{font-size:clamp(40px,6vw,56px);letter-spacing:-.03em;color:var(--tinta);font-weight:600}
 </style>
 
 <nav aria-label="Principal">
@@ -669,8 +682,8 @@ footer{padding-block:72px 48px}
       <span class="logo-txt">Slots</span>
     </a>
     <div class="nav-links">
-      <a href="#probalo">Probalo</a>
-      <a href="#iphone">iPhone</a>
+      <a href="#probalo">Cómo funciona</a>
+      <a href="#precio">Precio</a>
       <a href="#preguntas">Preguntas</a>
       <div class="idioma" id="idioma" role="group" aria-label="Idioma"><button type="button" data-lang="es" aria-pressed="true">ES</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div>
       <button class="tema" id="tema" type="button" aria-label="Modo noche"><svg class="luna" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><svg class="sol" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg></button>
@@ -695,8 +708,8 @@ footer{padding-block:72px 48px}
           </a>
           <p class="hero-meta dmg-meta"></p>
         </div>
-        <p class="fine">Probala gratis. Si te sirve, la licencia cuesta USD 10, un solo pago.</p>
-        <p class="hero-ios">¿Usás iPhone? <a href="#iphone" class="link-ios" data-abrir-lista>Recibí el link para iPhone</a></p>
+        <p class="fine">30 días gratis con todo. Después, USD 9,99 al año.</p>
+        <p class="hero-ios">¿Usás iPhone, Windows o Android? <a href="#plataformas" data-ir="plataformas">Mirá dónde bajarla</a></p>
       </div>
     </div>
 
@@ -975,13 +988,46 @@ footer{padding-block:72px 48px}
     </div>
   </section>
 
+  <section class="bloque" id="plataformas" aria-labelledby="t-plataformas" style="padding-top:24px">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2 id="t-plataformas">Elegí dónde<br>usarla.</h2>
+        <p class="lead">Una sola cuenta para todos tus dispositivos. Tus slots y tu suscripción valen en todos.</p>
+      </div>
+      <div class="plats">
+        <article class="plat principal">
+          <h3>Mac</h3>
+          <p>La app completa: panel, barra del notch y atajos en cualquier programa.</p>
+          <a class="btn acento btn-dmg" href="#descargar"><span class="btn-dmg-txt">Descargar para Mac</span></a>
+          <small class="dmg-meta"></small>
+        </article>
+        <article class="plat">
+          <h3>iPhone</h3>
+          <p>Tus slots en una grilla: un toque copia, y lo pegás donde estés.</p>
+          <a class="btn link-ios" href="#lista" data-abrir-lista>Recibí el link para iPhone</a>
+          <small>Se sincroniza con tu Mac.</small>
+        </article>
+        <article class="plat pronto">
+          <h3>Windows <span class="tag">Próximamente</span></h3>
+          <p>Estamos trabajando en la versión para Windows.</p>
+          <a class="btn fantasma" href="#lista" data-abrir-lista data-equipo="Windows">Avisame cuando esté</a>
+        </article>
+        <article class="plat pronto">
+          <h3>Android <span class="tag">Próximamente</span></h3>
+          <p>También va a llegar a Android.</p>
+          <a class="btn fantasma" href="#lista" data-abrir-lista data-equipo="Android">Avisame cuando esté</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
   <section class="bloque" id="descargar" aria-labelledby="t-descargar" style="padding-top:24px">
     <div class="wrap">
       <div class="descarga">
         <div class="desc-txt">
           <p class="eyebrow desc-eyebrow"><span class="dot"></span>Slots para Mac</p>
-          <h2 id="t-descargar">Bajala.<br>Probala hoy.</h2>
-          <p class="lead">Probala gratis con todo. Cuando termine la prueba, la licencia cuesta USD 10, un solo pago y sin suscripción. Si no la comprás, seguís usando el slot 1.</p>
+          <h2 id="t-descargar">Instalala en<br>tu Mac.</h2>
+          <p class="lead">Probala 30 días gratis con todo. Después cuesta USD 9,99 al año. Si no renovás, tus slots no se borran: el acceso queda en pausa.</p>
           <div class="desc-cta">
             <a class="btn acento grande btn-dmg" id="btn-dmg" href="#descargar">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16"/></svg>
@@ -1010,7 +1056,7 @@ footer{padding-block:72px 48px}
           <li><b>Abrí el .dmg</b><span>y arrastrá Slots a la carpeta Aplicaciones.</span></li>
           <li><b>Abrí Slots</b><span>desde Aplicaciones. Vive en la barra de menú, junto al reloj.</span></li>
           <li><b>Dale un permiso</b><span>Cuando macOS lo pida, tocá «Abrir Ajustes del Sistema» y activá Slots en Accesibilidad. Así puede pegar por vos.</span></li>
-          <li><b>Hacé el recorrido</b><span>Ocho pasos con slots de ejemplo. Al terminar se borran y tu panel queda listo.</span></li>
+          <li><b>Hacé el recorrido</b><span>Nueve pasos con slots de ejemplo. Al terminar se borran y tu panel queda listo.</span></li>
         </ol>
       </div>
     </div>
@@ -1020,10 +1066,10 @@ footer{padding-block:72px 48px}
     <div class="wrap">
       <div class="lista">
         <div>
-          <h2 id="t-lista">Recibí el link para iPhone.</h2>
-          <p class="lead" style="margin-top:20px">Dejá tu mail y te mandamos el link para bajar Slots en el iPhone, junto con las novedades grandes.</p>
+          <h2 id="t-lista">Recibí el link<br>o el aviso.</h2>
+          <p class="lead" style="margin-top:20px">Dejá tu mail y te mandamos el link para iPhone, o te avisamos cuando salga la versión de Windows o Android.</p>
           <ul class="beneficios">
-            <li>El link para bajarla en el iPhone</li>
+            <li>El link para iPhone, o el aviso de Windows y Android</li>
             <li>Las novedades grandes de Slots, sin spam</li>
             <li>Te das de baja cuando quieras</li>
           </ul>
@@ -1039,7 +1085,9 @@ footer{padding-block:72px 48px}
               <div class="opciones">
                 <label><input type="radio" name="equipo" id="eq-mac" value="Mac"><span>Mac</span></label>
                 <label><input type="radio" name="equipo" id="eq-iphone" value="iPhone"><span>iPhone</span></label>
-                <label><input type="radio" name="equipo" id="eq-ambos" value="Los dos" checked><span>Los dos</span></label>
+                <label><input type="radio" name="equipo" id="eq-ambos" value="Los dos" checked><span>Mac y iPhone</span></label>
+                <label><input type="radio" name="equipo" id="eq-windows" value="Windows"><span>Windows</span></label>
+                <label><input type="radio" name="equipo" id="eq-android" value="Android"><span>Android</span></label>
               </div>
             </fieldset>
             <fieldset class="campo">
@@ -1069,14 +1117,32 @@ footer{padding-block:72px 48px}
     </div>
   </section>
 
+  <section class="bloque" id="precio" aria-labelledby="t-precio" style="padding-top:24px">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2 id="t-precio">Un precio.<br>Todos tus dispositivos.</h2>
+        <p class="lead">Probala 30 días gratis, con todo incluido y sin tarjeta.</p>
+      </div>
+      <div class="precio-card">
+        <p class="precio-monto"><b>USD 9,99</b> <span>por año</span></p>
+        <ul class="beneficios">
+          <li>Una suscripción para todas tus plataformas</li>
+          <li>Hasta 3 dispositivos con la misma cuenta</li>
+          <li>Slots ilimitados, historial y atajos en cualquier programa</li>
+          <li>Si no renovás, tus slots y tu historial no se borran</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
   <section class="bloque" id="preguntas" aria-labelledby="t-faq" style="padding-top:24px">
     <div class="wrap">
       <div class="sec-head"><h2 id="t-faq">Preguntas.</h2></div>
       <div class="faq">
-        <details open><summary>¿Cuánto cuesta?</summary><p>Probala gratis con todo. Cuando termine la prueba, la licencia cuesta USD 10, un solo pago y sin suscripción. Si no la comprás, podés seguir usando el slot 1.</p></details>
+        <details open><summary>¿Cuánto cuesta?</summary><p>Probala 30 días gratis con todo. Después cuesta USD 9,99 al año, con una sola suscripción para todos tus dispositivos. Si no renovás, tus slots y tu historial quedan guardados y el acceso se pausa.</p></details>
         <details><summary>¿Qué Mac necesito?</summary><p>Una Mac con macOS 15 Sequoia o posterior, con o sin notch. En las Macs sin notch, el aviso y la barra salen desde el centro de la barra de menú.</p></details>
         <details><summary>¿Por qué pide permiso de Accesibilidad?</summary><p>Para pegar por vos en la app que tenés abierta, que es lo que hacen los atajos. Slots no usa ese permiso para nada más. Sin el permiso, un clic copia el slot y lo pegás vos con ⌘V.</p></details>
-        <details><summary>¿Necesito una cuenta?</summary><p>Para usarla en una sola Mac, no. La cuenta sirve para guardar tu licencia y para sincronizar tus slots entre la Mac y el iPhone.</p></details>
+        <details><summary>¿Necesito una cuenta?</summary><p>Sí. Iniciás sesión con Apple, Google o tu mail. Con una sola cuenta usás Slots en hasta 3 dispositivos, y ahí queda tu prueba y tu suscripción.</p></details>
         <details><summary>¿Qué pasa con lo que copio?</summary><p>El historial se queda en tu Mac. Tus slots salen de tu Mac solo si activás la sincronización, para llegar a tu iPhone. Si querés ayudar, podés compartir datos de uso anónimos; viene apagado.</p></details>
         <details><summary>¿Funciona en iPhone?</summary><p>Sí. Slots tiene app para iPhone y se sincroniza con tu Mac: lo que guardás en uno aparece en el otro. <a href="#lista" data-abrir-lista>Dejá tu mail</a> y te mandamos el link.</p></details>
         <details><summary>¿Cómo se actualiza?</summary><p>Sola. Cuando hay una versión nueva, Slots te avisa y se instala con un clic.</p></details>
@@ -1089,7 +1155,7 @@ footer{padding-block:72px 48px}
   <div class="modal-head">
     <div>
       <h3 id="modal-t">Te mandamos el link.</h3>
-      <p>Dejá tu mail y te mandamos el link para bajar Slots en el iPhone.</p>
+      <p>Dejá tu mail y te mandamos el link o te avisamos cuando esté lista.</p>
     </div>
     <button type="button" class="cerrar" id="modal-cerrar" aria-label="Cerrar">×</button>
   </div>
@@ -1312,6 +1378,44 @@ const DICT = {
   "Queda en tu dispositivo. Slots no necesita cuenta y no sube tus slots a ningún lado.":"It stays on your device. Slots doesn't need an account and doesn't upload your slots anywhere.",
   "Entrás antes que nadie y con precio de preventa.":"First in line, at pre-sale pricing.","Cerrar":"Close",
   "Copiá una vez.":"Copy once.","Pegá siempre.":"Paste forever.","© 2026 Slots · Hecho en Buenos Aires":"© 2026 Slots · Made in Buenos Aires",
+  "Cómo funciona":"How it works",
+  "Precio":"Pricing",
+  "30 días gratis con todo. Después, USD 9,99 al año.":"30 days free, everything included. Then USD 9.99 a year.",
+  "¿Usás iPhone, Windows o Android?":"On iPhone, Windows or Android?",
+  "Mirá dónde bajarla":"See where to get it",
+  "Elegí dónde":"Pick where",
+  "usarla.":"to use it.",
+  "Una sola cuenta para todos tus dispositivos. Tus slots y tu suscripción valen en todos.":"One account for all your devices. Your slots and your subscription work on all of them.",
+  "La app completa: panel, barra del notch y atajos en cualquier programa.":"The full app: panel, notch bar and shortcuts in any app.",
+  "Tus slots en una grilla: un toque copia, y lo pegás donde estés.":"Your slots in a grid: one tap copies, then paste wherever you are.",
+  "Se sincroniza con tu Mac.":"Syncs with your Mac.",
+  "Próximamente":"Coming soon",
+  "Estamos trabajando en la versión para Windows.":"We're working on the Windows version.",
+  "También va a llegar a Android.":"It's coming to Android too.",
+  "Avisame cuando esté":"Let me know",
+  "Instalala en":"Install it on",
+  "tu Mac.":"your Mac.",
+  "Probala 30 días gratis con todo. Después cuesta USD 9,99 al año. Si no renovás, tus slots no se borran: el acceso queda en pausa.":"Try it free for 30 days with everything included. Then it's USD 9.99 a year. If you don't renew, your slots aren't deleted: access is just paused.",
+  "Nueve pasos con slots de ejemplo. Al terminar se borran y tu panel queda listo.":"Nine steps with sample slots. They're cleared at the end and your panel is ready to go.",
+  "Mac y iPhone":"Mac and iPhone",
+  "Windows":"Windows",
+  "Android":"Android",
+  "Recibí el link":"Get the link",
+  "o el aviso.":"or the heads-up.",
+  "Dejá tu mail y te mandamos el link para iPhone, o te avisamos cuando salga la versión de Windows o Android.":"Leave your email and we'll send the iPhone link, or let you know when Windows or Android is ready.",
+  "El link para iPhone, o el aviso de Windows y Android":"The iPhone link, or a heads-up for Windows and Android",
+  "Un precio.":"One price.",
+  "Todos tus dispositivos.":"All your devices.",
+  "Probala 30 días gratis, con todo incluido y sin tarjeta.":"Try it free for 30 days, everything included, no card needed.",
+  "por año":"per year",
+  "Una suscripción para todas tus plataformas":"One subscription for all your platforms",
+  "Hasta 3 dispositivos con la misma cuenta":"Up to 3 devices on the same account",
+  "Slots ilimitados, historial y atajos en cualquier programa":"Unlimited slots, history and shortcuts in any app",
+  "Si no renovás, tus slots y tu historial no se borran":"If you don't renew, your slots and history are never deleted",
+  "Probala 30 días gratis con todo. Después cuesta USD 9,99 al año, con una sola suscripción para todos tus dispositivos. Si no renovás, tus slots y tu historial quedan guardados y el acceso se pausa.":"Try it free for 30 days with everything included. Then it's USD 9.99 a year, one subscription for all your devices. If you don't renew, your slots and history stay saved and access is paused.",
+  "Sí. Iniciás sesión con Apple, Google o tu mail. Con una sola cuenta usás Slots en hasta 3 dispositivos, y ahí queda tu prueba y tu suscripción.":"Yes. You sign in with Apple, Google or your email. One account covers up to 3 devices, and it holds your trial and your subscription.",
+  "Dejá tu mail y te mandamos el link o te avisamos cuando esté lista.":"Leave your email and we'll send the link or let you know when it's ready.",
+  "USD 9,99":"USD 9.99",
   "Slots, inicio":"Slots, home","Principal":"Main","Idioma":"Language",
 };
 const origTexto = new WeakMap();
@@ -1919,7 +2023,7 @@ modal.addEventListener("close", () => { cajaPadre.appendChild(caja); document.do
 modal.addEventListener("click", e => { if (e.target === modal) cerrarModal(); });
 $("#modal-cerrar").addEventListener("click", cerrarModal);
 
-document.querySelectorAll('[data-abrir-lista]').forEach(a => a.addEventListener("click", e => { e.preventDefault(); $("#eq-iphone").checked = true; abrirModal(""); }));
+document.querySelectorAll('[data-abrir-lista]').forEach(a => a.addEventListener("click", e => { e.preventDefault(); const v = a.dataset.equipo; const r = v && [...document.querySelectorAll('input[name="equipo"]')].find(x => x.value === v); (r || $("#eq-iphone")).checked = true; abrirModal(""); }));
 
 $("#form-full").addEventListener("submit", async e => {
   e.preventDefault();
