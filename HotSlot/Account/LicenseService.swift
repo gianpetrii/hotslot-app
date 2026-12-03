@@ -6,8 +6,10 @@ enum LicenseConfig {
     /// Mientras el backend no esté desplegado y probado, la app no bloquea a nadie.
     static let isEnforced = false
     static let endpoint = URL(string: "https://us-central1-slots-app-65932.cloudfunctions.net/license")!
-    /// Checkout de la suscripción anual (Polar). Se completa cuando exista el producto.
-    static let checkoutURL: URL? = nil
+    /// El servidor crea la sesión de pago (Polar) ligada a la cuenta y devuelve la URL.
+    static let checkoutEndpoint = URL(string: "https://us-central1-slots-app-65932.cloudfunctions.net/checkout")!
+    /// Portal de cliente de Polar: cancelar, cambiar tarjeta, facturas.
+    static let portalEndpoint = URL(string: "https://us-central1-slots-app-65932.cloudfunctions.net/portal")!
     static let revalidateAfter: TimeInterval = 7 * 86_400
     static let offlineTolerance: TimeInterval = 14 * 86_400
 }
@@ -51,6 +53,9 @@ final class LicenseService {
     private weak var account: AccountService?
     var onChange: (() -> Void)?
     private var timer: Timer?
+    private var activationObserver: NSObjectProtocol?
+    /// Se abrió el pago en el navegador: al volver a la app se revalida hasta ver la suscripción.
+    private var awaitingPayment = false
 
     var status: Status? { snapshot?.status }
 
@@ -74,6 +79,43 @@ final class LicenseService {
             Task { @MainActor in self?.refreshIfNeeded() }
         }
         loadCache()
+        activationObserver = NotificationCenter.default.addObserver(
+            forName: NSApplication.didBecomeActiveNotification, object: nil, queue: .main
+        ) { [weak self] _ in
+            Task { @MainActor in
+                guard let self, self.awaitingPayment else { return }
+                await self.check()
+            }
+        }
+    }
+
+    /// Pide al servidor una URL de Polar (pago o portal) para la cuenta actual.
+    func polarURL(endpoint: URL, isPurchase: Bool) async -> URL? {
+        guard let user = Auth.auth().currentUser else { return nil }
+        lastError = nil
+        do {
+            let token = try await user.getIDToken()
+            var request = URLRequest(url: endpoint)
+            request.httpMethod = "POST"
+            request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+            request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+            request.httpBody = Data("{}".utf8)
+            request.timeoutInterval = 15
+            let (data, response) = try await URLSession.shared.data(for: request)
+            let code = (response as? HTTPURLResponse)?.statusCode ?? 0
+            if code == 200,
+               let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+               let string = object["url"] as? String, let url = URL(string: string) {
+                if isPurchase { awaitingPayment = true }
+                return url
+            }
+            lastError = code == 404 ? tr("Todavía no tenés una suscripción para gestionar.")
+                : code == 403 ? tr("Confirmá tu email para usar Slots.")
+                : tr("No pudimos abrir el pago. Probá de nuevo.")
+        } catch {
+            lastError = tr("No hay conexión. Probá de nuevo.")
+        }
+        return nil
     }
 
     /// Se llama al abrir la app, al iniciar sesión y cada tanto.
@@ -115,6 +157,7 @@ final class LicenseService {
             let decoded = try JSONDecoder().decode(Response.self, from: data)
             snapshot = Snapshot(uid: user.uid, status: decoded.status, until: decoded.until, devices: decoded.devices, checkedAt: Date().timeIntervalSince1970)
             offlineExpired = false
+            if decoded.status == .active || decoded.status == .grace { awaitingPayment = false }
             saveCache()
         } catch {
             lastError = tr("No hay conexión. Probá de nuevo.")

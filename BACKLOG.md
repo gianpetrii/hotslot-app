@@ -331,5 +331,5 @@ Fuente: [portapapeles / Magnific — Flaticon](https://www.flaticon.es/icono-gra
 
 - Revisar y publicar `docs/terms.html` (borrador, sin enlazar: confirmar plazo de reembolso de 14 días y ley aplicable) y enlazarlo desde la landing, el login y Polar.
 - Actualizar `docs/privacy.html`: la cuenta pasa a ser obligatoria, se guardan los dispositivos (nombre y última vez) y el estado de la suscripción en Firebase (Firestore), y el pago lo procesa Polar (vendedor oficial).
-- Desplegar `functions/` (ver `functions/README.md`), crear el producto y el webhook en Polar, cargar `allowlist` y poner `LicenseConfig.checkoutURL`.
+- Desplegar `functions/` (ver `functions/README.md`), crear el producto y el webhook en Polar (probar primero en sandbox), cargar `allowlist`. El checkout y el portal ya salen del servidor: no hace falta pegar ninguna URL en la app.
 - Probar con una cuenta nueva: prueba, vencimiento (bajar `TRIAL_DAYS` en el servidor), pago, cancelación, límite de 3 dispositivos y modo sin conexión.

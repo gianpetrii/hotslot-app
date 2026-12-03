@@ -22,5 +22,11 @@ Respuesta: `{ status, until?, trialEndsAt?, devices: [{id, name, lastSeen, curre
 
 `status`: `trial` · `active` · `grace` · `free` (con acceso) / `expired` · `deviceLimit` · `needsVerification` (sin acceso).
 
+## Cobro (Polar)
+- `POST /checkout` y `POST /portal` (mismo `Authorization: Bearer <ID token>`, body `{}`) devuelven `{ "url": string }`.
+  - `checkout`: sesión de pago de la suscripción anual, ligada a la cuenta (`external_customer_id` = uid de Firebase). Abrir la URL en el navegador y revalidar al volver a la app.
+  - `portal`: portal de cliente de Polar (cancelar, cambiar tarjeta, facturas). `404 {error:"no-customer"}` si la cuenta nunca pagó.
+- El acceso se resuelve por uid y, como respaldo, por el email de compra. Una suscripción vale en todas las plataformas.
+
 ## Cambios
 Agregar campos o estados nuevos es compatible; **cambiar o quitar** uno existente rompe apps ya publicadas: avisar en `shared/CHANGELOG.md` y mantener el viejo hasta que no queden versiones que lo usen.
