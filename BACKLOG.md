@@ -331,5 +331,6 @@ Fuente: [portapapeles / Magnific — Flaticon](https://www.flaticon.es/icono-gra
 
 - Revisar y publicar `docs/terms.html` (borrador, sin enlazar: confirmar plazo de reembolso de 14 días y ley aplicable) y enlazarlo desde la landing, el login y Polar.
 - Actualizar `docs/privacy.html`: la cuenta pasa a ser obligatoria, se guardan los dispositivos (nombre y última vez) y el estado de la suscripción en Firebase (Firestore), y el pago lo procesa Polar (vendedor oficial).
+- Polar **sandbox** listo (2026-12-03): producto «Slots (suscripción anual)» USD 9,99/año, id `99f27cd0-3315-4929-aab1-bae79b846814`, link de checkout de prueba `https://sandbox-api.polar.sh/v1/checkout-links/polar_cl_dCBXfujt8s7ucCPK3nYEtaRg1UW4b7awezQDX1RW3Bq/redirect`. Falta: crear el webhook (después de desplegar), y repetir producto y link en producción (`polar auth login --production`) antes de poner `checkoutURL`.
 - Desplegar `functions/` (ver `functions/README.md`), crear el producto y el webhook en Polar, cargar `allowlist` y poner `LicenseConfig.checkoutURL`.
 - Probar con una cuenta nueva: prueba, vencimiento (bajar `TRIAL_DAYS` en el servidor), pago, cancelación, límite de 3 dispositivos y modo sin conexión.
