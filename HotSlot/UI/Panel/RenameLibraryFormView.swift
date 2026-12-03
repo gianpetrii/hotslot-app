@@ -7,18 +7,18 @@ struct RenameLibraryFormView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: SlotsSpace.m) {
-            Text("Renombrar biblioteca")
+            Text(tr("Renombrar biblioteca"))
                 .font(SlotsFont.tituloCard)
 
-            TextField("Nombre", text: $name)
+            TextField(tr("Nombre"), text: $name)
                 .textFieldStyle(.roundedBorder)
                 .font(SlotsFont.textoUI)
 
             HStack {
                 Spacer()
-                Button("Cancelar", action: onCancel)
+                Button(tr("Cancelar"), action: onCancel)
                     .buttonStyle(SlotsSecondaryButtonStyle())
-                Button("Guardar", action: onSave)
+                Button(tr("Guardar"), action: onSave)
                     .buttonStyle(SlotsPrimaryButtonStyle())
                     .keyboardShortcut(.defaultAction)
                     .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)

@@ -19,23 +19,23 @@ struct SlotShortcutEditorPopover: View {
         ShortcutRecorderPopoverLayout(width: 268) {
             VStack(alignment: .leading, spacing: SlotsSpace.s) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Atajos del slot \(slotIndex)")
+                    Text(trf("Atajos del slot %lld", slotIndex))
                         .font(SlotsFont.textoUI.weight(.semibold))
                         .foregroundStyle(SlotsColor.tinta)
 
-                    Text("Al cerrar el panel vuelven los atajos globales.")
+                    Text(tr("Al cerrar el panel vuelven los atajos globales."))
                         .font(SlotsFont.etiqueta)
                         .foregroundStyle(SlotsColor.textoSecundario)
                         .fixedSize(horizontal: false, vertical: true)
                 }
 
                 VStack(spacing: SlotsSpace.s) {
-                    ShortcutRecorderRow(title: "Pegar", name: pasteName)
-                    ShortcutRecorderRow(title: "Guardar", name: copyName)
+                    ShortcutRecorderRow(title: tr("Pegar"), name: pasteName)
+                    ShortcutRecorderRow(title: tr("Guardar"), name: copyName)
                 }
                 .padding(.top, 2)
 
-                Button("Todos los atajos en Ajustes…") {
+                Button(tr("Todos los atajos en Ajustes…")) {
                     dismiss()
                     appState.pendingSettingsTab = .hotkeys
                     appState.openSettings?()

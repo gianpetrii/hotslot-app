@@ -3,6 +3,54 @@
     <channel>
         <title>Slots</title>
         <item>
+            <title>1.5.0</title>
+            <pubDate>Wed, 02 Dec 2026 16:20:00 -0300</pubDate>
+            <sparkle:version>41</sparkle:version>
+            <sparkle:shortVersionString>1.5.0</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
+            <enclosure url="https://github.com/gianpetrii/hotslot-app/releases/download/v1.5.0/Slots-1.5.0.dmg" length="7553236" type="application/octet-stream" sparkle:edSignature="g4cr6PLiCfvjqAaviYO5Apr7cGMkjeVlIcvd9t8TwfOA17Ng4Ebz+GIc6+A9lCkz+OyJfRebNThBa7BqLm9tDQ=="/>
+        </item>
+        <item>
+            <title>1.4.1</title>
+            <pubDate>Wed, 25 Nov 2026 09:50:00 -0300</pubDate>
+            <sparkle:version>40</sparkle:version>
+            <sparkle:shortVersionString>1.4.1</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
+            <enclosure url="https://github.com/gianpetrii/hotslot-app/releases/download/v1.4.1/Slots-1.4.1.dmg" length="7447168" type="application/octet-stream" sparkle:edSignature="2EM80ANyafm5iag6EWjnoIXRGW9lCGAFChHW3e7r3BVAxLFuw6OGbztdAfUsCo5Gzcy0+zQR5qkBs10iLjP9DQ=="/>
+        </item>
+        <item>
+            <title>1.4.0</title>
+            <pubDate>Sun, 22 Nov 2026 19:35:00 -0300</pubDate>
+            <sparkle:version>39</sparkle:version>
+            <sparkle:shortVersionString>1.4.0</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
+            <enclosure url="https://github.com/gianpetrii/hotslot-app/releases/download/v1.4.0/Slots-1.4.0.dmg" length="7444691" type="application/octet-stream" sparkle:edSignature="Fnc7k7QcDB4iH8+il9zReFB773fUEae6Xl4UvdDSmswoeDkTs5DmlxjV6TQj97PWo3kHGnJF3/3aLYmErXogDQ=="/>
+        </item>
+        <item>
+            <title>1.3.2</title>
+            <pubDate>Sat, 21 Nov 2026 18:00:00 -0300</pubDate>
+            <sparkle:version>38</sparkle:version>
+            <sparkle:shortVersionString>1.3.2</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
+            <enclosure url="https://github.com/gianpetrii/hotslot-app/releases/download/v1.3.2/Slots-1.3.2.dmg" length="5759257" type="application/octet-stream" sparkle:edSignature="sVh5jqsGw2gOZWmpX1Uc4CJ0+RgkVLpQGF3BHM8l21DPSNEiN9GFcficB/KS9zf2//2HrYaeCz6Fk5gwlbUCAQ=="/>
+        </item>
+        <item>
+            <title>1.3.1</title>
+            <pubDate>Fri, 20 Nov 2026 09:25:00 -0300</pubDate>
+            <sparkle:version>37</sparkle:version>
+            <sparkle:shortVersionString>1.3.1</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
+            <enclosure url="https://github.com/gianpetrii/hotslot-app/releases/download/v1.3.1/Slots-1.3.1.dmg" length="5869858" type="application/octet-stream" sparkle:edSignature="mvAStEpftQIV7HGg/B7ISbFFzScXoEKdq9s5uIfNh3OrlCmYrgkhYmi8ULLcm6bCjXP0xZS6QI9aifQZ1paBAg=="/>
+        </item>
+        <item>
+            <title>1.3.0</title>
+            <pubDate>Fri, 20 Nov 2026 01:20:00 -0300</pubDate>
+            <sparkle:version>36</sparkle:version>
+            <sparkle:shortVersionString>1.3.0</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
+            <enclosure url="https://github.com/gianpetrii/hotslot-app/releases/download/v1.3.0/Slots-1.3.0.dmg" length="5869232" type="application/octet-stream" sparkle:edSignature="kbJC12BzN7UXf0XjKhKGOo38doVbwb3D9Hs8UeTvnW5cppXTE+RjrG7qv/TrUuhBzuSd0G6aRIx+JiQnKaujBw=="/>
+        </item>
+        <item>
             <title>1.2.0</title>
             <pubDate>Tue, 17 Nov 2026 00:00:00 -0300</pubDate>
             <sparkle:version>35</sparkle:version>

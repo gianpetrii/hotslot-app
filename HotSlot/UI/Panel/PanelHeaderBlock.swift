@@ -25,7 +25,7 @@ struct PanelHeaderBlock: View {
                 panelCircleButton(
                     systemImage: "slider.horizontal.3",
                     size: SlotsRadius.controlAlto,
-                    help: "Ajustes"
+                    help: tr("Ajustes")
                 ) {
                     appState.openSettings?()
                 }
@@ -33,7 +33,7 @@ struct PanelHeaderBlock: View {
                     systemImage: "xmark",
                     size: SlotsRadius.controlAlto,
                     iconSize: 14,
-                    help: "Cerrar panel"
+                    help: tr("Cerrar panel")
                 ) {
                     panelController.hide(animated: true)
                     appState.isPanelVisible = false
@@ -51,7 +51,7 @@ struct PanelHeaderBlock: View {
     private var libraryTitleBlock: some View {
         HStack(alignment: .center, spacing: 8) {
             if isEditingLibraryName {
-                TextField("", text: $libraryNameDraft, prompt: Text("Nombre"))
+                TextField("", text: $libraryNameDraft, prompt: Text(tr("Nombre")))
                     .textFieldStyle(.plain)
                     .font(SlotsFont.tituloPantalla(false))
                     .foregroundStyle(SlotsColor.tinta)
@@ -80,7 +80,7 @@ struct PanelHeaderBlock: View {
                     .frame(width: 28, height: 28)
             }
             .buttonStyle(.plain)
-            .help("Renombrar biblioteca")
+            .help(tr("Renombrar biblioteca"))
             .opacity(isLibraryTitleHovering && !isEditingLibraryName ? 1 : 0)
             .allowsHitTesting(isLibraryTitleHovering && !isEditingLibraryName)
 
@@ -168,7 +168,7 @@ struct PanelHeaderBlock: View {
                     .foregroundStyle(SlotsColor.tinta)
             }
 
-            TextField("Buscar en slots e historial", text: $searchText)
+            TextField(tr("Buscar en slots e historial"), text: $searchText)
                 .textFieldStyle(.plain)
                 .font(SlotsFont.textoUI)
                 .focused($isSearchFocused)

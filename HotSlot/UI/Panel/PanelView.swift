@@ -70,8 +70,6 @@ struct PanelView: View {
                             .padding(.horizontal, HotSlotDesign.horizontalPadding)
                             .frame(maxHeight: .infinity)
                             .opacity(appState.panelBodyRevealed ? 1 : 0.35)
-                            .id("body-\(appState.librarySwitchRevision)")
-                            .transition(.opacity.combined(with: .scale(scale: 0.992)))
 
                             PanelLibraryBar(appState: appState)
                         }
@@ -212,6 +210,8 @@ struct PanelView: View {
                 count: appState.libraryWorkspace.filledSlotCount(in: library.id),
                 isActive: library.id == appState.libraryWorkspace.workspace.activeLibraryId
             )
+            // Con el tamaño de la pill original: sin esto el nombre se estira al ancho máximo.
+            .frame(width: drag.startFrame.width, height: drag.startFrame.height)
             .shadow(color: Color.black.opacity(drag.isSettling ? 0.04 : 0.18), radius: drag.isSettling ? 4 : 14, y: drag.isSettling ? 1 : 6)
             .scaleEffect(overTrash ? 0.6 : (drag.isSettling ? 1 : 1.04))
             .opacity(overTrash ? 0.75 : 1)
@@ -302,8 +302,8 @@ struct PanelView: View {
 
     private var panelShortcutHint: some View {
         Text(appState.settings.clickItemAction == .copyToClipboard
-             ? "Clic para copiar · ⌘V para pegar · Esc para cerrar"
-             : "Clic para pegar · Arrastrá para guardar · Esc para cerrar")
+             ? tr("Clic para copiar · ⌘V para pegar · Esc para cerrar")
+             : tr("Clic para pegar · Arrastrá para guardar · Esc para cerrar"))
             .font(SlotsFont.textoUI)
             .foregroundStyle(SlotsColor.textoTerciario)
             .frame(maxWidth: .infinity, minHeight: HotSlotDesign.panelHintOutsideHeight)
@@ -319,21 +319,21 @@ struct PanelView: View {
 
         DispatchQueue.main.async {
             guard generation == unfoldGeneration else { return }
-            withAnimation(.spring(response: 0.2, dampingFraction: 0.86)) {
+            withAnimation(.spring(response: 0.14, dampingFraction: 0.88)) {
                 revealWidth = HotSlotDesign.panelWidth
             }
         }
 
         DispatchQueue.main.asyncAfter(deadline: .now() + HotSlotDesign.openRightDuration) {
             guard generation == unfoldGeneration else { return }
-            withAnimation(.spring(response: 0.24, dampingFraction: 0.88)) {
+            withAnimation(.spring(response: 0.17, dampingFraction: 0.9)) {
                 revealHeight = HotSlotDesign.panelHeight
                 appState.panelBodyRevealed = true
             }
             isSearchFocused = true
         }
 
-        DispatchQueue.main.asyncAfter(deadline: .now() + HotSlotDesign.openRightDuration + 0.32) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + HotSlotDesign.openRightDuration + 0.2) {
             guard generation == unfoldGeneration else { return }
             revealWidth = HotSlotDesign.panelWidth
             revealHeight = HotSlotDesign.panelHeight

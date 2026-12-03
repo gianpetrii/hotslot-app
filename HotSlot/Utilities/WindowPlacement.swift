@@ -23,7 +23,7 @@ enum WindowPlacement {
     }
 
     /// Ajustes tras cerrar el panel: ocupa el mismo lugar que el panel, desplazado un poco arriba-derecha.
-    static let settingsWindowSize = NSSize(width: 720, height: 540)
+    static let settingsWindowSize = NSSize(width: 820, height: 660)
 
     static func utilityWindowFrame(
         size: NSSize = settingsWindowSize,
@@ -57,12 +57,4 @@ enum WindowPlacement {
         }, completionHandler: completion)
     }
 
-    static func fadeOut(_ window: NSWindow, duration: TimeInterval = 0.18, completion: @escaping () -> Void) {
-        NSAnimationContext.runAnimationGroup({ context in
-            context.duration = duration
-            context.timingFunction = CAMediaTimingFunction(name: .easeIn)
-            context.allowsImplicitAnimation = false
-            window.animator().alphaValue = 0
-        }, completionHandler: completion)
-    }
 }

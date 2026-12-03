@@ -34,6 +34,6 @@ struct PanelFloatingLibraryTrash: View {
                         .onDisappear { appState.libraryTrashFrame = .zero }
                 }
             }
-            .accessibilityLabel("Tacho: soltá una biblioteca para eliminarla")
+            .accessibilityLabel(tr("Tacho: soltá una biblioteca para eliminarla"))
     }
 }

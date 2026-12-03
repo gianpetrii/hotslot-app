@@ -1,5 +1,96 @@
 # Changelog
 
+## [Sin publicar]
+
+## [1.5.0] — 2026-12-02
+
+### Licencia (preparada, todavía apagada)
+
+- Cliente de licencia: prueba de 30 días desde la cuenta, suscripción anual, 3 dispositivos, tarjeta de bloqueo y login obligatorio. Queda desactivado hasta desplegar el backend (`functions/`).
+- Se eliminó la licencia por clave del pago único; en Ajustes › Cuenta aparecen Suscripción y Dispositivos.
+
+### Perfil
+
+- En Ajustes › Cuenta podés cargar tu nombre y apellido (se guarda en tu cuenta) y elegir una foto (se guarda solo en tu Mac).
+
+### Arreglos
+
+- El aviso de actualización (hay versión nueva / ya estás al día) aparece siempre por delante del panel.
+- Un puntito naranja en el ícono de la barra de menú indica que hay una actualización esperando.
+- La búsqueda automática de actualizaciones queda fijada en una vez por día.
+- En el tutorial, el paso del notch muestra cómo baja la barra con tus slots.
+
+### Idioma
+
+- La app está en español e inglés. Al primer arranque usa el idioma del sistema (inglés si no es español) y se puede cambiar en Ajustes › General › Idioma (Automático, Español o English).
+
+## [1.4.1] — 2026-11-25
+
+### Tutorial
+
+- Explica que los atajos vienen de fábrica pero se pueden cambiar: el de cada slot (clic en el atajo de la card) y el que abre el panel (Ajustes › Atajos).
+- Paso nuevo sobre la barra del notch: cómo se abre, qué muestra y que se puede ajustar o apagar. El recorrido pasa a tener 9 pasos.
+
+## [1.4.0] — 2026-11-22
+
+### Cuenta
+
+- Se puede crear una cuenta de Slots con Google o con email y contraseña (Firebase Auth). Se ofrece una sola vez después del tutorial y es opcional: «Ahora no» la cierra y la app se usa igual. Iniciar sesión con Apple todavía no está en la versión descargable: Apple no permite ese permiso en apps fuera del App Store.
+- Ajustes › Cuenta: ver con qué proveedor entraste, cerrar sesión y eliminar la cuenta (pide volver a identificarte). Eliminar la cuenta no borra los slots de la Mac.
+- La cuenta guarda solo email, proveedor e identificador. No toca slots, historial ni licencia.
+- Ver u ocultar la contraseña, restablecerla por mail, y efectos de hover y de clic como el resto de la app.
+
+### Interfaz
+
+- Las confirmaciones (cerrar sesión, eliminar cuenta, vaciar historial, restaurar atajos) usan la tarjeta de la app en vez del diálogo gris del sistema.
+- Esc y el clic afuera hacen lo mismo en todas las tarjetas: volver o cancelar. En Ajustes, Esc vuelve al panel y un segundo Esc lo cierra (antes el panel no recibía el teclado al volver de Ajustes).
+- Ajustes se cierra con un clic afuera aunque no sea la ventana activa.
+
+## [1.3.2] — 2026-11-21
+
+### Primer arranque
+
+- Se eliminó el onboarding anterior: ahora todo es el tutorial nuevo. Después del recorrido, si hace falta, pide el permiso de Accesibilidad (para pegar en otras apps) y pregunta si querés compartir uso anónimo, con el mismo estilo.
+- «Cómo usar Slots», en el menú del ícono y en Ajustes, abre el tutorial nuevo.
+
+### Mantenimiento
+
+- Limpieza de código sin uso (vistas, constantes y funciones que quedaron de versiones anteriores).
+
+## [1.3.1] — 2026-11-20
+
+### Notch
+
+- El sombreado que rodea el notch mientras esperás que se abra la barra ahora se nota bastante más: halo naranja, sombra oscura y un borde nítido pegado al notch.
+
+## [1.3.0] — 2026-11-18
+
+### Ajustes
+
+- Rediseño completo con el sistema de Dante: vidrio con valores fijos (no cambia con lo que haya detrás), tipografía Inter Tight, menú lateral, cards y filas, interruptores y botones nuevos.
+- La ventana ya no tiene marco ni los botones de macOS: esquinas de radio 32, se mueve arrastrando el fondo y se cierra con Esc, ⌘W o un clic afuera. Esc o clic afuera vuelve al panel; otro Esc o clic afuera cierra el panel.
+- Vaciar el historial ahora pide confirmación.
+
+### Tutorial de primera vez
+
+- Después del onboarding aparece una bienvenida y un recorrido de 8 pasos sobre un panel de ejemplo que no toca tus slots ni tu historial. Se puede volver a ver desde Ajustes › General › Ayuda.
+
+### Notch
+
+- La barra se abre después de dejar el mouse sobre el notch (0,3 s por defecto; en Ajustes › Barra del notch se elige Rápido, Normal o Lento). Arrastrar un archivo la sigue abriendo al instante.
+- Mientras esperás que se abra, un sombreado cálido rodea el notch y va creciendo hasta que aparece la barra.
+- La barra cuelga del borde superior de la pantalla: un cuello del ancho del notch sube hasta arriba y se abre en curva debajo de la barra de menú, así no tapa los menús de las apps.
+
+### Panel
+
+- Al copiar un slot con un clic: el título pasa a «Copiado», aparece un tilde y un resplandor naranja, y las otras cards se apagan (igual que en el iPhone). También en las cards del notch.
+- Una sola barra de scroll fina, centrada entre los slots y el historial.
+- Cambiar de biblioteca es más rápido y ya no se traba; el panel se abre más rápido.
+- Las imágenes de slots e historial se guardan reducidas en memoria: ya no se decodifican en cada redibujado (menos trabas).
+- «Copiado» se pinta primero y el portapapeles se escribe 30 ms después, así también se ve con imágenes pesadas.
+- Al levantar una biblioteca para reordenarla ya no se estira.
+- La sombra de las bibliotecas al pasar el mouse ya no se corta.
+
 ## [1.2.0] — 2026-11-16
 
 ### Más slots

@@ -17,13 +17,19 @@ packages:
   TelemetryDeck:
     url: https://github.com/TelemetryDeck/SwiftSDK
     from: 2.14.0
+  Firebase:
+    url: https://github.com/firebase/firebase-ios-sdk
+    from: 12.0.0
+  GoogleSignIn:
+    url: https://github.com/google/GoogleSignIn-iOS
+    from: 9.0.0
 
 settings:
   base:
     SWIFT_VERSION: "5.9"
     MACOSX_DEPLOYMENT_TARGET: "15.0"
-    MARKETING_VERSION: "1.2.0"
-    CURRENT_PROJECT_VERSION: "35"
+    MARKETING_VERSION: "1.5.0"
+    CURRENT_PROJECT_VERSION: "41"
     DEVELOPMENT_TEAM: 53M8KYX8G4
     CODE_SIGN_STYLE: Automatic
     CODE_SIGN_IDENTITY: "Apple Development"
@@ -35,7 +41,7 @@ targets:
     sources:
       - path: HotSlot
       # Modelos, persistencia y tema que comparten el Mac y el iPhone.
-      - path: Shared
+      - path: SlotsCore
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.hotslot.app
@@ -47,20 +53,22 @@ targets:
         ENABLE_APP_SANDBOX: NO
         COMBINE_HIDPI_IMAGES: YES
         LD_RUNPATH_SEARCH_PATHS: "$(inherited) @executable_path/../Frameworks"
-    entitlements:
-      path: HotSlot/Resources/Slots.entitlements
-      properties:
-        com.apple.developer.icloud-container-identifiers:
-          - iCloud.com.hotslot.app
-        com.apple.developer.icloud-services:
-          - CloudKit
-        com.apple.developer.aps-environment: development
+        # Permisos en archivos propios (no generados): el de Release (DMG) no lleva Sign in with Apple.
+        CODE_SIGN_ENTITLEMENTS: HotSlot/Resources/Slots.entitlements
+      configs:
+        # Sign in with Apple no está disponible para perfiles Developer ID (el DMG): solo el build de desarrollo lo lleva.
+        Debug:
+          CODE_SIGN_ENTITLEMENTS: HotSlot/Resources/Slots-Debug.entitlements
     dependencies:
       - package: KeyboardShortcuts
       - package: Sparkle
         product: Sparkle
       - package: TelemetryDeck
         product: TelemetryDeck
+      - package: Firebase
+        product: FirebaseAuth
+      - package: GoogleSignIn
+        product: GoogleSignIn
     preBuildScripts:
       - name: Strip Quarantine (Resources)
         basedOnDependencyAnalysis: false
@@ -86,7 +94,7 @@ targets:
         TEST_HOST: "$(BUILT_PRODUCTS_DIR)/Slots.app/Contents/MacOS/Slots"
         BUNDLE_LOADER: "$(TEST_HOST)"
 
-  # App de iPhone. Comparte `Shared/` y las fuentes con el Mac.
+  # App de iPhone. Comparte `SlotsCore/` y las fuentes con el Mac.
   SlotsIOS:
     type: application
     platform: iOS
@@ -94,7 +102,7 @@ targets:
     sources:
       - path: SlotsIOS
       - path: SlotsIOSShared
-      - path: Shared
+      - path: SlotsCore
       - path: HotSlot/Resources/Fonts
         buildPhase: resources
     dependencies:
@@ -167,7 +175,7 @@ targets:
     sources:
       - path: SlotsWidgets
       - path: SlotsIOSShared
-      - path: Shared
+      - path: SlotsCore
       - path: HotSlot/Resources/Fonts
         buildPhase: resources
     settings:

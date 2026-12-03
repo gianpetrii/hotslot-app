@@ -11,7 +11,7 @@ struct HotSlotApp: App {
         }
         .commands {
             CommandGroup(replacing: .appSettings) {
-                Button("Ajustes…") {
+                Button(tr("Ajustes…")) {
                     appDelegate.openSettingsFromAppMenu()
                 }
                 .keyboardShortcut(",", modifiers: .command)

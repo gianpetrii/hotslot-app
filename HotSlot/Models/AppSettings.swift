@@ -9,17 +9,17 @@ enum ClickItemAction: String, Codable, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .copyToClipboard: return "Copiar al portapapeles"
-        case .pasteAtFocus: return "Pegar donde estaba el cursor"
+        case .copyToClipboard: return tr("Copiar al portapapeles")
+        case .pasteAtFocus: return tr("Pegar donde estaba el cursor")
         }
     }
 
     var caption: String {
         switch self {
         case .copyToClipboard:
-            return "El clic deja el contenido copiado; lo pegás vos con ⌘V donde quieras. Los atajos de teclado siguen pegando solos."
+            return tr("El clic deja el contenido copiado; lo pegás vos con ⌘V donde quieras. Los atajos de teclado siguen pegando solos.")
         case .pasteAtFocus:
-            return "El clic pega en la app que tenías delante, igual que los atajos. Hace falta permiso de Accesibilidad."
+            return tr("El clic pega en la app que tenías delante, igual que los atajos. Hace falta permiso de Accesibilidad.")
         }
     }
 }
@@ -32,10 +32,14 @@ struct AppSettings: Codable, Equatable {
     var showNotchNotice: Bool
     /// Barra que baja desde el notch al pasar el mouse.
     var showNotchShelf: Bool
+    /// Segundos que el mouse tiene que quedarse sobre el notch para que se abra la barra.
+    var notchHoverDelay: Double
     var clickItemAction: ClickItemAction
     var debugClipboard: Bool
     var hasCompletedOnboarding: Bool
     var hasSeenMenuBarHint: Bool
+    /// El tutorial de primera vez ya se vio (o se salteó).
+    var tutorialVisto: Bool
     var firstInstallDate: Date?
     var licenseKey: String?
     var isLicensed: Bool
@@ -43,6 +47,8 @@ struct AppSettings: Codable, Equatable {
     /// Uso anónimo opcional (TelemetryDeck). Apagado hasta que la persona lo activa.
     var analyticsEnabled: Bool
     var hasAnsweredAnalyticsPrompt: Bool
+    /// `nil` = idioma del sistema; si no, "es" o "en".
+    var language: String?
 
     static let `default` = AppSettings(
         historyLimit: 50,
@@ -53,6 +59,7 @@ struct AppSettings: Codable, Equatable {
         debugClipboard: false,
         hasCompletedOnboarding: false,
         hasSeenMenuBarHint: false,
+        tutorialVisto: false,
         firstInstallDate: nil,
         licenseKey: nil,
         isLicensed: false
@@ -63,8 +70,8 @@ struct AppSettings: Codable, Equatable {
     }
 
     private enum CodingKeys: String, CodingKey {
-        case historyLimit, launchAtLogin, playSoundOnPaste, showNotchNotice, showNotchShelf, clickItemAction, debugClipboard, hasCompletedOnboarding, hasSeenMenuBarHint
-        case firstInstallDate, licenseKey, isLicensed, confirmLibraryDelete, analyticsEnabled, hasAnsweredAnalyticsPrompt
+        case historyLimit, launchAtLogin, playSoundOnPaste, showNotchNotice, showNotchShelf, notchHoverDelay, clickItemAction, debugClipboard, hasCompletedOnboarding, hasSeenMenuBarHint
+        case tutorialVisto, language, firstInstallDate, licenseKey, isLicensed, confirmLibraryDelete, analyticsEnabled, hasAnsweredAnalyticsPrompt
     }
 
     init(
@@ -73,32 +80,38 @@ struct AppSettings: Codable, Equatable {
         playSoundOnPaste: Bool,
         showNotchNotice: Bool = true,
         showNotchShelf: Bool = true,
+        notchHoverDelay: Double = 0.3,
         clickItemAction: ClickItemAction = .copyToClipboard,
         debugClipboard: Bool,
         hasCompletedOnboarding: Bool,
         hasSeenMenuBarHint: Bool = false,
+        tutorialVisto: Bool = false,
         firstInstallDate: Date? = nil,
         licenseKey: String? = nil,
         isLicensed: Bool = false,
         confirmLibraryDelete: Bool = true,
         analyticsEnabled: Bool = false,
-        hasAnsweredAnalyticsPrompt: Bool = false
+        hasAnsweredAnalyticsPrompt: Bool = false,
+        language: String? = nil
     ) {
         self.historyLimit = historyLimit
         self.launchAtLogin = launchAtLogin
         self.playSoundOnPaste = playSoundOnPaste
         self.showNotchNotice = showNotchNotice
         self.showNotchShelf = showNotchShelf
+        self.notchHoverDelay = notchHoverDelay
         self.clickItemAction = clickItemAction
         self.debugClipboard = debugClipboard
         self.hasCompletedOnboarding = hasCompletedOnboarding
         self.hasSeenMenuBarHint = hasSeenMenuBarHint
+        self.tutorialVisto = tutorialVisto
         self.firstInstallDate = firstInstallDate
         self.licenseKey = licenseKey
         self.isLicensed = isLicensed
         self.confirmLibraryDelete = confirmLibraryDelete
         self.analyticsEnabled = analyticsEnabled
         self.hasAnsweredAnalyticsPrompt = hasAnsweredAnalyticsPrompt
+        self.language = language
     }
 
     init(from decoder: Decoder) throws {
@@ -108,16 +121,20 @@ struct AppSettings: Codable, Equatable {
         playSoundOnPaste = try container.decodeIfPresent(Bool.self, forKey: .playSoundOnPaste) ?? true
         showNotchNotice = try container.decodeIfPresent(Bool.self, forKey: .showNotchNotice) ?? true
         showNotchShelf = try container.decodeIfPresent(Bool.self, forKey: .showNotchShelf) ?? true
+        notchHoverDelay = try container.decodeIfPresent(Double.self, forKey: .notchHoverDelay) ?? 0.3
         clickItemAction = try container.decodeIfPresent(ClickItemAction.self, forKey: .clickItemAction) ?? .copyToClipboard
         debugClipboard = try container.decodeIfPresent(Bool.self, forKey: .debugClipboard) ?? false
         hasCompletedOnboarding = try container.decodeIfPresent(Bool.self, forKey: .hasCompletedOnboarding) ?? false
         hasSeenMenuBarHint = try container.decodeIfPresent(Bool.self, forKey: .hasSeenMenuBarHint) ?? false
+        // Quien ya usaba Slots antes del tutorial no lo ve solo.
+        tutorialVisto = try container.decodeIfPresent(Bool.self, forKey: .tutorialVisto) ?? hasCompletedOnboarding
         firstInstallDate = try container.decodeIfPresent(Date.self, forKey: .firstInstallDate)
         licenseKey = try container.decodeIfPresent(String.self, forKey: .licenseKey)
         isLicensed = try container.decodeIfPresent(Bool.self, forKey: .isLicensed) ?? false
         confirmLibraryDelete = try container.decodeIfPresent(Bool.self, forKey: .confirmLibraryDelete) ?? true
         analyticsEnabled = try container.decodeIfPresent(Bool.self, forKey: .analyticsEnabled) ?? false
         hasAnsweredAnalyticsPrompt = try container.decodeIfPresent(Bool.self, forKey: .hasAnsweredAnalyticsPrompt) ?? false
+        language = try container.decodeIfPresent(String.self, forKey: .language)
     }
 
     static func load() -> AppSettings {

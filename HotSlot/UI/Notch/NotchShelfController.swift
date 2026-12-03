@@ -30,6 +30,13 @@ final class NotchShelfController {
     private var isSuppressed: Bool { !isEnabled || appState.isPanelVisible || isBlocked() }
     /// Copia del interruptor de Ajustes: se lee en cada movimiento del mouse, así que no se decodifica cada vez.
     private var isEnabled = AppSettings.load().showNotchShelf
+    /// Cuánto hay que quedarse sobre el notch para que se abra (Ajustes › Barra del notch).
+    private var hoverDelay = AppSettings.load().notchHoverDelay
+    /// Espera de intención: se cancela si el mouse sale de la zona antes de tiempo.
+    private var intentWork: DispatchWorkItem?
+    /// Resplandor alrededor del notch mientras corre la espera.
+    private var glowPanel: NSPanel?
+    private let glowModel = NotchGlowModel()
     private var settingObserver: NSObjectProtocol?
 
     init(appState: AppState, panelController: PanelController) {
@@ -39,6 +46,7 @@ final class NotchShelfController {
 
     func start() {
         guard shelfPanel == nil, let screen = anchorScreen() else { return }
+        updateNeck(for: screen)
         let shelf = makePanel()
 
         // Ventana de tamaño fijo: solo se anima posición y opacidad, nunca el tamaño.
@@ -97,6 +105,7 @@ final class NotchShelfController {
             Task { @MainActor in
                 guard let self else { return }
                 self.isEnabled = AppSettings.load().showNotchShelf
+                self.hoverDelay = AppSettings.load().notchHoverDelay
                 if !self.isEnabled { self.hide(animated: true, force: true) }
             }
         }
@@ -157,7 +166,7 @@ final class NotchShelfController {
     /// La barra queda abierta: el usuario ve el slot nuevo y puede seguir con otra cosa.
     private func newSlot() {
         guard let content = appState.clipboardService.currentContent() else {
-            appState.presentNotch(.plain("Nada en el portapapeles"))
+            appState.presentNotch(.plain(tr("Nada en el portapapeles")))
             return
         }
         _ = appState.saveToNewSlot(content: content)
@@ -205,6 +214,7 @@ final class NotchShelfController {
 
     private func fileDragMoved() {
         guard !isOpen, !isSuppressed, pointerIsInTriggerZone(), isDraggingFiles() else { return }
+        cancelIntent()
         hideWork?.cancel()
         hideWork = nil
         show()
@@ -212,10 +222,81 @@ final class NotchShelfController {
 
     private func mouseMoved() {
         updatePointer()
-        guard !isOpen, !isSuppressed, pointerIsInTriggerZone() else { return }
+        guard !isOpen, !isSuppressed else { cancelIntent(); return }
+        guard pointerIsInTriggerZone() else { cancelIntent(); return }
         hideWork?.cancel()
         hideWork = nil
-        show()
+        // Sin espera (o con un arrastre de archivo, que ya es intención clara) se abre enseguida.
+        guard hoverDelay > 0 else { show(); return }
+        guard intentWork == nil else { return }
+        let work = DispatchWorkItem { [weak self] in
+            guard let self else { return }
+            self.intentWork = nil
+            guard !self.isOpen, !self.isSuppressed, self.pointerIsInTriggerZone() else { self.hideGlow(); return }
+            self.glowPanel?.orderOut(nil)
+            self.glowModel.progress = 0
+            self.show()
+        }
+        intentWork = work
+        showGlow(duration: hoverDelay)
+        DispatchQueue.main.asyncAfter(deadline: .now() + hoverDelay, execute: work)
+    }
+
+    private func cancelIntent() {
+        guard intentWork != nil else { return }
+        intentWork?.cancel()
+        intentWork = nil
+        hideGlow()
+    }
+
+    // MARK: Resplandor de espera
+
+    private func showGlow(duration: TimeInterval) {
+        guard let screen = anchorScreen() else { return }
+        glowModel.neckWidth = appState.notchNeckWidth
+        glowModel.neckHeight = appState.notchNeckHeight
+        glowModel.progress = 0
+
+        let panel = glowPanel ?? makeGlowPanel()
+        glowPanel = panel
+        let width = glowModel.neckWidth + 6 + NotchHoverGlowView.margin * 2
+        let height = glowModel.neckHeight + 3 + NotchHoverGlowView.margin
+        panel.setFrame(
+            NSRect(x: screen.frame.midX - width / 2, y: screen.frame.maxY - height, width: width, height: height),
+            display: true
+        )
+        panel.alphaValue = 1
+        panel.orderFrontRegardless()
+        withAnimation(.easeIn(duration: duration)) { glowModel.progress = 1 }
+    }
+
+    private func hideGlow() {
+        withAnimation(.easeOut(duration: 0.12)) { glowModel.progress = 0 }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { [weak self] in
+            guard let self, self.glowModel.progress == 0, self.intentWork == nil else { return }
+            self.glowPanel?.orderOut(nil)
+        }
+    }
+
+    private func makeGlowPanel() -> NSPanel {
+        let panel = ShelfPanel(
+            contentRect: .zero,
+            styleMask: [.borderless, .nonactivatingPanel],
+            backing: .buffered,
+            defer: false
+        )
+        panel.isOpaque = false
+        panel.backgroundColor = .clear
+        panel.hasShadow = false
+        panel.level = NSWindow.Level(rawValue: NSWindow.Level.statusBar.rawValue + 1)
+        panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary, .ignoresCycle]
+        panel.hidesOnDeactivate = false
+        panel.ignoresMouseEvents = true
+        let hosting = NSHostingView(rootView: NotchHoverGlowView(model: glowModel))
+        hosting.sizingOptions = []
+        hosting.safeAreaRegions = []
+        panel.contentView = hosting
+        return panel
     }
 
     private func setPointerInside(_ inside: Bool) {
@@ -235,6 +316,7 @@ final class NotchShelfController {
         startHoverWatch()
         if isOpen { return }
         isOpen = true
+        appState.copiedSlotIndex = nil
         shelfPanel.ignoresMouseEvents = false
         appState.notchOpenCount += 1
         Telemetry.notchOpened()
@@ -306,11 +388,15 @@ final class NotchShelfController {
     private func pointerIsInShelfZone() -> Bool {
         if appState.notchLibraryDragging { return true }
         guard let screen = anchorScreen() else { return false }
-        var glass = shelfFrame(on: screen, open: true)
-            .insetBy(dx: NotchShelfMetrics.shadowPad, dy: NotchShelfMetrics.shadowPad)
-        // La franja del tacho (abajo) no cuenta: solo la usa el arrastre de una biblioteca.
-        glass.origin.y += NotchShelfMetrics.trashZone
-        glass.size.height -= NotchShelfMetrics.trashZone
+        // El vidrio cuelga del borde superior de la pantalla; la franja del tacho (abajo) no cuenta.
+        let frame = shelfFrame(on: screen, open: true)
+        let glassHeight = NotchShelfMetrics.contentHeight + appState.notchNeckHeight
+        let glass = NSRect(
+            x: frame.minX + NotchShelfMetrics.shadowPad,
+            y: frame.maxY - glassHeight,
+            width: NotchShelfMetrics.contentWidth,
+            height: glassHeight
+        )
         let zone = hitFrame(on: screen)
             .union(glass)
             .insetBy(dx: -8, dy: -6)
@@ -346,8 +432,22 @@ final class NotchShelfController {
         })
     }
 
+    /// Alto de la barra de menú y ancho del notch de esta pantalla: de ahí sale el cuello de la barra.
+    private func updateNeck(for screen: NSScreen) {
+        let hit = hitFrame(on: screen)
+        appState.notchNeckHeight = min(hit.height, NotchShelfMetrics.topAllowance)
+        if screen.safeAreaInsets.top > 24,
+           let left = screen.auxiliaryTopLeftArea, let right = screen.auxiliaryTopRightArea {
+            // El notch es lo que queda entre las dos mitades de la barra de menú.
+            appState.notchNeckWidth = max(120, screen.frame.width - left.width - right.width)
+        } else {
+            appState.notchNeckWidth = 160
+        }
+    }
+
     private func placeShelf() {
         guard let shelfPanel, let screen = anchorScreen() else { return }
+        updateNeck(for: screen)
         shelfPanel.setFrame(shelfFrame(on: screen, open: isOpen), display: true)
     }
 
@@ -372,12 +472,11 @@ final class NotchShelfController {
 
     /// Mismo tamaño abierta y cerrada. Cerrada queda subida bajo el notch y transparente.
     private func shelfFrame(on screen: NSScreen, open: Bool) -> NSRect {
-        let hit = hitFrame(on: screen)
         let width = NotchShelfMetrics.panelWidth
         let height = NotchShelfMetrics.panelHeight
         let x = screen.frame.midX - width / 2
-        // El vidrio arranca pegado al borde inferior del notch; el shadowPad absorbe la sombra.
-        let openY = hit.minY - height + NotchShelfMetrics.shadowPad
+        // La ventana arranca en el borde superior de la pantalla: el vidrio cuelga de ahí.
+        let openY = screen.frame.maxY - height
         let y = open ? openY : openY + HotSlotDesign.openSlideOffset
         return NSRect(x: x, y: y, width: width, height: height)
     }

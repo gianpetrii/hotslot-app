@@ -26,7 +26,7 @@ final class ClipboardService {
     var isPaused = false
 
     /// Estado visible en Ajustes → Depuración.
-    var debugStatus: String = "Esperando copias…"
+    var debugStatus: String = tr("Esperando copias…")
 
     init() {
         lastCapturedChangeCount = pasteboard.changeCount

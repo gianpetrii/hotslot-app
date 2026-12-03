@@ -54,7 +54,9 @@ struct NotchShelfView: View {
     @State private var pageDirection = 1
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: NotchShelfMetrics.shelfCorner, style: .continuous)
+        let neck = appState.notchNeckHeight
+        let glassSize = CGSize(width: NotchShelfMetrics.contentWidth, height: NotchShelfMetrics.contentHeight + neck)
+        let shape = NotchGlassShape(neckWidth: appState.notchNeckWidth, neckHeight: neck)
 
         VStack(alignment: .leading, spacing: NotchShelfMetrics.sectionGap) {
             // Cada página trae hasta 5 slots; al cambiar de página la fila entra desde el lado hacia donde vas.
@@ -70,6 +72,8 @@ struct NotchShelfView: View {
                         NotchShelfTile(
                             slot: slot,
                             pointer: pointer,
+                            copiedIndex: appState.copiedSlotIndex,
+                            onCopyFeedback: { appState.copiedSlotIndex = slot.index },
                             onActivate: { onActivateSlot(slot.index) },
                             onDropFile: { url in onDropFile(slot.index, url) },
                             onClear: { withAnimation(.easeInOut(duration: 0.22)) { appState.slotStore.clearSlot(index: slot.index) } },
@@ -90,7 +94,12 @@ struct NotchShelfView: View {
                 ))
             }
             .frame(width: NotchShelfMetrics.tileWidth * 5 + NotchShelfMetrics.gap * 4, height: NotchShelfMetrics.tileHeight, alignment: .leading)
+            // El recorte de la animación de página deja un margen: si no, el halo y el «pop» del slot nuevo se cortan.
+            .padding(.horizontal, 14)
+            .padding(.vertical, 12)
             .clipped()
+            .padding(.horizontal, -14)
+            .padding(.vertical, -12)
 
             // Columna fija: ocupa su lugar siempre para que la barra no cambie de ancho al aparecer una segunda página.
             Group { if pageCount > 1 { pager } else { Color.clear } }
@@ -118,7 +127,7 @@ struct NotchShelfView: View {
                 }
 
                 NotchPageButton(systemImage: "plus", isEnabled: libraryDrag == nil, pointer: pointer, action: onNewLibrary)
-                    .help("Nueva biblioteca")
+                    .help(tr("Nueva biblioteca"))
 
                 openPanelButton
             }
@@ -128,25 +137,24 @@ struct NotchShelfView: View {
         .padding(.horizontal, NotchShelfMetrics.pad)
         .padding(.vertical, NotchShelfMetrics.padVertical)
         .frame(width: NotchShelfMetrics.contentWidth, height: NotchShelfMetrics.contentHeight)
-        // Mismo vidrio, borde y sombra que `PanelChrome`.
+        // El cuello sube hasta el borde de la pantalla: el contenido arranca debajo de la barra de menú.
+        .padding(.top, neck)
+        // Mismo vidrio, borde y sombra que `PanelChrome`, con la silueta colgada del techo.
         .background {
             ZStack {
                 SlotsColor.vidrioTinte
-                VisualEffectBackground(
-                    material: .hudWindow,
-                    blendingMode: .behindWindow,
-                    cornerRadius: NotchShelfMetrics.shelfCorner
-                )
-                .opacity(0.85)
+                ShapedVisualEffectBackground(shape: shape, size: glassSize)
+                    .opacity(0.85)
             }
             .clipShape(shape)
             .shadow(color: Color(slotsHex: 0x462D14).opacity(0.22), radius: 30, y: 12)
         }
         .overlay {
-            shape.strokeBorder(Color.white.opacity(0.75), lineWidth: 1)
+            shape.stroke(Color.white.opacity(0.75), lineWidth: 2).clipShape(shape)
         }
         // La ventana de AppKit es más grande: el margen aloja la sombra (y el tacho al arrastrar una biblioteca).
-        .padding(NotchShelfMetrics.shadowPad)
+        .padding(.horizontal, NotchShelfMetrics.shadowPad)
+        .padding(.bottom, NotchShelfMetrics.shadowPad)
         .frame(width: NotchShelfMetrics.panelWidth, height: NotchShelfMetrics.panelHeight, alignment: .top)
         .overlay(alignment: .bottom) {
             if libraryDrag != nil, libraryDrag?.settling != true {
@@ -451,7 +459,7 @@ private struct NotchNewSlotTile: View {
             VStack(spacing: 6) {
                 Image(systemName: "plus")
                     .font(.system(size: 16, weight: .semibold))
-                Text("Nuevo slot")
+                Text(tr("Nuevo slot"))
                     .font(.custom("InterTight-Medium", size: 14))
             }
             .foregroundStyle(SlotsColor.textoSecundario)
@@ -470,7 +478,7 @@ private struct NotchNewSlotTile: View {
         .slotsHoverLift(isHovering, scales: true)
         .animation(.easeOut(duration: 0.16), value: isHovering)
         .pointerHover(pointer, isHovering: $isHovering)
-        .help("Guarda el portapapeles en un slot nuevo")
+        .help(tr("Guarda el portapapeles en un slot nuevo"))
     }
 }
 
@@ -518,12 +526,12 @@ private struct NotchShelfLibraryPill: View {
             }
             // Mismas acciones que el menú de la pill en el panel; reordenar con «Mover» en lugar de arrastrar.
             .contextMenu {
-                Button("Renombrar…", action: onRename)
-                if let onMoveLeft { Button("Mover a la izquierda", action: onMoveLeft) }
-                if let onMoveRight { Button("Mover a la derecha", action: onMoveRight) }
+                Button(tr("Renombrar…"), action: onRename)
+                if let onMoveLeft { Button(tr("Mover a la izquierda"), action: onMoveLeft) }
+                if let onMoveRight { Button(tr("Mover a la derecha"), action: onMoveRight) }
                 if let onDelete {
                     Divider()
-                    Button("Eliminar «\(name)»…", role: .destructive, action: onDelete)
+                    Button(trf("Eliminar «%@»…", name), role: .destructive, action: onDelete)
                 }
             }
     }
@@ -534,6 +542,9 @@ private struct NotchShelfLibraryPill: View {
 private struct NotchShelfTile: View {
     let slot: Slot
     let pointer: NotchShelfPointer
+    /// Slot recién copiado con un clic (feedback igual al del panel y al de iOS).
+    let copiedIndex: Int?
+    let onCopyFeedback: () -> Void
     let onActivate: () -> Void
     let onDropFile: (URL) -> Void
     let onClear: () -> Void
@@ -542,6 +553,9 @@ private struct NotchShelfTile: View {
     @State private var isHovering = false
     @State private var isDropTarget = false
     @State private var pressScale: CGFloat = 1
+
+    private var isCopied: Bool { copiedIndex == slot.index }
+    private var isDimmedByCopy: Bool { copiedIndex != nil && copiedIndex != slot.index }
 
     private var radius: CGFloat { NotchShelfMetrics.tileCorner }
 
@@ -557,7 +571,13 @@ private struct NotchShelfTile: View {
                         Spacer(minLength: 0)
                         // Solo lectura: enseña el atajo. Se edita desde el panel.
                         // Sin sombra sobre la pastilla: la sombra del texto la dejaba sucia sobre imágenes y colores.
-                        if let shortcutName {
+                        if isCopied {
+                            Image(systemName: "checkmark")
+                                .font(.system(size: 10, weight: .bold))
+                                .foregroundStyle(prefersLight ? SlotsColor.naranja : Color.white)
+                                .frame(width: 22, height: 22)
+                                .background(Circle().fill(prefersLight ? Color.white : SlotsColor.naranja))
+                        } else if let shortcutName {
                             SlotHandoffShortcutChip(
                                 name: shortcutName,
                                 ink: SlotsColor.textoSecundario,
@@ -578,7 +598,7 @@ private struct NotchShelfTile: View {
                             .modifier(SlotReadableText(onDark: prefersLight))
                     } else if !hasContent {
                         // Sin botón de guardar: el clic en un slot vacío guarda el portapapeles.
-                        Text("Clic para guardar el portapapeles")
+                        Text(tr("Clic para guardar el portapapeles"))
                             .font(SlotsFont.etiqueta)
                             .foregroundStyle(SlotsColor.textoSecundario)
                             .lineLimit(2)
@@ -587,7 +607,7 @@ private struct NotchShelfTile: View {
 
                     Spacer(minLength: 0)
 
-                    Text(SlotCardCopy.visibleCardTitle(for: slot))
+                    Text(isCopied ? tr("Copiado") : SlotCardCopy.visibleCardTitle(for: slot))
                         .font(.custom("InterTight-Medium", size: 14))
                         .foregroundStyle(titleColor)
                         .lineLimit(1)
@@ -621,8 +641,10 @@ private struct NotchShelfTile: View {
             return true
         }
         .animation(.easeOut(duration: 0.12), value: isDropTarget)
-        .scaleEffect(pressScale)
-        .slotsHoverLift((isHovering || isDropTarget) && (hasContent || isDropTarget), scales: true)
+        .scaleEffect(pressScale * (isCopied ? 0.97 : 1))
+        .shadow(color: Color(slotsHex: 0xE2470F).opacity(isCopied ? 0.35 : 0), radius: 12, y: 8)
+        .opacity(isDimmedByCopy ? 0.55 : 1)
+        .slotsHoverLift((isHovering || isDropTarget) && (hasContent || isDropTarget) && !isCopied, scales: true)
         .animation(.spring(response: 0.28, dampingFraction: 0.86), value: isHovering)
         .pointerHover(pointer, isHovering: $isHovering)
     }
@@ -652,6 +674,12 @@ private struct NotchShelfTile: View {
     // MARK: Acción
 
     private func press() {
+        // «Copiado» sale en el instante del clic, antes de que la barra empiece a cerrarse.
+        if hasContent, AppSettings.load().clickItemAction == .copyToClipboard {
+            var transaction = Transaction()
+            transaction.disablesAnimations = true
+            withTransaction(transaction) { onCopyFeedback() }
+        }
         withAnimation(.easeOut(duration: 0.07)) { pressScale = 0.92 }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.08) {
             withAnimation(.spring(response: 0.3, dampingFraction: 0.6)) { pressScale = 1 }

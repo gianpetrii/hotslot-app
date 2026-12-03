@@ -12,7 +12,7 @@ enum SlotCardCopy {
 
     static func metaSecondary(for slot: Slot) -> String {
         guard let content = slot.content else {
-            return "Vacío"
+            return tr("Vacío")
         }
         switch content {
         case .text(let string):
@@ -26,17 +26,10 @@ enum SlotCardCopy {
             let words = trimmed.split { $0.isWhitespace || $0.isNewline }.count
             return "\(words) palabras"
         case .image:
-            return "Imagen"
+            return tr("Imagen")
         case .file:
             return content.typeLabel
         }
-    }
-
-    /// Texto inicial al renombrar (lo que ve el usuario en la card, en una línea).
-    static func editableTitle(for slot: Slot) -> String {
-        displayTitle(for: slot)
-            .replacingOccurrences(of: "\n", with: " ")
-            .trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
     static func slotLabelDisplay(for slot: Slot) -> String {
@@ -65,8 +58,8 @@ enum SlotCardCopy {
     }
 
     static func emptyPlaceholderTitle(for slot: Slot) -> String {
-        if slot.index == 5 { return "Soltá algo acá" }
-        if slot.index == 1 { return "Tu primer slot" }
+        if slot.index == 5 { return tr("Soltá algo acá") }
+        if slot.index == 1 { return tr("Tu primer slot") }
         return unnamedTitle(for: slot)
     }
 
@@ -90,7 +83,7 @@ enum SlotCardCopy {
         }
         if slot.content == nil {
             if slot.index == 5 {
-                return "Soltá\nalgo acá"
+                return tr("Soltá\nalgo acá")
             }
             if slot.index == 1 {
                 return "Tu primer\nslot"
@@ -103,20 +96,15 @@ enum SlotCardCopy {
         return label.isEmpty ? unnamedTitle(for: slot) : label
     }
 
-    static func emptySubhint(slotIndex: Int) -> String? {
-        guard slotIndex == 5 else { return nil }
-        return "o guardá con ⌘⌃W"
-    }
-
     static func emptyHint(slotIndex: Int) -> String {
         // Del 6 en adelante no hay atajo para guardar.
-        guard slotIndex <= SlotStore.slotCount else { return "Soltá algo acá" }
+        guard slotIndex <= SlotStore.slotCount else { return tr("Soltá algo acá") }
         let letters = ["A", "S", "D", "Q", "W"]
         let letter = letters.indices.contains(slotIndex - 1) ? letters[slotIndex - 1] : "A"
         if slotIndex == 1 {
-            return "Arrastrá del historial o guardá con ⌘⌃\(letter)"
+            return trf("Arrastrá del historial o guardá con ⌘⌃%@", letter)
         }
-        return "Soltá algo acá · o guardá con ⌘⌃\(letter)"
+        return trf("Soltá algo acá · o guardá con ⌘⌃%@", letter)
     }
 
     static func isHexColor(_ string: String) -> Bool {
@@ -129,11 +117,4 @@ enum SlotCardCopy {
         return trimmed.hasPrefix("#") ? trimmed.uppercased() : "#\(trimmed.uppercased())"
     }
 
-    static func colorFromHex(_ string: String) -> Color? {
-        guard isHexColor(string) else { return nil }
-        var hex = string.trimmingCharacters(in: .whitespacesAndNewlines)
-        if hex.hasPrefix("#") { hex.removeFirst() }
-        guard let value = UInt32(hex, radix: 16) else { return nil }
-        return Color(slotsHex: value)
-    }
 }

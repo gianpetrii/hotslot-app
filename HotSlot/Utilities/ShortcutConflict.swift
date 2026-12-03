@@ -16,10 +16,10 @@ enum ShortcutConflict {
         var message: String {
             var parts: [String] = []
             if !duplicateTitles.isEmpty {
-                parts.append("También está en \(duplicateTitles.joined(separator: ", ")).")
+                parts.append(trf("También está en %@.", duplicateTitles.joined(separator: ", ")))
             }
             if takenBySystem {
-                parts.append("macOS ya usa este atajo.")
+                parts.append(tr("macOS ya usa este atajo."))
             }
             return parts.joined(separator: " ")
         }
@@ -82,17 +82,17 @@ extension KeyboardShortcuts.Name {
     var settingsTitle: String {
         switch rawValue {
         case "togglePanel":
-            return "Abrir / cerrar panel"
-        case "pasteSlot1": return "Pegar slot 1"
-        case "pasteSlot2": return "Pegar slot 2"
-        case "pasteSlot3": return "Pegar slot 3"
-        case "pasteSlot4": return "Pegar slot 4"
-        case "pasteSlot5": return "Pegar slot 5"
-        case "copyToSlot1": return "Guardar slot 1"
-        case "copyToSlot2": return "Guardar slot 2"
-        case "copyToSlot3": return "Guardar slot 3"
-        case "copyToSlot4": return "Guardar slot 4"
-        case "copyToSlot5": return "Guardar slot 5"
+            return tr("Abrir / cerrar panel")
+        case "pasteSlot1": return trf("Pegar slot %lld", 1)
+        case "pasteSlot2": return trf("Pegar slot %lld", 2)
+        case "pasteSlot3": return trf("Pegar slot %lld", 3)
+        case "pasteSlot4": return trf("Pegar slot %lld", 4)
+        case "pasteSlot5": return trf("Pegar slot %lld", 5)
+        case "copyToSlot1": return trf("Guardar slot %lld", 1)
+        case "copyToSlot2": return trf("Guardar slot %lld", 2)
+        case "copyToSlot3": return trf("Guardar slot %lld", 3)
+        case "copyToSlot4": return trf("Guardar slot %lld", 4)
+        case "copyToSlot5": return trf("Guardar slot %lld", 5)
         default:
             return rawValue
         }

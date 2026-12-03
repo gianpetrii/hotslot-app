@@ -12,12 +12,14 @@ enum SettingsTab: Int {
     case hotkeys = 0
     case general = 2
     case permissions = 3
+    case account = 4
 
     var title: String {
         switch self {
-        case .general: "General"
-        case .hotkeys: "Atajos"
-        case .permissions: "Permisos"
+        case .general: tr("General")
+        case .hotkeys: tr("Atajos")
+        case .permissions: tr("Permisos")
+        case .account: tr("Cuenta")
         }
     }
 }
@@ -56,11 +58,27 @@ final class AppState {
     var isPanelVisible = false
     var panelBodyRevealed = false
     var openSettings: (() -> Void)?
-    var openOnboarding: (() -> Void)?
+    /// Tutorial de primera vez (también desde Ajustes › Ayuda).
+    var openTutorial: (() -> Void)?
+    /// Cuenta de Slots (Firebase Auth) y la pantalla para iniciar sesión.
+    let account = AccountService()
+    let license = LicenseService()
+    /// Muestra el login obligatorio o la tarjeta de bloqueo (lo implementa AppDelegate).
+    var presentGate: (() -> Void)?
+    var openAccount: (() -> Void)?
+    /// Pide la contraseña para eliminar la cuenta, con la tarjeta de la app (nil si se cancela).
+    /// Confirmación con la tarjeta de la app (en vez del diálogo gris del sistema).
+    var confirm: ((AppConfirmation) -> Void)?
+    var askDeletePassword: ((@escaping (String?) -> Void) -> Void)?
+    /// Ajustes flota sobre las demás ventanas; mientras Google usa el navegador se baja para no taparlo.
+    var setSettingsFloating: ((Bool) -> Void)?
     /// Pestaña a abrir la próxima vez que se muestren Ajustes (p. ej. tras el tour).
     var pendingSettingsTab: SettingsTab?
     /// Versión nueva encontrada en segundo plano. Sparkle no la muestra sola en apps de barra de menú.
-    var availableUpdateVersion: String?
+    var availableUpdateVersion: String? {
+        didSet { onUpdatePendingChanged?(availableUpdateVersion != nil) }
+    }
+    @ObservationIgnored var onUpdatePendingChanged: ((Bool) -> Void)?
     /// Sube cuando cambia un atajo grabado, para refrescar badges sin relanzar.
     var shortcutEpoch = 0
     /// Incrementa al cambiar biblioteca activa (animación del cuerpo del panel).
@@ -70,8 +88,19 @@ final class AppState {
     /// Sube para pedir a los editores inline que cierren (`inlineEditShouldSave`).
     var inlineEditSession = 0
     var inlineEditShouldSave = true
-    /// Ventana delante de la cual mostrar el aviso de Accesibilidad (onboarding / ajustes).
+    /// Ventana delante de la cual mostrar el aviso de Accesibilidad (tutorial / ajustes).
     weak var accessibilityPresentingWindow: NSWindow?
+    /// Ajustes se cierra al perder el foco; mientras dura un aviso del sistema o una página externa no.
+    var settingsAutoCloseSuppressedUntil = Date.distantPast
+
+    func suppressSettingsAutoClose(for seconds: TimeInterval = 20) {
+        settingsAutoCloseSuppressedUntil = Date().addingTimeInterval(seconds)
+    }
+
+    /// Termina la pausa: Ajustes vuelve a cerrarse al hacer clic afuera.
+    func releaseSettingsAutoClose() {
+        settingsAutoCloseSuppressedUntil = .distantPast
+    }
 
     /// Slot recién creado que espera nombre o contenido: ⌘V lo llena y Esc lo descarta.
     var pendingNewSlot: Int?
@@ -82,11 +111,16 @@ final class AppState {
     var slotDragSource: (index: Int, libraryId: UUID, grab: CGPoint, size: CGSize)?
     /// Sube cada vez que se abre la barra del notch: vuelve a la primera página de slots.
     var notchOpenCount = 0
+    /// Medidas del notch de la pantalla (las pone el controlador): alto de la barra de menú y ancho del cuello.
+    var notchNeckHeight: CGFloat = 32
+    var notchNeckWidth: CGFloat = 200
     /// Pedido de cambio de página desde la rueda del mouse sobre la barra (+1 / -1).
     var notchPageRequest: Int?
     /// Se arrastra una biblioteca en el notch: la barra no se cierra aunque el cursor baje al tacho.
     var notchLibraryDragging = false
     /// Slot que acaba de recibir contenido: el panel y el notch lo destacan un momento.
+    /// Slot recién copiado con un clic: la card muestra «Copiado», igual que en iOS. Se limpia al reabrir el panel.
+    var copiedSlotIndex: Int?
     var slotArrival: SlotArrival?
 
     /// Sheet del panel: elegir slot cuando «Guardar portapapeles» y no hay vacíos.
@@ -115,7 +149,6 @@ final class AppState {
     }
 
     func bootstrap(panelController: PanelController) {
-        Entitlements.recordFirstLaunchIfNeeded()
         libraryWorkspace.migrateLegacySlotsIfNeeded()
         clipboardService.configure(historyStore: historyStore)
         pasteService.configure(clipboardService: clipboardService, focusTracker: focusTracker)
@@ -184,7 +217,7 @@ final class AppState {
                     self.presentNotch(.saved(slotIndex: index, title: self.slotDisplayTitle(at: index)))
                 } else {
                     FeedbackSound.play(.pasteFailed)
-                    self.showToast("Nada seleccionado para guardar")
+                    self.showToast(tr("Nada seleccionado para guardar"))
                 }
             }
         }
@@ -234,18 +267,21 @@ final class AppState {
         if content.isMissingFile {
             FeedbackSound.play(.pasteFailed)
             presentNotch(.plain(content.isRemoteOnlyFile
-                ? "Este archivo está en otro dispositivo"
-                : "El archivo ya no está en su lugar"))
+                ? tr("Este archivo está en otro dispositivo")
+                : tr("El archivo ya no está en su lugar")))
             return
         }
         let close = {
             switch self.settings.clickItemAction {
             case .copyToClipboard:
-                // Sonido y aviso en el instante del clic; el panel se cierra en paralelo.
-                self.pasteService.copyToClipboard(content: content, slotIndex: slotIndex)
-                self.focusTracker.clearPasteDestination()
-                panelController.hide(animated: true) {
-                    self.isPanelVisible = false
+                // Primero se pinta «Copiado»; recién después se escribe el portapapeles (en imágenes grandes
+                // tarda) y arranca el cierre. 30 ms no se pueden notar: nadie pega tan rápido.
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.03) {
+                    self.pasteService.copyToClipboard(content: content, slotIndex: slotIndex)
+                    self.focusTracker.clearPasteDestination()
+                    panelController.hide(animated: true) {
+                        self.isPanelVisible = false
+                    }
                 }
             case .pasteAtFocus:
                 guard self.ensureAccessibilityForPaste() else { return }
@@ -290,47 +326,42 @@ final class AppState {
                 AccessibilityPermission.surfaceSystemPrompt(over: self?.accessibilityPresentingWindow)
             }
             presentNotch(.noAccessibility)
-            showToast("Permití el control en el diálogo del sistema (Accesibilidad)")
+            showToast(tr("Permití el control en el diálogo del sistema (Accesibilidad)"))
             FeedbackSound.play(.pasteFailed)
             return false
         }
         return true
     }
 
+    /// Sin acceso (prueba terminada, sin suscripción, sin sesión…), todo queda bloqueado y se muestra la tarjeta.
     @discardableResult
-    func ensureCanUseSlot(_ index: Int) -> Bool {
-        guard Entitlements.canUseSlot(index: index) else {
-            promptUpgrade(feature: "slots 2–5")
+    func ensureAccess() -> Bool {
+        guard license.hasAccess else {
+            FeedbackSound.play(.pasteFailed)
+            presentGate?()
             return false
         }
         return true
     }
 
     @discardableResult
-    func ensureCanUseHistory() -> Bool {
-        guard Entitlements.canUseHistoryAndExtraSlots else {
-            promptUpgrade(feature: "historial y pegado desde el panel")
-            return false
-        }
-        return true
-    }
+    func ensureCanUseSlot(_ index: Int) -> Bool { ensureAccess() }
 
-    func promptUpgrade(feature: String) {
-        FeedbackSound.play(.pasteFailed)
-        showToast("Prueba terminada — \(feature). Comprá Slots (USD 10) en Ajustes → Licencia")
-    }
+    @discardableResult
+    func ensureCanUseHistory() -> Bool { ensureAccess() }
 
     func openPurchasePage() {
+        suppressSettingsAutoClose(for: 30)
         Telemetry.purchaseClicked()
-        NSWorkspace.shared.open(Entitlements.purchaseURL)
+        if let url = LicenseConfig.checkoutURL {
+            var parts = URLComponents(url: url, resolvingAgainstBaseURL: false)
+            if let email = account.profile?.email { parts?.queryItems = [URLQueryItem(name: "customer_email", value: email)] }
+            NSWorkspace.shared.open(parts?.url ?? url)
+        }
     }
 
-    /// Al abrir Licencia desde el panel: ir a General y scroll a la sección.
-    var pendingScrollToLicense = false
-
     func openLicenseSettings() {
-        pendingSettingsTab = .general
-        pendingScrollToLicense = true
+        pendingSettingsTab = .account
         openSettings?()
     }
 
@@ -368,14 +399,10 @@ final class AppState {
         }
     }
 
-    func firstEmptySlotIndex() -> Int? {
-        (1 ... SlotStore.slotCount).first { slotStore.content(at: $0) == nil }
-    }
-
     /// «Guardar portapapeles»: usa el primer slot vacío; si están todos ocupados, crea uno al final.
     func saveClipboardFromPanel() {
         guard let content = clipboardService.currentContent() else {
-            showToast("Nada en el portapapeles")
+            showToast(tr("Nada en el portapapeles"))
             FeedbackSound.play(.pasteFailed)
             return
         }
@@ -429,7 +456,7 @@ final class AppState {
     func saveClipboardToPendingSlot() {
         guard let order = pendingNewSlot else { return }
         guard let content = clipboardService.currentContent() else {
-            showToast("Nada en el portapapeles")
+            showToast(tr("Nada en el portapapeles"))
             FeedbackSound.play(.pasteFailed)
             return
         }
@@ -499,7 +526,7 @@ final class AppState {
         }
         guard slotStore.removeSlot(index: index) else { return }
         UsageEventLog.shared.record("slot_eliminar", detail: "\(index)")
-        showToast("Slot eliminado")
+        showToast(tr("Slot eliminado"))
     }
 
     /// Manda un slot al final de la biblioteca; los demás se corren para tapar el hueco.
@@ -513,7 +540,7 @@ final class AppState {
     func saveClipboardToSlot(_ index: Int, replaceExisting: Bool) {
         guard ensureCanUseSlot(index) else { return }
         guard let content = clipboardService.currentContent() else {
-            showToast("Nada en el portapapeles")
+            showToast(tr("Nada en el portapapeles"))
             return
         }
         let occupied = slotStore.content(at: index) != nil
@@ -555,7 +582,7 @@ final class AppState {
     /// Eliminar desde tacho o menú: confirma salvo que el usuario haya elegido no volver a preguntar.
     func requestDeleteLibrary(_ library: Library) {
         guard libraryWorkspace.workspace.libraries.count > 1 else {
-            showToast("Tiene que quedar al menos una biblioteca")
+            showToast(tr("Tiene que quedar al menos una biblioteca"))
             return
         }
         if settings.confirmLibraryDelete {
@@ -594,7 +621,7 @@ final class AppState {
     func replaceSlotFromClipboard(index: Int) {
         guard ensureCanUseSlot(index) else { return }
         guard let content = clipboardService.currentContent() else {
-            showToast("Nada en el portapapeles")
+            showToast(tr("Nada en el portapapeles"))
             return
         }
         saveToSlot(index: index, content: content)
@@ -629,7 +656,7 @@ final class AppState {
 
     private func noEmptySlotFeedback() {
         FeedbackSound.play(.pasteFailed)
-        showToast("No hay slot vacío en esa biblioteca")
+        showToast(tr("No hay slot vacío en esa biblioteca"))
     }
 
     private func slotDisplayTitle(at index: Int) -> String? {

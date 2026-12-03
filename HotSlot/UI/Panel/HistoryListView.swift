@@ -7,7 +7,6 @@ struct HistoryListView: View {
     let isSearching: Bool
     let onPaste: (ClipItem) -> Void
     @Binding var keyboardHighlightIndex: Int?
-    var isDemo: Bool = false
 
     private let listAnimation = Animation.spring(response: 0.34, dampingFraction: 0.82)
     /// Margen para que la sombra del hover no se corte en el borde de la lista.
@@ -17,11 +16,11 @@ struct HistoryListView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: SlotsSpace.s) {
             HStack(alignment: .firstTextBaseline) {
-                Text("Historial")
+                Text(tr("Historial"))
                     .font(SlotsFont.tituloHistorial)
                     .foregroundStyle(SlotsColor.tinta)
                 Spacer(minLength: 8)
-                Text("Arrastrá a un slot")
+                Text(tr("Arrastrá a un slot"))
                     .font(SlotsFont.textoUI)
                     .foregroundStyle(SlotsColor.textoSecundario)
             }
@@ -38,11 +37,11 @@ struct HistoryListView: View {
 
             if items.isEmpty {
                 EmptyStateView(
-                    title: isSearching ? "Sin resultados" : "Sin historial",
+                    title: isSearching ? tr("Sin resultados") : tr("Sin historial"),
                     systemImage: isSearching ? "magnifyingglass" : "clock",
                     subtitle: isSearching
-                        ? "Probá con otro término de búsqueda"
-                        : "Copiá algo en cualquier app y aparecerá aquí"
+                        ? tr("Probá con otro término de búsqueda")
+                        : tr("Copiá algo en cualquier app y aparecerá aquí")
                 )
                 .transition(.opacity.combined(with: .scale(scale: 0.98)))
             } else {
@@ -54,7 +53,6 @@ struct HistoryListView: View {
                                     item: item,
                                     layout: .panelHandoff(isFirst: offset == 0),
                                     isKeyboardHighlighted: keyboardHighlightIndex == offset,
-                                    isDemo: isDemo,
                                     onPaste: { onPaste(item) },
                                     onTogglePin: {
                                         withAnimation(listAnimation) {
@@ -66,7 +64,6 @@ struct HistoryListView: View {
                                 .padding(.vertical, 2)
                                 .id(item.id)
                                 .modifier(HistoryRowChromeModifier(
-                                    isDemo: isDemo,
                                     item: item,
                                     isSearching: isSearching,
                                     historyStore: historyStore,
@@ -83,6 +80,7 @@ struct HistoryListView: View {
                         .padding(.bottom, SlotsSpace.m)
                         .padding(.horizontal, shadowSide)
                         .padding(.top, shadowTop)
+                        .background(HideNativeScrollers())
                     }
                     .scrollIndicators(.hidden)
                     // El recorte de la lista es más ancho que la columna; el contenido vuelve a su lugar con el padding de arriba.
@@ -124,7 +122,6 @@ struct HistoryListView: View {
 }
 
 private struct HistoryRowChromeModifier: ViewModifier {
-    let isDemo: Bool
     let item: ClipItem
     let isSearching: Bool
     @Bindable var historyStore: HistoryStore
@@ -133,32 +130,28 @@ private struct HistoryRowChromeModifier: ViewModifier {
     private let listAnimation = Animation.spring(response: 0.34, dampingFraction: 0.82)
 
     func body(content: Content) -> some View {
-        if isDemo {
-            content
-        } else {
-            content
-                .contextMenu {
-                    Button(item.isPinned ? "Desfijar" : "Fijar arriba") {
-                        withAnimation(listAnimation) {
-                            historyStore.togglePin(id: item.id)
-                        }
-                    }
-                    Button(AppSettings.load().clickItemAction == .copyToClipboard ? "Copiar" : "Pegar", action: onPaste)
-                    Button("Eliminar", role: .destructive) {
-                        withAnimation(listAnimation) {
-                            historyStore.remove(id: item.id)
-                        }
+        content
+            .contextMenu {
+                Button(item.isPinned ? tr("Desfijar") : tr("Fijar arriba")) {
+                    withAnimation(listAnimation) {
+                        historyStore.togglePin(id: item.id)
                     }
                 }
-                .onDrop(of: [UTType.hotslotPanelDrag], isTargeted: nil) { providers in
-                    guard !isSearching else { return false }
-                    return HistoryListView.acceptHistoryDrop(providers) { sourceID in
-                        withAnimation(listAnimation) {
-                            historyStore.moveItem(id: sourceID, before: item.id)
-                        }
+                Button(AppSettings.load().clickItemAction == .copyToClipboard ? tr("Copiar") : tr("Pegar"), action: onPaste)
+                Button(tr("Eliminar"), role: .destructive) {
+                    withAnimation(listAnimation) {
+                        historyStore.remove(id: item.id)
                     }
                 }
-        }
+            }
+            .onDrop(of: [UTType.hotslotPanelDrag], isTargeted: nil) { providers in
+                guard !isSearching else { return false }
+                return HistoryListView.acceptHistoryDrop(providers) { sourceID in
+                    withAnimation(listAnimation) {
+                        historyStore.moveItem(id: sourceID, before: item.id)
+                    }
+                }
+            }
     }
 }
 

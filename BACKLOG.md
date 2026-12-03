@@ -15,6 +15,16 @@ Estado: `[ ]` pendiente · `[~]` en progreso · `[x]` hecho
 
 ---
 
+## Pendientes por plataforma
+
+Cambios en `shared/` (o en otra plataforma) que le toca aplicar a cada una. Formato: `[ ] plataforma · qué · origen (fecha)`.
+
+- [ ] ios · Aplicar el sistema de licencia (login obligatorio, 3 dispositivos, contrato en `shared/api/license.md`) · Mac (2026-11-30)
+- [x] ios · Revisar reglas de Apple para cobrar la suscripción en iPhone: hace falta StoreKit dentro de la app (no alcanza con Polar); mismo precio que el Mac; el servidor unifica las dos fuentes de licencia · iOS (2026-12-04)
+- [ ] mac · Código Swift compartido con el iPhone: la carpeta `Shared/` pasó a llamarse **`SlotsCore/`** (la minúscula `shared/` es la de documentos y chocaban en macOS). Los modelos llaman a `tr()` y `trf()` de `HotSlot/Localization`; el iPhone tiene un reemplazo mínimo en `SlotsIOSShared/Localization.swift` · iOS (2026-12-04)
+
+---
+
 ## Crítico / Funcionalidad
 
 | Estado | Pri | Tarea |
@@ -84,7 +94,7 @@ Objetivo: **build de prueba de usabilidad en Mac**. Alcance y acuerdos: `docs/no
 | [x] | **4** | Panel Mac handoff (header, bibliotecas, guardar portapapeles, onboarding 3, ajustes sidebar, arranque) |
 | [~] | **5** | Humo Mac, versión, DMG, guía de prueba final |
 
-## Landing web (handoff Dante · `docs/diseno/landing-dante/`)
+## Landing web (handoff Dante · `dante/entregas/2026-11-02-landing-v1/`)
 
 Objetivo: **preventa + demo en vivo** alineada a marca Slots; la app sigue en GitHub Releases (`/releases/latest`).
 
@@ -94,7 +104,7 @@ Objetivo: **preventa + demo en vivo** alineada a marca Slots; la app sigue en Gi
 | [x] | P1 | Enlaces **Beta Mac** y **Privacidad** (`privacy.html`) en nav y pie |
 | [x] | P1 | **Cambio de idioma:** al pasar de español a inglés (y al revés) la página se funde, el texto cambia oculto y vuelve. El scroll se queda en el mismo tramo. Sin animación si el sistema la reduce |
 | [x] | P1 | **Barra del notch:** al pasar el mouse por el notch (o el centro de la barra de menú) baja una barra con los 5 slots en cuadrados iguales, con el mismo estilo del panel, y las bibliotecas debajo para cambiar de vista. Clic en slot con contenido copia o pega según Ajustes; en slot vacío guarda el portapapeles. Chip de atajo de solo lectura. Un botón redondo abre el panel completo. Se cierra sola tras cualquier clic y no se abre con el panel, Ajustes o el onboarding visibles. Sin historial, sin edición ni arrastre: eso queda en el panel. Validado por Gianluca |
-| [ ] | P1 | **Formspree / waitlist:** pegar `WAITLIST_ENDPOINT` (ver `docs/diseno/landing-dante/LEEME.md`) |
+| [ ] | P1 | **Formspree / waitlist:** pegar `WAITLIST_ENDPOINT` (ver `dante/entregas/2026-11-02-landing-v1/LEEME.md`) |
 | [ ] | P2 | **og:image** 1200×630 para compartir en redes |
 | [ ] | P2 | Validar promesas de lista (beta, preventa, mes gratis) con producto — LEEME §5 |
 | [ ] | P2 | Deploy Vercel tras push; smoke ES/EN, móvil, formulario |
@@ -150,6 +160,49 @@ Objetivo: **preventa + demo en vivo** alineada a marca Slots; la app sigue en Gi
 | [ ] | P2 | Dark mode con Liquid Glass más oscuro |
 | [ ] | P2 | Landing: página de descarga según la imagen de Dante |
 
+## Tanda 1.3.0 — correcciones de Dante del 18/11 + pendientes de Gianluca
+
+Material de Dante en `dante/entregas/` (no se commitea): Ajustes v2, Tutorial v5, Cuenta v1 y la nota «SLOTS correcciones 18-11».
+
+### Hecho (sin commitear, falta que Gianluca lo valide en Xcode)
+
+| Estado | Pri | Tarea |
+|--------|-----|-------|
+| [~] | P1 | **Ajustes v2:** vidrio con valores fijos (sin material que cambie con el fondo), Inter Tight, menú lateral, cards y filas del paquete de Dante (`SettingsKit.swift`), ventana 820×660 |
+| [~] | P1 | **Ajustes se cierra al clickear afuera o en otra app** (no mientras hay un diálogo, el aviso de Accesibilidad o una página externa) |
+| [~] | P1 | **Panel:** dos barras de scroll (queda la fina, centrada en el hueco), sombra del hover de las pills cortada abajo, cambio de biblioteca más fluido (sin reconstruir la vista), apertura más rápida |
+| [~] | P2 | **Vaciar historial** ahora pide confirmación (regla de Dante para acciones que borran) |
+
+### Pendiente
+
+| Estado | Pri | Tarea |
+|--------|-----|-------|
+| [x] | P1 | **Landing: descarga directa del último DMG.** Cada release sube además `Slots.dmg` (nombre fijo) y la landing apunta a `releases/latest/download/Slots.dmg`. Hecho con la 1.3.0 |
+| [~] | P1 | **Feedback de copiado igual al de iOS:** hecho en el panel (título «Copiado», tilde, resplandor naranja, otras cards apagadas, aparece en 80 ms; el cierre del panel no cambió). Falta llevarlo a las cards de la barra del notch y que Gianluca lo valide |
+| [~] | P1 | **Tutorial de primera vez (v5 de Dante):** hecho en `HotSlot/UI/Tutorial/` — bienvenida, pop-up y recorrido de 8 pasos sobre un panel de muestra en memoria (no toca los datos del usuario); flag `tutorialVisto`; aparece tras el onboarding y se repite desde Ajustes › General › Ayuda. Falta validarlo en pantalla (blur, tiempos, teclado). Paquete: `dante/entregas/2026-11-18-tutorial-v5` |
+| [ ] | P1 | **Animación de llegada de un slot en el notch** (pop + halo naranja): funciona en el panel, no se ve en el notch. Hay un cambio sin commitear en `NotchShelfView.swift` que no lo arregló |
+| [ ] | P1 | **Slots de tamaño variable / filas editables** (slot 1 cuadrado para que entren 6, opción horizontal). Disruptivo: confirmar el diseño antes de empezar |
+| [ ] | P2 | **Grabador de atajos propio** con el estilo de Dante (campo de 40, borde naranja al grabar). Hoy se usa el grabador nativo de la librería. Tarea aparte, cuando Gianluca lo pida |
+| [x] | P2 | **Ventana de Ajustes sin marco** (radio 32, sin botones de cerrar/minimizar/zoom; se cierra con Esc, ⌘W o clic afuera; se mueve arrastrando el fondo). Decidido con Dante. Falta que Gianluca la revise |
+| [ ] | P2 | **Control de número en Ajustes** (límite del historial, 10 a 500): la hoja de componentes de Dante no tiene uno; Gianluca le pide que lo sume |
+| [~] | P1 | **Cuenta (v1 de Dante) con Firebase Auth.** Decidido (21/11): Firebase Auth, proveedores Apple, Google y email con contraseña (no hay código de 6 números ni link por mail: el link exige Universal Links en una app Developer ID). Primera versión: iniciar y cerrar sesión, eliminar cuenta, pestaña Ajustes › Cuenta y política de privacidad actualizada. Guarda solo email, proveedor e identificador; no toca slots ni licencia (vincular la licencia queda para después y necesita servidor). Pasos: 1) Gianluca crea el proyecto Firebase y la app Apple (com.hotslot.app) y activa los proveedores; 2) prueba técnica: SDK + sesión en un build firmado Developer ID (riesgo: Keychain sin sandbox); 3) pantallas con el estilo de la app (opciones, email y contraseña, listo); 4) borrar cuenta; 5) privacidad. Coordinado con la sesión de iOS (licencia StoreKit independiente) |
+| [ ] | P3 | Pendientes provisionales de Dante: flip de 400 ms al guardar con ⌘V (proponemos fundido de 200 ms + «Guardado»), imágenes de 2 filas en slots 6+, alto de fila 218 / panel fijo |
+
+## Lanzamiento: cuenta, licencia e idioma (decidido 29/11/2026)
+
+Decisiones de Gianluca: login obligatorio en Mac y iPhone; licencia **anual de USD 9,99 por cuenta** (no más claves); **prueba gratis de 30 días que empieza al crear la cuenta** y vale para todos los dispositivos de esa cuenta; al vencer, **se bloquea todo**; límite de **3 dispositivos por cuenta** (revisar si hay reclamos); nadie pagó todavía (no hay licencias que respetar); acceso gratis para Gianluca, su socio y los beta testers.
+
+| Estado | Pri | Tarea |
+|--------|-----|-------|
+| [ ] | P0 | **Idioma (inglés y español):** hoy la app está solo en español. Detectar el idioma al primer arranque (propuesta: idioma del sistema, no la IP: más fiable y sin enviar datos a un tercero), por defecto inglés si no es español, y que se pueda cambiar en Ajustes. Implica pasar todos los textos a un catálogo de cadenas y traducirlos (incluye tutorial, cuenta, licencia y avisos), más la política de privacidad y los términos en inglés. Hacerlo primero: todo lo nuevo se escribe ya localizado |
+| [ ] | P0 | **Licencia por cuenta:** servidor mínimo (Firebase Cloud Functions + Firestore, plan Blaze con alerta de gasto) que recibe el aviso de pago de Polar (suscripción anual) y guarda hasta cuándo está vigente cada cuenta; la prueba de 30 días se cuenta desde la creación de la cuenta con hora del servidor; la app valida cada 7 días con 14 de tolerancia sin internet; pantalla de bloqueo con «Suscribirme» al vencer; lista de dispositivos en Ajustes › Cuenta (máximo 3, se puede quitar uno); acceso libre por lista de mails verificados (Gianluca, socio, beta testers) |
+| [ ] | P0 | **Login obligatorio:** después del tutorial la cuenta deja de ser opcional («Ahora no» desaparece); quien ya usa la app crea su cuenta al actualizar y empieza ahí su prueba |
+| [ ] | P1 | **Inicio de sesión con Apple por navegador** (el DMG no puede llevar el permiso nativo): Servicio ID y clave en Apple Developer, configurado en Firebase; prototipo primero (plan B: Mac App Store) |
+| [ ] | P1 | **Perfil:** nombre y apellido guardados en Firebase Auth (gratis) y foto solo local; sumar a la política de privacidad |
+| [ ] | P1 | **Actualizaciones:** la ventana de «hay una versión nueva» siempre por delante del panel; puntito en el ícono de la barra de menú mientras haya una pendiente; revisión automática diaria (ya activa por defecto) |
+| [ ] | P1 | **Tutorial:** en el paso del notch, mostrar la barra desplegándose (con el panel de ejemplo oculto) |
+| [ ] | P1 | **Términos del servicio y política de reembolso** (hace falta por el cobro): borrador y revisión |
+
 ## Panel UX — validación Gianluca (nov 2026)
 
 Probar en Mac (ideal: app en **Aplicaciones**). Marcar acá; **no** duplicar en otros `.md` salvo `REVISION-PANEL-PARA-DANTE.md` cuando toque Dante.
@@ -203,7 +256,7 @@ Probar en Mac (ideal: app en **Aplicaciones**). Marcar acá; **no** duplicar en 
 | [ ] | P2 | **Sonido al guardar** — documentar toggle “Sonidos de acciones”; opcional sonido distinto guardar vs pegar si confunden |
 | [ ] | P3 | Atajo clicable extra en barra (además del icono) — evaluar si aporta o satura la menu bar |
 | [ ] | P3 | “Slots libres” en UI tipo Dynamic Island — **no aplica en Mac**; en iPhone sería otro producto |
-| [~] | P1 | **Analytics (importante):** hecho en código, falta activarlo. (1) Landing: Vercel Web Analytics en `index`, `privacy` y `purchase` (hay que activarlo en el proyecto de Vercel y, si cambia `docs/diseno/landing-dante/`, repetir el script en la fuente). (2) Descargas: `scripts/download-stats.sh`. (3) In-app: TelemetryDeck, **opt-in** (apagado por defecto, aviso único tras el onboarding y sección «Privacidad» en Ajustes). Inactiva hasta pegar el App ID en `Telemetry.appID`. Política de privacidad actualizada. Eventos: `App.launched`, `Slot.saved`, `Slot.firstSaved`, `Slot.used` (panel, atajo o notch), `Notch.opened`, `Library.created`, `License.purchaseClicked`, `License.activated`. Nunca contenido ni nombres |
+| [~] | P1 | **Analytics (importante):** hecho en código, falta activarlo. (1) Landing: Vercel Web Analytics en `index`, `privacy` y `purchase` (hay que activarlo en el proyecto de Vercel y, si cambia `dante/entregas/2026-11-02-landing-v1/`, repetir el script en la fuente). (2) Descargas: `scripts/download-stats.sh`. (3) In-app: TelemetryDeck, **opt-in** (apagado por defecto, aviso único tras el onboarding y sección «Privacidad» en Ajustes). Inactiva hasta pegar el App ID en `Telemetry.appID`. Política de privacidad actualizada. Eventos: `App.launched`, `Slot.saved`, `Slot.firstSaved`, `Slot.used` (panel, atajo o notch), `Notch.opened`, `Library.created`, `License.purchaseClicked`, `License.activated`. Nunca contenido ni nombres |
 | [x] | P1 | **Limpieza de Ajustes:** se quitó la pestaña «Slots», la sección «Depuración», el diagnóstico de Accesibilidad y el botón de probar el aviso. Nueva sección «Barra del notch» con interruptor. Validado por Gianluca |
 | [x] | P1 | **Slots en una sola fuente (preparación de iOS):** `SlotStore` lee y escribe en el workspace; se eliminó el copiado con `slots.json`, que se migra una vez con copia de seguridad en `Backups/`. Validado por Gianluca |
 
@@ -316,3 +369,11 @@ Falta testear en dispositivo:
 - Revisar los widgets chico y grande (el mediano ya se vio bien); el toque fuera de un slot abre la app en la biblioteca del widget (esquema `hotslot://`).
 - Menú contextual de slots y pills: es nativo de iOS, no se puede estilizar; las hojas de renombrar y eliminar sí siguen el estilo de la app.
 - Tests del Mac después de los últimos cambios.
+
+## Antes de activar la suscripción (`LicenseConfig.isEnforced = true`)
+
+- Revisar y publicar `docs/terms.html` (borrador, sin enlazar: confirmar plazo de reembolso de 14 días y ley aplicable) y enlazarlo desde la landing, el login y Polar.
+- Actualizar `docs/privacy.html`: la cuenta pasa a ser obligatoria, se guardan los dispositivos (nombre y última vez) y el estado de la suscripción en Firebase (Firestore), y el pago lo procesa Polar (vendedor oficial).
+- Polar **sandbox** listo (2026-12-03): producto «Slots (suscripción anual)» USD 9,99/año, id `99f27cd0-3315-4929-aab1-bae79b846814`, link de checkout de prueba `https://sandbox-api.polar.sh/v1/checkout-links/polar_cl_dCBXfujt8s7ucCPK3nYEtaRg1UW4b7awezQDX1RW3Bq/redirect`. Falta: crear el webhook (después de desplegar), y repetir producto y link en producción (`polar auth login --production`) antes de poner `checkoutURL`.
+- Desplegar `functions/` (ver `functions/README.md`), crear el producto y el webhook en Polar, cargar `allowlist` y poner `LicenseConfig.checkoutURL`.
+- Probar con una cuenta nueva: prueba, vencimiento (bajar `TRIAL_DAYS` en el servidor), pago, cancelación, límite de 3 dispositivos y modo sin conexión.
