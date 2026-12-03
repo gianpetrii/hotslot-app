@@ -361,8 +361,14 @@ struct SettingsView: View {
                             }
                         }
                         SettingsRow(title: tr("Suscripción"), detail: subscriptionDetail) {
-                            if LicenseConfig.checkoutURL != nil, appState.license.status == .trial || appState.license.status == .expired {
-                                SettingsPillButton(title: tr("Suscribirme"), kind: .primary) { appState.openPurchasePage() }
+                            if account.profile != nil, LicenseConfig.isEnforced {
+                                switch appState.license.status {
+                                case .trial?, .expired?:
+                                    SettingsPillButton(title: tr("Suscribirme"), kind: .primary) { appState.openPurchasePage() }
+                                case .active?, .grace?:
+                                    SettingsPillButton(title: tr("Gestionar suscripción")) { appState.openManageSubscription() }
+                                default: EmptyView()
+                                }
                             }
                         }
                         SettingsRow(

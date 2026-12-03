@@ -353,10 +353,24 @@ final class AppState {
     func openPurchasePage() {
         suppressSettingsAutoClose(for: 30)
         Telemetry.purchaseClicked()
-        if let url = LicenseConfig.checkoutURL {
-            var parts = URLComponents(url: url, resolvingAgainstBaseURL: false)
-            if let email = account.profile?.email { parts?.queryItems = [URLQueryItem(name: "checkout[email]", value: email)] }
-            NSWorkspace.shared.open(parts?.url ?? url)
+        Task {
+            if let url = await license.polarURL(endpoint: LicenseConfig.checkoutEndpoint, isPurchase: true) {
+                NSWorkspace.shared.open(url)
+            } else if let message = license.lastError {
+                confirm?(AppConfirmation(title: tr("No pudimos abrir el pago"), message: message, confirmTitle: tr("Entendido")) {})
+            }
+        }
+    }
+
+    /// Portal de Polar para cancelar la suscripción o cambiar la tarjeta.
+    func openManageSubscription() {
+        suppressSettingsAutoClose(for: 30)
+        Task {
+            if let url = await license.polarURL(endpoint: LicenseConfig.portalEndpoint, isPurchase: false) {
+                NSWorkspace.shared.open(url)
+            } else if let message = license.lastError {
+                confirm?(AppConfirmation(title: tr("No pudimos abrir el portal"), message: message, confirmTitle: tr("Entendido")) {})
+            }
         }
     }
 

@@ -2,12 +2,15 @@ import { createHmac, timingSafeEqual } from "crypto";
 import { initializeApp } from "firebase-admin/app";
 import { getAuth } from "firebase-admin/auth";
 import { FieldValue, getFirestore } from "firebase-admin/firestore";
-import { defineSecret } from "firebase-functions/params";
+import { defineSecret, defineString } from "firebase-functions/params";
 import { onRequest } from "firebase-functions/v2/https";
 
 initializeApp();
 const db = getFirestore();
 const polarSecret = defineSecret("POLAR_WEBHOOK_SECRET");
+const polarToken = defineSecret("POLAR_ACCESS_TOKEN");
+const polarProductId = defineString("POLAR_PRODUCT_ID");
+const polarServer = defineString("POLAR_SERVER", { default: "production" }); // "production" | "sandbox"
 
 const TRIAL_DAYS = 30;
 const GRACE_DAYS = 3;
@@ -22,11 +25,24 @@ interface Device { name: string; lastSeen: number }
 
 const emailKey = (email: string) => email.trim().toLowerCase();
 
-/** Estado de la suscripción guardado por el webhook de Polar (clave: email de compra). */
-async function subscriptionAccess(email: string, now: number): Promise<{ status: Status; until: number } | null> {
-  const snap = await db.collection("subscriptions").doc(emailKey(email)).get();
-  if (!snap.exists) return null;
-  const s = snap.data() as { status: string; renewsAt?: number; endsAt?: number; updatedAt?: number };
+/**
+ * Estado de la suscripción guardado por el webhook de Polar.
+ * Se busca primero por uid de Firebase (clave: external_customer_id) y después por email de compra.
+ */
+async function subscriptionAccess(uid: string, email: string, now: number): Promise<{ status: Status; until: number } | null> {
+  const keys = [uid, ...(email ? [emailKey(email)] : [])];
+  for (const key of keys) {
+    const snap = await db.collection("subscriptions").doc(key).get();
+    if (!snap.exists) continue;
+    const access = accessFrom(snap.data() as SubscriptionDoc, now);
+    if (access) return access;
+  }
+  return null;
+}
+
+interface SubscriptionDoc { status: string; renewsAt?: number; endsAt?: number; updatedAt?: number }
+
+function accessFrom(s: SubscriptionDoc, now: number): { status: Status; until: number } | null {
   if (s.status === "active" && (s.renewsAt ?? 0) + GRACE_DAYS * DAY > now) {
     // Si el renovo falló, la fecha pasa y entra en gracia.
     return (s.renewsAt ?? 0) > now ? { status: "active", until: s.renewsAt! } : { status: "grace", until: s.renewsAt! + GRACE_DAYS * DAY };
@@ -80,7 +96,7 @@ export const license = onRequest({ region: "us-central1", cors: false }, async (
       if (allow.exists) { res.json({ status: "free", devices: listed(), now }); return; }
     }
     // 2) Suscripción vigente (vale en Mac y iPhone, se pague donde se pague).
-    const sub = email ? await subscriptionAccess(email, now) : null;
+    const sub = await subscriptionAccess(user.uid, email, now);
     if (sub) { res.json({ status: sub.status, until: sub.until, devices: listed(), now }); return; }
     // 3) Prueba desde la creación de la cuenta, con hora del servidor.
     if (trialEndsAt > now) { res.json({ status: "trial", until: trialEndsAt, trialEndsAt, devices: listed(), now }); return; }
@@ -124,9 +140,10 @@ export const polarWebhook = onRequest({ region: "us-central1", secrets: [polarSe
   const email = (sub.customer?.email ?? sub.user?.email) as string | undefined;
   if (!event?.startsWith("subscription.") || !email) { res.status(202).send("ignored"); return; }
 
+  const uid = (sub.customer?.external_id as string | undefined) || undefined;
   const modifiedAt = Date.parse(sub.modified_at ?? sub.created_at ?? "") || Date.now();
-  const ref = db.collection("subscriptions").doc(emailKey(email));
-  const previous = (await ref.get()).data() as { sourceAt?: number } | undefined;
+  const refs = [db.collection("subscriptions").doc(emailKey(email)), ...(uid ? [db.collection("subscriptions").doc(uid)] : [])];
+  const previous = (await refs[0].get()).data() as { sourceAt?: number } | undefined;
   if (previous?.sourceAt && previous.sourceAt > modifiedAt) { res.status(202).send("stale"); return; }
 
   const periodEnd = sub.current_period_end ? Date.parse(sub.current_period_end) : null;
@@ -142,13 +159,88 @@ export const polarWebhook = onRequest({ region: "us-central1", secrets: [polarSe
       status = "expired"; // canceled | unpaid | incomplete*
   }
 
-  await ref.set({
+  const data = {
     status,
     renewsAt: periodEnd,
     endsAt: sub.cancel_at_period_end ? periodEnd : (endedAt ? Date.parse(endedAt) : null),
     updatedAt: Date.now(),
     sourceAt: modifiedAt,
     polarId: sub.id ?? null,
-  }, { merge: true });
+    email: emailKey(email),
+  };
+  await Promise.all(refs.map((ref) => ref.set(data, { merge: true })));
   res.status(202).send("ok");
+});
+
+// ---------- Cobro: checkout y portal de Polar, atados al uid de la cuenta ----------
+
+const polarApi = () => (polarServer.value() === "sandbox" ? "https://sandbox-api.polar.sh/v1" : "https://api.polar.sh/v1");
+
+async function polarPost(path: string, body: unknown): Promise<{ ok: boolean; status: number; json: Record<string, unknown> }> {
+  const response = await fetch(`${polarApi()}${path}`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${polarToken.value()}`, "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  const json = (await response.json().catch(() => ({}))) as Record<string, unknown>;
+  return { ok: response.ok, status: response.status, json };
+}
+
+/** Verifica el ID token de Firebase y devuelve el usuario, o responde 401. */
+async function authenticate(req: { method: string; get(name: string): string | undefined }, res: { status(code: number): { json(body: unknown): void } }) {
+  const header = req.get("Authorization") ?? "";
+  if (req.method !== "POST" || !header.startsWith("Bearer ")) { res.status(401).json({ error: "unauthorized" }); return null; }
+  try {
+    const decoded = await getAuth().verifyIdToken(header.slice(7));
+    return await getAuth().getUser(decoded.uid);
+  } catch {
+    res.status(401).json({ error: "unauthorized" }); return null;
+  }
+}
+
+/**
+ * POST /checkout  (Authorization: Bearer <ID token>)  →  { url }
+ * Crea la sesión de pago de la suscripción anual con external_customer_id = uid, así el
+ * acceso queda ligado a la cuenta aunque se pague con otro email.
+ */
+export const checkout = onRequest({ region: "us-central1", cors: false, secrets: [polarToken] }, async (req, res) => {
+  const user = await authenticate(req, res);
+  if (!user) return;
+  try {
+    const email = user.email ?? "";
+    if (!email || (!user.emailVerified && user.providerData.every((p) => p.providerId === "password"))) {
+      res.status(403).json({ error: "needsVerification" }); return;
+    }
+    const result = await polarPost("/checkouts/", {
+      products: [polarProductId.value()],
+      external_customer_id: user.uid,
+      customer_email: email,
+    });
+    const url = result.json.url;
+    if (!result.ok || typeof url !== "string") { console.error("polar checkout", result.status, result.json); res.status(502).json({ error: "polar" }); return; }
+    res.json({ url });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: "internal" });
+  }
+});
+
+/**
+ * POST /portal  (Authorization: Bearer <ID token>)  →  { url }
+ * Portal de cliente de Polar (cancelar, cambiar tarjeta, ver facturas).
+ * 404 si esa cuenta todavía no pagó nada (no existe como cliente en Polar).
+ */
+export const portal = onRequest({ region: "us-central1", cors: false, secrets: [polarToken] }, async (req, res) => {
+  const user = await authenticate(req, res);
+  if (!user) return;
+  try {
+    const result = await polarPost("/customer-sessions/", { external_customer_id: user.uid });
+    const url = result.json.customer_portal_url;
+    if (result.status === 404 || result.status === 422) { res.status(404).json({ error: "no-customer" }); return; }
+    if (!result.ok || typeof url !== "string") { console.error("polar portal", result.status, result.json); res.status(502).json({ error: "polar" }); return; }
+    res.json({ url });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: "internal" });
+  }
 });
