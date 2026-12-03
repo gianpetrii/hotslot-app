@@ -160,7 +160,7 @@ struct PanelView: View {
                 isSearchFocused = true
                 return .handled
             }
-            panelController.hide(animated: true)
+            panelController.hide(animated: true, returningTo: appState.focusTracker.pasteDestination())
             appState.isPanelVisible = false
             return .handled
         }

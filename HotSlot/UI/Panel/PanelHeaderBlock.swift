@@ -35,7 +35,7 @@ struct PanelHeaderBlock: View {
                     iconSize: 14,
                     help: tr("Cerrar panel")
                 ) {
-                    panelController.hide(animated: true)
+                    panelController.hide(animated: true, returningTo: appState.focusTracker.pasteDestination())
                     appState.isPanelVisible = false
                 }
             }

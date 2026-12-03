@@ -2,6 +2,10 @@
 
 ## [Sin publicar]
 
+### Arreglos
+
+- Al copiar un slot con un clic (o cerrar el panel con Esc o la ✕), el foco vuelve al campo donde estabas, así podés pegar enseguida con ⌘V.
+
 ## [1.5.0] — 2026-12-02
 
 ### Licencia (preparada, todavía apagada)
