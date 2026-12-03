@@ -23,86 +23,37 @@ struct SettingsSheet: View {
         return "\(short) (\(build))"
     }
 
-    /// Las pantallas de Ajustes: la lista de secciones hace de menú, como la barra lateral del Mac.
-    enum Page: String, CaseIterable, Identifiable {
-        case libraries = "Bibliotecas", history = "Historial", shortcuts = "Atajos"
-        case permissions = "Permisos", help = "Ayuda", about = "Acerca de"
+    /// Pestañas de Ajustes, las mismas que en el Mac (la de Cuenta se suma cuando exista el inicio de sesión).
+    enum Tab: String, CaseIterable, Identifiable {
+        case general = "General", shortcuts = "Atajos", permissions = "Permisos"
         var id: String { rawValue }
-        var icon: String {
-            switch self {
-            case .libraries: return "books.vertical"
-            case .history: return "clock.arrow.circlepath"
-            case .shortcuts: return "bolt"
-            case .permissions: return "hand.raised"
-            case .help: return "questionmark.circle"
-            case .about: return "info.circle"
-            }
-        }
     }
 
-    @State private var page: Page?
+    @State private var tab: Tab = .general
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: SlotsSpace.l) {
-                if let page {
-                    HStack(spacing: 12) {
-                        Button { withAnimation(.easeOut(duration: 0.2)) { self.page = nil } } label: {
-                            Image(systemName: "chevron.left")
-                                .font(.system(size: 14, weight: .semibold))
-                                .foregroundStyle(SlotsColor.tinta)
-                                .frame(width: 44, height: 44)
-                                .background(SlotsColor.botonSecundario, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                        }
-                        .accessibilityLabel("Ajustes")
-                        Text(page.rawValue)
-                            .slotsText(34, tracking: -0.04, lineHeight: 1)
-                            .foregroundStyle(SlotsColor.tinta)
-                            .accessibilityAddTraits(.isHeader)
-                        Spacer(minLength: 0)
-                        closeButton
-                    }
-                    detail(for: page)
-                } else {
-                    HStack {
-                        Text("Ajustes")
-                            .slotsText(44, tracking: -0.04, lineHeight: 1)
-                            .foregroundStyle(SlotsColor.tinta)
-                            .accessibilityAddTraits(.isHeader)
-                        Spacer(minLength: 0)
-                        closeButton
-                    }
-                    VStack(spacing: 0) {
-                        ForEach(Array(Page.allCases.enumerated()), id: \.element.id) { index, item in
-                            if index > 0 { divider }
-                            Button { withAnimation(.easeOut(duration: 0.2)) { page = item } } label: {
-                                HStack(spacing: 14) {
-                                    Image(systemName: item.icon)
-                                        .font(.system(size: 15, weight: .medium))
-                                        .foregroundStyle(SlotsColor.tinta)
-                                        .frame(width: 34, height: 34)
-                                        .background(SlotsColor.botonSecundario, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-                                    Text(item.rawValue).slotsText(17).foregroundStyle(SlotsColor.tinta)
-                                    Spacer(minLength: 0)
-                                    Image(systemName: "chevron.right")
-                                        .font(.system(size: 12, weight: .semibold))
-                                        .foregroundStyle(SlotsColor.textoSecundario)
-                                }
-                                .padding(.horizontal, SlotsSpace.m)
-                                .frame(height: 64)
-                                .contentShape(Rectangle())
-                            }
-                            .buttonStyle(.plain)
-                        }
-                    }
-                    .background(.white, in: RoundedRectangle(cornerRadius: SlotsRadius.card, style: .continuous))
+        VStack(alignment: .leading, spacing: SlotsSpace.m) {
+            SheetHeader(title: "Ajustes") { dismiss() }
+            tabBar
+            ScrollView {
+                VStack(alignment: .leading, spacing: SlotsSpace.l) {
+                    Text(tab.rawValue)
+                        .slotsText(28, tracking: -0.03, lineHeight: 1.05)
+                        .foregroundStyle(SlotsColor.tinta)
+                        .accessibilityAddTraits(.isHeader)
+                    content(for: tab)
                 }
+                .padding(.bottom, SlotsSpace.xl)
+                // Misma transición que al cambiar de pestaña en el Mac.
+                .id("tab-\(tab.rawValue)")
+                .transition(.opacity.combined(with: .offset(x: 16)))
             }
-            .padding(.horizontal, SlotsSpace.m)
-            .padding(.top, 28)
-            .padding(.bottom, SlotsSpace.xl)
+            .scrollIndicators(.hidden)
+            .animation(.easeOut(duration: 0.22), value: tab)
+            .clipped()
         }
-        .scrollIndicators(.hidden)
+        .padding(.horizontal, SlotsSpace.m)
+        .padding(.top, 28)
         .slotsSheetStyle()
         .task { await loadICloudStatus() }
         .onChange(of: historyLimit) { _, _ in ClipboardHistory.enforceLimit() }
@@ -118,105 +69,135 @@ struct SettingsSheet: View {
         }
     }
 
-    private var closeButton: some View {
-        Button { dismiss() } label: {
-            Image(systemName: "xmark")
-                .font(.system(size: 14, weight: .medium))
-                .foregroundStyle(SlotsColor.tinta)
-                .frame(width: 48, height: 48)
-                .background(SlotsColor.botonSecundario, in: Circle())
+    private var tabBar: some View {
+        HStack(spacing: SlotsSpace.s) {
+            ForEach(Tab.allCases) { item in
+                let isSelected = item == tab
+                Button { withAnimation(.easeOut(duration: 0.22)) { tab = item } } label: {
+                    Text(item.rawValue).slotsText(15)
+                    .foregroundStyle(isSelected ? .white : SlotsColor.tinta)
+                    .padding(.horizontal, 18)
+                    .frame(height: 44)
+                    .background(isSelected ? SlotsColor.tinta : .white, in: Capsule())
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(isSelected ? .isSelected : [])
+            }
+            Spacer(minLength: 0)
         }
-        .accessibilityLabel("Cerrar")
     }
 
-    @ViewBuilder private func detail(for page: Page) -> some View {
-        switch page {
-        case .libraries:
-            card {
-                row("Confirmar antes de eliminar una biblioteca") {
-                    Toggle("", isOn: $confirmLibraryDelete).labelsHidden().tint(SlotsColor.naranja)
+    @ViewBuilder private func content(for tab: Tab) -> some View {
+        switch tab {
+        case .general:
+            block("Bibliotecas") {
+                card {
+                    row("Confirmar antes de eliminar una biblioteca") {
+                        Toggle("", isOn: $confirmLibraryDelete).labelsHidden().tint(SlotsColor.naranja)
+                    }
                 }
             }
-        case .history:
-            card {
-                row("Límite: \(historyLimit) ítems") {
-                    Stepper("", value: $historyLimit, in: 10...200, step: 10).labelsHidden()
+            block("Historial") {
+                card {
+                    row("Límite: \(historyLimit) ítems") {
+                        Stepper("", value: $historyLimit, in: 10...200, step: 10).labelsHidden()
+                    }
+                    divider
+                    row("Ignorar contenido sensible", detail: "No guarda lo que un administrador de contraseñas marca como oculto.") {
+                        Toggle("", isOn: $skipSensitive).labelsHidden().tint(SlotsColor.naranja)
+                    }
+                    divider
+                    row("Vaciar historial", destructive: true) {
+                        pill("Vaciar", destructive: true) { showClearHistory = true }
+                            .disabled(historyCount == 0)
+                            .opacity(historyCount == 0 ? 0.4 : 1)
+                    }
                 }
-                divider
-                row("Ignorar contenido sensible", detail: "No guarda lo que un administrador de contraseñas marca como oculto.") {
-                    Toggle("", isOn: $skipSensitive).labelsHidden().tint(SlotsColor.naranja)
+            }
+            block("Ayuda") {
+                card {
+                    row("Ver la bienvenida otra vez") {
+                        pill("Ver") {
+                            hasCompletedOnboarding = false
+                            dismiss()
+                        }
+                    }
+                    divider
+                    row("Política de privacidad") { pill("Abrir") { UIApplication.shared.open(Self.privacyURL) } }
+                    divider
+                    row("Sitio web") { pill("Abrir") { UIApplication.shared.open(Self.websiteURL) } }
                 }
-                divider
-                row("Vaciar historial", destructive: true) {
-                    pill("Vaciar", destructive: true) { showClearHistory = true }
-                        .disabled(historyCount == 0)
-                        .opacity(historyCount == 0 ? 0.4 : 1)
+            }
+            block("Acerca de") {
+                card {
+                    row("Versión") { Text(version).slotsText(15, medium: false).foregroundStyle(SlotsColor.textoSecundario) }
+                    divider
+                    row("iCloud", detail: "Tus slots se sincronizan por iCloud con tus otros dispositivos.") {
+                        Text(iCloudStatus).slotsText(15, medium: false).foregroundStyle(SlotsColor.textoSecundario)
+                    }
                 }
             }
         case .shortcuts:
-            card {
-                row("Guardar en Slots", detail: "Guarda lo que copiaste en el historial, sin abrir la app. Con Siri: «Oye Siri, guardar en Slots».") {
-                    pill("Agregar") { UIApplication.shared.open(HistoryShortcut.url) }
+            block("Guardar en el historial", caption: "iPhone no permite gestos propios, pero podés usar los de iOS.") {
+                card {
+                    row("Guardar en Slots", detail: "Guarda lo que copiaste en el historial, sin abrir la app. Con Siri: «Oye Siri, guardar en Slots».") {
+                        pill("Agregar") { UIApplication.shared.open(HistoryShortcut.url) }
+                    }
                 }
+                guide(
+                    icon: "hand.tap",
+                    title: "Tocar atrás o Botón de Acción",
+                    steps: [
+                        "Agregá el atajo «Guardar en Slots» con el botón de arriba.",
+                        "Tocar atrás: Ajustes › Accesibilidad › Tocar › Tocar atrás, elegí «Doble toque» o «Triple toque» y, en la lista de Atajos, «Guardar en Slots».",
+                        "Botón de Acción: Ajustes › Botón de acción › Atajo, y elegí «Guardar en Slots».",
+                    ]
+                )
+                guide(
+                    icon: "switch.2",
+                    title: "Centro de Control",
+                    steps: [
+                        "Agregá el atajo «Guardar en Slots» con el botón de arriba.",
+                        "Mantené presionado un lugar libre del Centro de Control y tocá «Agregar un control».",
+                        "Elegí el control «Atajos» de iOS y, en él, «Guardar en Slots».",
+                    ]
+                )
             }
-            guide(
-                icon: "hand.tap",
-                title: "Tocar atrás o Botón de Acción",
-                steps: [
-                    "Agregá el atajo «Guardar en Slots» con el botón de arriba.",
-                    "Tocar atrás: Ajustes › Accesibilidad › Tocar › Tocar atrás, elegí «Doble toque» o «Triple toque» y, en la lista de Atajos, «Guardar en Slots».",
-                    "Botón de Acción: Ajustes › Botón de acción › Atajo, y elegí «Guardar en Slots».",
-                ]
-            )
-            guide(
-                icon: "switch.2",
-                title: "Centro de Control",
-                steps: [
-                    "Agregá el atajo «Guardar en Slots» con el botón de arriba.",
-                    "Mantené presionado un lugar libre del Centro de Control y tocá «Agregar un control».",
-                    "Elegí el control «Atajos» de iOS y, en él, «Guardar en Slots».",
-                ]
-            )
-            guide(
-                icon: "square.grid.2x2",
-                title: "Widgets",
-                steps: [
-                    "Mantené presionada la pantalla de inicio › «+» › Slots.",
-                    "Tocá un slot para copiarlo sin abrir la app. Las flechas pasan de página.",
-                ]
-            )
+            block("Widgets") {
+                guide(
+                    icon: "square.grid.2x2",
+                    title: "Slots en la pantalla de inicio",
+                    steps: [
+                        "Mantené presionada la pantalla de inicio › «+» › Slots.",
+                        "Tocá un slot para copiarlo sin abrir la app. Las flechas pasan de página.",
+                    ]
+                )
+            }
         case .permissions:
-            Text("Cuando pegás algo copiado en otra app, iOS pregunta si lo permitís. Elegí «Permitir» una vez y no vuelve a preguntar.")
-                .slotsText(14, medium: false, lineHeight: 1.35)
-                .foregroundStyle(SlotsColor.textoTerciario)
-            card {
-                row("Pegar desde otras apps", detail: "En Ajustes de Slots, elegí «Permitir». Si no ves la opción, usá antes un botón para pegar en Slots.") {
-                    pill("Abrir Ajustes") {
-                        if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
+            block("Pegar", caption: "Cuando pegás algo copiado en otra app, iOS pregunta si lo permitís. Elegí «Permitir» una vez y no vuelve a preguntar.") {
+                card {
+                    row("Pegar desde otras apps", detail: "En Ajustes de Slots, elegí «Permitir». Si no ves la opción, usá antes un botón para pegar en Slots.") {
+                        pill("Abrir Ajustes") {
+                            if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
+                        }
                     }
                 }
             }
-        case .help:
-            card {
-                row("Ver la bienvenida otra vez") {
-                    pill("Ver") {
-                        hasCompletedOnboarding = false
-                        dismiss()
-                    }
-                }
-                divider
-                row("Política de privacidad") { pill("Abrir") { UIApplication.shared.open(Self.privacyURL) } }
-                divider
-                row("Sitio web") { pill("Abrir") { UIApplication.shared.open(Self.websiteURL) } }
+        }
+    }
+
+    private func block<Content: View>(_ title: String, caption: String? = nil, @ViewBuilder content: () -> Content) -> some View {
+        VStack(alignment: .leading, spacing: SlotsSpace.s) {
+            Text(title)
+                .slotsText(13)
+                .foregroundStyle(SlotsColor.textoSecundario)
+                .textCase(.uppercase)
+            if let caption {
+                Text(caption)
+                    .slotsText(14, medium: false, lineHeight: 1.35)
+                    .foregroundStyle(SlotsColor.textoTerciario)
             }
-        case .about:
-            card {
-                row("Versión") { Text(version).slotsText(15, medium: false).foregroundStyle(SlotsColor.textoSecundario) }
-                divider
-                row("iCloud", detail: "Tus slots se sincronizan por iCloud con tus otros dispositivos.") {
-                    Text(iCloudStatus).slotsText(15, medium: false).foregroundStyle(SlotsColor.textoSecundario)
-                }
-            }
+            content()
         }
     }
 
