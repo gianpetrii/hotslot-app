@@ -105,9 +105,16 @@ targets:
       - path: SlotsCore
       - path: HotSlot/Resources/Fonts
         buildPhase: resources
+      # Mismo proyecto de Firebase y mismo bundle que el Mac: sirve el mismo plist.
+      - path: HotSlot/Resources/GoogleService-Info.plist
+        buildPhase: resources
     dependencies:
       - target: SlotsWidgets
         embed: true
+      - package: Firebase
+        product: FirebaseAuth
+      - package: GoogleSignIn
+        product: GoogleSignIn
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.hotslot.app
@@ -155,6 +162,10 @@ targets:
           - CFBundleURLName: com.hotslot.app
             CFBundleURLSchemes:
               - hotslot
+          # Vuelta del inicio de sesión con Google (REVERSED_CLIENT_ID del plist).
+          - CFBundleURLName: google-signin
+            CFBundleURLSchemes:
+              - com.googleusercontent.apps.795096193381-tk4amkdlo7jja1p28vgt4jb03juvm0f1
     entitlements:
       path: SlotsIOS/Resources/Slots.entitlements
       properties:
@@ -163,6 +174,8 @@ targets:
         com.apple.developer.icloud-services:
           - CloudKit
         aps-environment: development
+        com.apple.developer.applesignin:
+          - Default
         # Datos compartidos con los widgets y los atajos.
         com.apple.security.application-groups:
           - group.com.hotslot.app

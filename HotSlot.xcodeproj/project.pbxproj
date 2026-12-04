@@ -18,6 +18,7 @@
 		0DC5675A0F704CCDD26EFE64 /* ClipContent.swift in Sources */ = {isa = PBXBuildFile; fileRef = DFB8046182D45275D82E0CAB /* ClipContent.swift */; };
 		0E18D6AD5F9E1287CC0A57B9 /* GoogleSignIn in Frameworks */ = {isa = PBXBuildFile; productRef = FE758E2D689AE59609C3CAF5 /* GoogleSignIn */; };
 		0F4960AE9ACE09E69E7E203C /* FileClipViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = C349BC8D5A0BB79D81326F87 /* FileClipViews.swift */; };
+		0F9A6BDCC08301B8E690FA8D /* FirebaseAuth in Frameworks */ = {isa = PBXBuildFile; productRef = 0A763C23629A0D087B54108F /* FirebaseAuth */; };
 		103821409FF76F48C7399C4C /* TutorialModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A95CF8A8ADAAF5A1DEACD3D5 /* TutorialModel.swift */; };
 		10DF6D7404B889C678C368B1 /* AccountFlowModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = D697DFC9EBC19B0C64E5C844 /* AccountFlowModel.swift */; };
 		12C677E12D06E670A5FA29DA /* ClipboardService.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB823AC3606502B337159418 /* ClipboardService.swift */; };
@@ -67,6 +68,7 @@
 		4E161153633567DF2E420E9A /* Slot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 799E67567AD98C53AED1A6B8 /* Slot.swift */; };
 		4E6D2FEDBE82D87BFE0FC36D /* NotchNotice.swift in Sources */ = {isa = PBXBuildFile; fileRef = F6B29BEA4868030AF4ADA383 /* NotchNotice.swift */; };
 		4FF60B881DEA5D7C1E63375C /* SlotsWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2E056027640CC0F9844904BA /* SlotsWidget.swift */; };
+		532EF9437B2BE061297A969A /* AccountService.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3E6E4712BF751C02ACF8440 /* AccountService.swift */; };
 		53601E08A24B31E034347453 /* FileClip.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED6933B08D67701E7C32F1FD /* FileClip.swift */; };
 		54B72371EEA5E161D7BFDCCD /* WorkspaceDatabase.swift in Sources */ = {isa = PBXBuildFile; fileRef = 039FB85BDBD6E16795C57289 /* WorkspaceDatabase.swift */; };
 		5850C469218AF6DA4B841C3F /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6B3DBE61570EA7753BE0D7BD /* AppModel.swift */; };
@@ -100,6 +102,7 @@
 		7FE019D6F44FF4F2C604C0C1 /* SlotClipboard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7694F1C3336660276030FD67 /* SlotClipboard.swift */; };
 		805CCA61CD5B75157300D857 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 7E49B638E43A951450D6B0EC /* Assets.xcassets */; };
 		819C0EFD34636B846FC6AC3B /* RenameSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = F4B88BB1F7FCAD29A2A2798D /* RenameSheet.swift */; };
+		826CD84961E111E59D37B5C9 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = E8BB191D891B51BE059A339F /* GoogleService-Info.plist */; };
 		85E9FDAE7D5B83834AB1BAFE /* TutorialWindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E057144EE56C9766A59F210 /* TutorialWindowController.swift */; };
 		88E93B74A7628FDEC691592B /* EmptyLibraryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 79D0BD4FF88CA860EBA2562C /* EmptyLibraryView.swift */; };
 		8A1E4F5E452F9201228BA817 /* PanelController.swift in Sources */ = {isa = PBXBuildFile; fileRef = EBD50D3AD7653F5FCEE0C092 /* PanelController.swift */; };
@@ -155,6 +158,7 @@
 		DA4D16FD86CA79F6DB3DCDE9 /* NewSlotSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6FC802583C33070EF060FEB1 /* NewSlotSheet.swift */; };
 		DA625A4D3E449422ABB10854 /* SlotImageLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC0F5DDB9791277CA73101E3 /* SlotImageLoader.swift */; };
 		DB22BE39EDB2165863217190 /* SlotsWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = CFA9396FC05E6CA3586C8935 /* SlotsWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		DB5CD843ABD4BEDD95F981D5 /* GoogleSignIn in Frameworks */ = {isa = PBXBuildFile; productRef = 92D2B18E60F44FC2702178AB /* GoogleSignIn */; };
 		DB7E8E1B34029BD0B64D9843 /* WorkspaceEntities.swift in Sources */ = {isa = PBXBuildFile; fileRef = 842A6BD02E1374398ABDFC84 /* WorkspaceEntities.swift */; };
 		DC0D90F039A824B06FAB70AD /* ClipboardReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5EBB61745C61F2A160BE8D24 /* ClipboardReader.swift */; };
 		DD176F09A23EF962DF1A68A9 /* MenuBarGuide.swift in Sources */ = {isa = PBXBuildFile; fileRef = 279A89FD0850AFC9891FEE6D /* MenuBarGuide.swift */; };
@@ -347,6 +351,7 @@
 		CFA9396FC05E6CA3586C8935 /* SlotsWidgets.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = SlotsWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		CFB47B1DB3239FAF3E7E19E6 /* InterTight-SemiBold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "InterTight-SemiBold.ttf"; sourceTree = "<group>"; };
 		D1A146B669DE65CF68ECF5A0 /* HotSlot.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = HotSlot.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		D3E6E4712BF751C02ACF8440 /* AccountService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountService.swift; sourceTree = "<group>"; };
 		D4B5F0EEAA83D6809073C8CE /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		D62E9F56D0952CA2B54D652D /* LibraryWorkspaceStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryWorkspaceStore.swift; sourceTree = "<group>"; };
 		D6511505EDE8717B77FB21F1 /* SlotStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SlotStore.swift; sourceTree = "<group>"; };
@@ -391,6 +396,15 @@
 				60BCAF886C1D755BAF4F57B0 /* TelemetryDeck in Frameworks */,
 				A70A151FBA73404BD50BD612 /* FirebaseAuth in Frameworks */,
 				0E18D6AD5F9E1287CC0A57B9 /* GoogleSignIn in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		7ADA7979B98F3BB96147FC5F /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				0F9A6BDCC08301B8E690FA8D /* FirebaseAuth in Frameworks */,
+				DB5CD843ABD4BEDD95F981D5 /* GoogleSignIn in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -715,6 +729,7 @@
 		CA1411D4E57DCA0C02C5C4D6 /* Services */ = {
 			isa = PBXGroup;
 			children = (
+				D3E6E4712BF751C02ACF8440 /* AccountService.swift */,
 				5EBB61745C61F2A160BE8D24 /* ClipboardReader.swift */,
 			);
 			path = Services;
@@ -897,6 +912,7 @@
 			buildPhases = (
 				12F2D01217AAAFD4850E707A /* Sources */,
 				A272478AD09E500D3C59CC5E /* Resources */,
+				7ADA7979B98F3BB96147FC5F /* Frameworks */,
 				2A9C6DACDD1905406335B4BE /* Embed Foundation Extensions */,
 			);
 			buildRules = (
@@ -906,6 +922,8 @@
 			);
 			name = SlotsIOS;
 			packageProductDependencies = (
+				0A763C23629A0D087B54108F /* FirebaseAuth */,
+				92D2B18E60F44FC2702178AB /* GoogleSignIn */,
 			);
 			productName = SlotsIOS;
 			productReference = B2D1316BB4DE807DAEF3BE55 /* SlotsIOS.app */;
@@ -974,6 +992,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				805CCA61CD5B75157300D857 /* Assets.xcassets in Resources */,
+				826CD84961E111E59D37B5C9 /* GoogleService-Info.plist in Resources */,
 				348D85CEC6255FFF5692DFC0 /* InterTight-Medium.ttf in Resources */,
 				3E211D647EC7B47717400C3B /* InterTight-Regular.ttf in Resources */,
 				C4AFDBF4918B43898CC55EB3 /* InterTight-SemiBold.ttf in Resources */,
@@ -1055,6 +1074,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				532EF9437B2BE061297A969A /* AccountService.swift in Sources */,
 				5850C469218AF6DA4B841C3F /* AppModel.swift in Sources */,
 				249A7054C8BD2157C85782E0 /* AppSupportDirectory.swift in Sources */,
 				B9FCAA6298A94D5CDEB45F49 /* ClipContent+iOS.swift in Sources */,
@@ -1649,6 +1669,11 @@
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
+		0A763C23629A0D087B54108F /* FirebaseAuth */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 667D50EA7A3EECB26085861B /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseAuth;
+		};
 		1A9B628CA6134357F19A1CED /* FirebaseAuth */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = 667D50EA7A3EECB26085861B /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
@@ -1658,6 +1683,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 763925598C95C169ADE0C368 /* XCRemoteSwiftPackageReference "Sparkle" */;
 			productName = Sparkle;
+		};
+		92D2B18E60F44FC2702178AB /* GoogleSignIn */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 457837BBDE074FE6F8EC5531 /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */;
+			productName = GoogleSignIn;
 		};
 		C4BD315A42A86DEEE9D248F0 /* KeyboardShortcuts */ = {
 			isa = XCSwiftPackageProductDependency;
