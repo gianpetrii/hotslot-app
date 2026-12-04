@@ -46,7 +46,7 @@ export const license = onRequest({ region: "us-central1", cors: false }, async (
     if (req.method !== "POST" || !header.startsWith("Bearer ")) { res.status(401).json({ error: "unauthorized" }); return; }
     const decoded = await getAuth().verifyIdToken(header.slice(7));
     const user = await getAuth().getUser(decoded.uid);
-    const { action = "check", deviceId, deviceName, removeId } = req.body ?? {};
+    const { action = "check", deviceId, deviceName, removeId, hardwareId } = req.body ?? {};
     if (typeof deviceId !== "string" || deviceId.length < 8) { res.status(400).json({ error: "bad-request" }); return; }
 
     const ref = db.collection("users").doc(user.uid);
@@ -61,7 +61,16 @@ export const license = onRequest({ region: "us-central1", cors: false }, async (
     const email = user.email ?? "";
 
     const isPassword = user.providerData.every((p) => p.providerId === "password");
-    const trialEndsAt = new Date(user.metadata.creationTime).getTime() + TRIAL_DAYS * DAY;
+    // La prueba cuenta desde lo más viejo entre la cuenta y la primera vez que se vio este Mac: crear otra cuenta no la reinicia.
+    let trialStart = new Date(user.metadata.creationTime).getTime();
+    if (typeof hardwareId === "string" && /^[0-9a-f]{64}$/.test(hardwareId)) {
+      const hwRef = db.collection("hardware").doc(hardwareId);
+      const hw = await hwRef.get();
+      const firstSeen = hw.exists ? Number((hw.data() as { firstSeen?: number }).firstSeen ?? now) : now;
+      await hwRef.set({ firstSeen, uids: FieldValue.arrayUnion(user.uid), lastSeen: now }, { merge: true });
+      trialStart = Math.min(trialStart, firstSeen);
+    }
+    const trialEndsAt = trialStart + TRIAL_DAYS * DAY;
     const listed = () => Object.entries(devices).map(([id, d]) => ({ id, name: d.name, lastSeen: d.lastSeen, current: id === deviceId }));
 
     if (isPassword && !user.emailVerified) {

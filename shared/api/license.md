@@ -4,6 +4,7 @@ Lo usan todas las apps. Implementación: `functions/src/index.ts`. Cliente Mac: 
 
 ## Reglas de producto
 - Login obligatorio. Prueba de **30 días** desde la creación de la cuenta (hora del servidor, compartida entre dispositivos).
+- **La prueba no se reinicia con cuentas nuevas:** el servidor guarda la primera vez que vio cada dispositivo (`hardwareId`) y cuenta los 30 días desde lo más viejo entre la cuenta y el dispositivo.
 - Después, suscripción anual **USD 9,99**. Una suscripción vale en todas las plataformas, se pague donde se pague.
 - Sin acceso (prueba vencida o suscripción terminada): se bloquea todo, pero nunca se borran slots ni historial.
 - Pago fallido en renovación: **3 días de gracia**.
@@ -16,7 +17,8 @@ Lo usan todas las apps. Implementación: `functions/src/index.ts`. Cliente Mac: 
 ## Endpoint
 `POST https://us-central1-slots-app-65932.cloudfunctions.net/license`
 Header `Authorization: Bearer <ID token de Firebase>`.
-Body: `{ "action": "check" | "removeDevice", "deviceId": string(>=8), "deviceName"?: string, "removeId"?: string }`
+Body: `{ "action": "check" | "removeDevice", "deviceId": string(>=8), "deviceName"?: string, "removeId"?: string, "hardwareId"?: string }`
+`hardwareId`: hash SHA-256 en hex (64 caracteres) de un identificador estable del dispositivo (Mac: `IOPlatformUUID` con prefijo `slots-hw-v1:`). Opcional; cada plataforma usa el suyo (iOS: algo que sobreviva a reinstalar, como Keychain o DeviceCheck).
 
 Respuesta: `{ status, until?, trialEndsAt?, devices: [{id, name, lastSeen, current}], now }`
 
