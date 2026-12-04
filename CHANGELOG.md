@@ -4,6 +4,7 @@
 
 ### Arreglos
 
+- Al renombrar una biblioteca o editar un slot, las flechas ↑↓ se quedan en el campo de texto y ya no saltan a la lista del historial.
 - Al copiar un slot con un clic (o cerrar el panel con Esc o la ✕), el foco vuelve al campo donde estabas, así podés pegar enseguida con ⌘V.
 
 ## [1.5.0] — 2026-12-02

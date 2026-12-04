@@ -1176,7 +1176,8 @@ footer{padding-block:72px 48px}
 /* ===== Configuración =====
    Cuando la página viva en su propio dominio, pegá acá la URL de tu formulario
    (Formspree, Tally, Loops, un webhook de Google Sheets…). Recibe un POST JSON. */
-const WAITLIST_ENDPOINT = "";
+const WAITLIST_ENDPOINT = "https://formspree.io/f/meakjlgn";
+const WAITLIST_BACKUP = "https://us-central1-slots-app-65932.cloudfunctions.net/waitlist"; /* copia en Firebase (Formspree avisa por mail, esto guarda la lista) */
 /* Si tenés el video de marca hosteado junto a la página, poné su ruta (ej. "slots-loop.mp4"). */
 const VIDEO_SRC = "";
 /* Descarga para Mac. Al publicar una versión nueva, cambiá el link y los datos (los saca del appcast de Sparkle).
@@ -1988,6 +1989,7 @@ async function guardar(datos){
   if (WAITLIST_ENDPOINT){
     const r = await fetch(WAITLIST_ENDPOINT, {method:"POST", headers:{"Content-Type":"application/json","Accept":"application/json"}, body: JSON.stringify(datos)});
     if (!r.ok) throw new Error("envio");
+    fetch(WAITLIST_BACKUP, {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(datos)}).catch(()=>{});
     return;
   }
   const s = await servicios();

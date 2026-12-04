@@ -1,4 +1,4 @@
-import { createHmac, timingSafeEqual } from "crypto";
+import { createHash, createHmac, timingSafeEqual } from "crypto";
 import { initializeApp } from "firebase-admin/app";
 import { getAuth } from "firebase-admin/auth";
 import { FieldValue, getFirestore } from "firebase-admin/firestore";
@@ -151,4 +151,26 @@ export const polarWebhook = onRequest({ region: "us-central1", secrets: [polarSe
     polarId: sub.id ?? null,
   }, { merge: true });
   res.status(202).send("ok");
+});
+
+/** Lista de espera de la landing (iPhone, Windows, Android). Guarda cada mail una sola vez. */
+export const waitlist = onRequest({ region: "us-central1", cors: true }, async (req, res) => {
+  if (req.method !== "POST") { res.status(405).json({ error: "method" }); return; }
+  const body = req.body ?? {};
+  const email = emailKey(String(body.email ?? ""));
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || email.length > 200) { res.status(400).json({ error: "email" }); return; }
+  const clip = (v: unknown, n: number) => (typeof v === "string" ? v.slice(0, n) : undefined);
+  const id = createHash("sha256").update(email).digest("hex").slice(0, 32);
+  const ref = db.collection("waitlist").doc(id);
+  const first = !(await ref.get()).exists;
+  const data: Record<string, unknown> = {
+    email,
+    equipo: clip(body.equipo, 40), rol: clip(body.rol, 60), uso: clip(body.uso, 500),
+    idioma: clip(body.idioma, 5), origen: clip(body.origen, 60),
+    updatedAt: Date.now(),
+  };
+  if (first) data.createdAt = Date.now();
+  for (const k of Object.keys(data)) if (data[k] === undefined) delete data[k];
+  await ref.set(data, { merge: true });
+  res.status(200).json({ ok: true });
 });
