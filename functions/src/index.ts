@@ -3,6 +3,7 @@ import { initializeApp } from "firebase-admin/app";
 import { getAuth } from "firebase-admin/auth";
 import { FieldValue, getFirestore } from "firebase-admin/firestore";
 import { defineSecret } from "firebase-functions/params";
+import * as functionsV1 from "firebase-functions/v1";
 import { onRequest } from "firebase-functions/v2/https";
 
 initializeApp();
@@ -182,4 +183,11 @@ export const waitlist = onRequest({ region: "us-central1", cors: true }, async (
   for (const k of Object.keys(data)) if (data[k] === undefined) delete data[k];
   await ref.set(data, { merge: true });
   res.status(200).json({ ok: true });
+});
+
+/** Al eliminar la cuenta se borran los dispositivos guardados y se desvincula el uid de la huella (la huella sola queda, sin datos personales, para que la prueba no se repita). */
+export const cleanupDeletedUser = functionsV1.region("us-central1").auth.user().onDelete(async (user) => {
+  await db.collection("users").doc(user.uid).delete();
+  const hw = await db.collection("hardware").where("uids", "array-contains", user.uid).get();
+  await Promise.all(hw.docs.map((d) => d.ref.update({ uids: FieldValue.arrayRemove(user.uid) })));
 });
