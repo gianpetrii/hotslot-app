@@ -15,6 +15,7 @@
 		08D0E8E6C96B62B6C9AD4C03 /* SettingsKit.swift in Sources */ = {isa = PBXBuildFile; fileRef = 564E8758086DB3AE754601A7 /* SettingsKit.swift */; };
 		0A6D9F899B8F31449CBC6751 /* HexColor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0374BD55A5E7822389C55B95 /* HexColor.swift */; };
 		0ACCE64DD983C9A4A4F2394D /* LibraryWorkspaceStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = D62E9F56D0952CA2B54D652D /* LibraryWorkspaceStore.swift */; };
+		0AF48512895310A3BBA2BA20 /* AccountGateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5FF0D9E39E536D2EA621D56F /* AccountGateView.swift */; };
 		0DC5675A0F704CCDD26EFE64 /* ClipContent.swift in Sources */ = {isa = PBXBuildFile; fileRef = DFB8046182D45275D82E0CAB /* ClipContent.swift */; };
 		0E18D6AD5F9E1287CC0A57B9 /* GoogleSignIn in Frameworks */ = {isa = PBXBuildFile; productRef = FE758E2D689AE59609C3CAF5 /* GoogleSignIn */; };
 		0F4960AE9ACE09E69E7E203C /* FileClipViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = C349BC8D5A0BB79D81326F87 /* FileClipViews.swift */; };
@@ -277,6 +278,7 @@
 		5BD5D3779C3ADA48B9820C77 /* HistoryStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistoryStore.swift; sourceTree = "<group>"; };
 		5D886AD42BBF26566EF79845 /* SlotCardCopy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SlotCardCopy.swift; sourceTree = "<group>"; };
 		5EBB61745C61F2A160BE8D24 /* ClipboardReader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClipboardReader.swift; sourceTree = "<group>"; };
+		5FF0D9E39E536D2EA621D56F /* AccountGateView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountGateView.swift; sourceTree = "<group>"; };
 		6238F039A823EDE67ECCA77A /* MoreSlotsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MoreSlotsTests.swift; sourceTree = "<group>"; };
 		63E0217BA9B7761E4DA0D991 /* Slots.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Slots.entitlements; sourceTree = "<group>"; };
 		644A9655A112A4CEB512EA84 /* ShortcutBadge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShortcutBadge.swift; sourceTree = "<group>"; };
@@ -510,6 +512,14 @@
 			path = Settings;
 			sourceTree = "<group>";
 		};
+		66A4ACDB73D04776620D84E6 /* Account */ = {
+			isa = PBXGroup;
+			children = (
+				5FF0D9E39E536D2EA621D56F /* AccountGateView.swift */,
+			);
+			path = Account;
+			sourceTree = "<group>";
+		};
 		67ADB4B16B3ADC1676D37015 /* App */ = {
 			isa = PBXGroup;
 			children = (
@@ -641,6 +651,7 @@
 				3BF5EBEA8ED668643DADD3F4 /* SlotPeekView.swift */,
 				F8E58CC52539FFAA4D49A253 /* SlotsScreen.swift */,
 				3202C6BC0302E36DC5DF2252 /* SlotsTypography.swift */,
+				66A4ACDB73D04776620D84E6 /* Account */,
 			);
 			path = UI;
 			sourceTree = "<group>";
@@ -1074,6 +1085,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				0AF48512895310A3BBA2BA20 /* AccountGateView.swift in Sources */,
 				532EF9437B2BE061297A969A /* AccountService.swift in Sources */,
 				5850C469218AF6DA4B841C3F /* AppModel.swift in Sources */,
 				249A7054C8BD2157C85782E0 /* AppSupportDirectory.swift in Sources */,

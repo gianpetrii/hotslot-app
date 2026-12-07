@@ -6,6 +6,7 @@ struct RootView: View {
     @State private var isLeaving = false
     /// La bienvenida se ve una sola vez; después se puede repetir desde Ajustes.
     @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding = false
+    @Environment(AccountService.self) private var account
 
     var body: some View {
         ZStack {
@@ -14,6 +15,12 @@ struct RootView: View {
                 OnboardingView { withAnimation(.easeOut(duration: 0.25)) { hasCompletedOnboarding = true } }
                     .transition(.opacity)
                     .zIndex(2)
+            }
+            // Login obligatorio, como en el Mac. Sin Firebase configurado (o con `-slotsSkipLogin` en Debug) no bloquea.
+            if account.isConfigured && !account.isSignedIn && !isLoading && !Self.skipLogin {
+                AccountGateView(account: account)
+                    .transition(.opacity)
+                    .zIndex(3)
             }
             if isLoading {
                 LoadingView(isLeaving: isLeaving)
@@ -27,5 +34,13 @@ struct RootView: View {
             withAnimation(.easeOut(duration: 0.3)) { isLeaving = true }
             withAnimation(.easeOut(duration: 0.3).delay(0.1)) { isLoading = false }
         }
+    }
+
+    private static var skipLogin: Bool {
+        #if DEBUG
+        ProcessInfo.processInfo.arguments.contains("-slotsSkipLogin")
+        #else
+        false
+        #endif
     }
 }

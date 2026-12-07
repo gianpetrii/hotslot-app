@@ -12,6 +12,14 @@ struct SettingsSheet: View {
     @State private var iCloudStatus = "Comprobando…"
     @State private var showClearHistory = false
     @State private var historyCount = ClipboardHistory.load().count
+    @Environment(AccountService.self) private var account
+    @State private var nameDraft = ""
+    @State private var accountError: String?
+    @State private var showSignOut = false
+    @State private var showDeleteAccount = false
+    @State private var showDeletePassword = false
+    @State private var deletePassword = ""
+    @State private var isWorking = false
 
     private static let privacyURL = URL(string: "https://hotslot-app.vercel.app/privacy.html")!
     private static let websiteURL = URL(string: "https://hotslot-app.vercel.app")!
@@ -25,7 +33,7 @@ struct SettingsSheet: View {
 
     /// Pestañas de Ajustes, las mismas que en el Mac (la de Cuenta se suma cuando exista el inicio de sesión).
     enum Tab: String, CaseIterable, Identifiable {
-        case general = "General", shortcuts = "Atajos", permissions = "Permisos"
+        case general = "General", account = "Cuenta", shortcuts = "Atajos", permissions = "Permisos"
         var id: String { rawValue }
     }
 
@@ -57,6 +65,36 @@ struct SettingsSheet: View {
         .slotsSheetStyle()
         .task { await loadICloudStatus() }
         .onChange(of: historyLimit) { _, _ in ClipboardHistory.enforceLimit() }
+        .onAppear { nameDraft = account.profile?.displayName ?? "" }
+        .sheet(isPresented: $showSignOut) {
+            ConfirmDeleteSheet(
+                title: "¿Cerrar sesión?",
+                message: "Tus slots y tu historial se quedan en este iPhone. Para volver a usar Slots vas a tener que iniciar sesión.",
+                confirmTitle: "Cerrar sesión"
+            ) {
+                account.signOut()
+                dismiss()
+            }
+        }
+        .sheet(isPresented: $showDeleteAccount) {
+            ConfirmDeleteSheet(
+                title: "¿Eliminar tu cuenta?",
+                message: "Se borra tu cuenta de Slots. No se puede deshacer. Tus slots en este iPhone no se tocan.",
+                confirmTitle: "Eliminar cuenta"
+            ) {
+                if account.profile?.provider == .email { showDeletePassword = true } else { deleteAccount(password: nil) }
+            }
+        }
+        .alert("Confirmá tu contraseña", isPresented: $showDeletePassword) {
+            SecureField("Contraseña", text: $deletePassword)
+            Button("Eliminar cuenta", role: .destructive) {
+                deleteAccount(password: deletePassword)
+                deletePassword = ""
+            }
+            Button("Cancelar", role: .cancel) { deletePassword = "" }
+        } message: {
+            Text("Por seguridad, escribí tu contraseña para eliminar tu cuenta.")
+        }
         .sheet(isPresented: $showClearHistory) {
             ConfirmDeleteSheet(
                 title: "¿Vaciar el historial?",
@@ -89,6 +127,8 @@ struct SettingsSheet: View {
 
     @ViewBuilder private func content(for tab: Tab) -> some View {
         switch tab {
+        case .account:
+            accountContent
         case .general:
             block("Bibliotecas") {
                 card {
@@ -183,6 +223,86 @@ struct SettingsSheet: View {
                     }
                 }
             }
+        }
+    }
+
+    // MARK: - Cuenta
+
+    @ViewBuilder private var accountContent: some View {
+        if let profile = account.profile {
+            block("Tu cuenta") {
+                card {
+                    HStack(spacing: 14) {
+                        Text(profile.initial)
+                            .slotsText(18)
+                            .foregroundStyle(.white)
+                            .frame(width: 48, height: 48)
+                            .background(SlotsColor.naranja, in: Circle())
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(profile.displayName ?? profile.email ?? "Cuenta de Slots")
+                                .slotsText(16).foregroundStyle(SlotsColor.tinta).lineLimit(1)
+                            Text("Conectada con \(profile.provider.title)")
+                                .slotsText(13, medium: false).foregroundStyle(SlotsColor.textoSecundario)
+                        }
+                        Spacer(minLength: 0)
+                    }
+                    .padding(SlotsSpace.m)
+                    if let email = profile.email {
+                        divider
+                        row("Email") {
+                            Text(email).slotsText(14, medium: false).foregroundStyle(SlotsColor.textoSecundario).lineLimit(1)
+                        }
+                    }
+                    divider
+                    row("Nombre y apellido") {
+                        HStack(spacing: 8) {
+                            TextField("Tu nombre", text: $nameDraft)
+                                .slotsText(15, medium: false)
+                                .multilineTextAlignment(.trailing)
+                                .submitLabel(.done)
+                                .onSubmit(saveName)
+                            if nameDraft.trimmingCharacters(in: .whitespacesAndNewlines) != (profile.displayName ?? "") {
+                                pill("Guardar", action: saveName)
+                            }
+                        }
+                    }
+                }
+            }
+            if let accountError {
+                Text(accountError).slotsText(14, medium: false).foregroundStyle(SlotsColor.rosadoTexto)
+            }
+            block("Sesión") {
+                card {
+                    row("Cerrar sesión") { pill("Cerrar") { showSignOut = true } }
+                    divider
+                    row("Eliminar cuenta", detail: "Borra tu cuenta de Slots. Tus slots no se tocan.", destructive: true) {
+                        pill("Eliminar", destructive: true) { showDeleteAccount = true }
+                    }
+                }
+            }
+            .disabled(isWorking)
+        }
+    }
+
+    private func saveName() {
+        let name = nameDraft.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !name.isEmpty else { return }
+        accountError = nil
+        Task {
+            do { try await account.updateDisplayName(name) }
+            catch let failure as AccountService.Failure { accountError = failure.message.isEmpty ? nil : failure.message }
+            catch { accountError = "No se pudo completar. Probá de nuevo." }
+        }
+    }
+
+    private func deleteAccount(password: String?) {
+        isWorking = true
+        accountError = nil
+        Task {
+            defer { isWorking = false }
+            do { try await account.deleteAccount(password: password) }
+            catch let failure as AccountService.Failure { accountError = failure.message.isEmpty ? nil : failure.message }
+            catch { accountError = "No se pudo completar. Probá de nuevo." }
         }
     }
 
