@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Política de privacidad — Slots</title>
-  <meta name="description" content="Slots guarda tus slots en tu Mac y, si querés, en tu iCloud. La cuenta es opcional y guarda tu email y, si querés, tu nombre.">
+  <meta name="description" content="Slots guarda tus slots y tu historial en tu Mac. La cuenta es necesaria para la prueba y la suscripción, y guarda tu email, tus dispositivos y el estado de tu suscripción.">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
@@ -30,7 +30,7 @@
 
   <main class="doc-main">
     <h1>Política de privacidad</h1>
-    <p class="doc-updated">Slots · Última actualización: 29 de noviembre de 2026</p>
+    <p class="doc-updated">Slots · Última actualización: 7 de diciembre de 2026</p>
 
     <section class="panel-glass glass-section">
       <p class="section-label">Resumen</p>
@@ -39,8 +39,8 @@
         Slots es un gestor de portapapeles para macOS.
         <strong>No vendemos datos personales ni tenemos acceso a lo que copiás.</strong>
         Tu historial permanece en tu Mac, y tus slots y bibliotecas se sincronizan solo por tu propio iCloud.
-        Las únicas excepciones son opcionales y las elegís vos: el uso anónimo y la cuenta de Slots
-        (ver «Uso anónimo, opcional» y «Cuenta de Slots, opcional»).
+        Lo que sí guardamos en la nube es lo mínimo para tu cuenta y tu suscripción
+(ver «Cuenta de Slots» y «Suscripción»). El uso anónimo es opcional y viene apagado.
       </p>
     </section>
 
@@ -103,51 +103,67 @@
     </section>
 
     <section class="panel-glass glass-section">
-      <h2>Cuenta de Slots, opcional</h2>
-      <p>
-        Podés crear una cuenta con Apple, con Google o con email y contraseña.
-        <strong>No es obligatoria:</strong> la app funciona igual sin ella.
-      </p>
-      <p>Si la creás, guardamos solo:</p>
-      <ul>
-        <li>tu email (con Apple puede ser el email privado que Apple te asigna);</li>
-        <li>tu nombre y apellido, si los cargás en Ajustes → Cuenta (con Apple o Google puede venir de tu perfil);</li>
-        <li>con qué proveedor entraste (Apple, Google o email);</li>
-        <li>un identificador de cuenta generado automáticamente.</li>
-      </ul>
-      <p>
-        La <strong>foto de perfil</strong> es opcional y se guarda solo en tu Mac: no la subimos a ningún servidor.
-      </p>
-      <p>
-        <strong>No guardamos</strong> tus slots, tu historial ni lo que copiás en la cuenta, y nunca vemos tu contraseña:
-        la maneja el servicio de autenticación.
-      </p>
-      <p>
-        Usamos Firebase Authentication (Google) para esto. Sus servidores guardan los datos de la cuenta mientras la tengas,
-        y su política de privacidad aplica a ese tratamiento. Los mails para restablecer la contraseña los envía ese servicio.
-      </p>
-      <p>
-        Podés <strong>cerrar sesión</strong> y <strong>eliminar tu cuenta</strong> cuando quieras desde Ajustes → Cuenta.
-        Al eliminarla se borran la cuenta y sus datos en la nube, y con Apple se revoca el permiso.
-        Los slots de tu Mac no se tocan.
-      </p>
-    </section>
-
-    <section class="panel-glass glass-section">
-      <h2>Compras y licencia</h2>
-      <p>
-        Si comprás una licencia, la clave se guarda <strong>solo en tu Mac</strong> para desbloquear la app.
-        El pago lo procesa el proveedor que elijamos (Polar); su política de privacidad aplica al email de la compra.
-        La cuenta de Slots es opcional y hoy no está vinculada a la licencia.
-      </p>
-    </section>
-
-    <section class="panel-glass glass-section">
+<h2>Cuenta de Slots</h2>
+<p>
+Para usar Slots necesitás una cuenta, que podés crear con Apple, con Google o con email y contraseña.
+Es la que lleva tu prueba gratis de 30 días y tu suscripción, y la que permite usar la app en hasta 3 dispositivos.
+</p>
+<p>Guardamos en nuestros servidores solo:</p>
+<ul>
+<li>tu email (con Apple puede ser el email privado que Apple te asigna);</li>
+<li>tu nombre y apellido, si los cargás en Ajustes → Cuenta (con Apple o Google puede venir de tu perfil);</li>
+<li>con qué proveedor entraste (Apple, Google o email) y un identificador de cuenta generado automáticamente;</li>
+<li>tus dispositivos: el nombre de cada Mac o iPhone, la última vez que se conectó y una huella cifrada (hash) del equipo, que no permite saber cuál es;</li>
+<li>el estado de tu prueba y de tu suscripción (hasta cuándo tenés acceso).</li>
+</ul>
+<p>
+La huella del equipo sirve para que la prueba gratis no se repita creando cuentas nuevas en el mismo equipo.
+<strong>No guardamos</strong> tus slots, tu historial ni lo que copiás, y nunca vemos tu contraseña:
+la maneja el servicio de autenticación.
+</p>
+<p>
+La <strong>foto de perfil</strong> es opcional y se guarda solo en tu Mac: no la subimos a ningún servidor.
+</p>
+<p>
+La app consulta a nuestro servidor al abrirse y cada 7 días para saber si tu acceso sigue vigente,
+y funciona hasta 14 días sin internet. Usamos Firebase (Google): Authentication, Cloud Functions y Firestore.
+Su política de privacidad aplica a ese tratamiento. Los mails de verificación y de restablecer contraseña los envía ese servicio.
+</p>
+<p>
+Podés <strong>cerrar sesión</strong> y <strong>eliminar tu cuenta</strong> cuando quieras desde Ajustes → Cuenta.
+Al eliminarla se borran tu cuenta, tu perfil y tus dispositivos, y con Apple se revoca el permiso.
+Queda únicamente la huella cifrada de cada equipo, ya sin tu identificador, para que la prueba no se repita.
+Los slots de tu Mac no se tocan.
+</p>
+</section>
+<section class="panel-glass glass-section">
+<h2>Suscripción</h2>
+<p>
+Después de la prueba, Slots se usa con una suscripción anual. El pago lo procesa <strong>Polar</strong>,
+que actúa como vendedor autorizado: recibe tus datos de pago, gestiona impuestos y facturas, y su política de privacidad aplica a esos datos.
+<strong>Nosotros no vemos ni guardamos los datos de tu tarjeta.</strong>
+</p>
+<p>
+Polar nos avisa el estado de la suscripción (activa, cancelada, pago pendiente) asociado al email de la compra;
+lo guardamos para dar acceso a tu cuenta. Por eso conviene pagar con el mismo email de tu cuenta de Slots.
+Las condiciones están en <a href="terms.html">Términos y reembolsos</a>.
+</p>
+</section>
+<section class="panel-glass glass-section">
+<h2>Lista de espera</h2>
+<p>
+Si dejás tu email en este sitio para recibir el link del iPhone o el aviso de otras plataformas,
+guardamos tu email, la plataforma que elegiste y, si los completás, tu rol y lo que más copiás y pegás.
+Lo recibimos a través de Formspree y lo guardamos también en Firebase. Lo usamos solo para escribirte sobre Slots,
+y podés darte de baja o pedir que lo borremos escribiendo al contacto de abajo.
+</p>
+</section>
+<section class="panel-glass glass-section">
       <h2>Terceros</h2>
       <p>
         La app no integra publicidad ni seguimiento. La única analítica es el uso anónimo opcional descrito arriba,
-        apagado por defecto. Los servicios que pueden intervenir, solo si los usás, son iCloud (Apple), la cuenta
-        opcional (Firebase Authentication, de Google, y el inicio de sesión de Apple o de Google que elijas) y TelemetryDeck.
+        apagado por defecto. Los servicios que pueden intervenir son iCloud (Apple, si lo usás), la cuenta
+        Firebase (Google) para tu cuenta, el inicio de sesión de Apple o de Google que elijas, Polar para los pagos, Formspree para la lista de espera y TelemetryDeck (solo si activás el uso anónimo).
       </p>
       <p>
         Este sitio web usa Vercel Web Analytics para contar visitas de forma agregada, sin cookies
@@ -163,7 +179,7 @@
       <h2>Eliminación de datos</h2>
       <ul>
         <li>Podés vaciar slots e ítems del historial desde la app.</li>
-        <li>Podés eliminar tu cuenta de Slots desde Ajustes → Cuenta; se borran la cuenta y sus datos en la nube.</li>
+        <li>Podés eliminar tu cuenta de Slots desde Ajustes → Cuenta; se borran la cuenta, el perfil y los dispositivos guardados en la nube.</li>
         <li>Los datos de iCloud se administran desde los Ajustes de iCloud de tu Mac.</li>
         <li>Al desinstalar Slots, se eliminan los datos locales almacenados por la aplicación.</li>
       </ul>
@@ -171,7 +187,7 @@
 
     <section class="panel-glass glass-section">
       <h2>Menores</h2>
-      <p>Slots no está dirigida a menores de 13 años. No pedimos datos personales: solo guardamos un email si decidís crear una cuenta.</p>
+      <p>Slots no está dirigida a menores de 13 años. Solo guardamos los datos de la cuenta descritos arriba.</p>
     </section>
 
     <section class="panel-glass glass-section">
