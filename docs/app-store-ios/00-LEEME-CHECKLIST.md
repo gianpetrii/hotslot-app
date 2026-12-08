@@ -10,7 +10,7 @@ Esta carpeta junta todo lo necesario. Los textos están en `01-textos-ficha.md`,
 ## Pendientes tuyos (de a uno, en este orden)
 Cuenta y licencia ya están en la app. Lo que falta depende de vos:
 1. [ ] **Probar en el iPhone** login, Ajustes › Cuenta y licencia (ya instalada). Avisar si algo falla.
-2. [ ] **Producto de suscripción en App Store Connect**: grupo «Slots», producto anual `com.hotslot.app.annual`, USD 9,99, con nombre, descripción y captura de revisión. (Se puede hacer en el navegador de acá.)
+2. [~] **Producto de suscripción en App Store Connect**: creado el 2026-12-08 (grupo «Slots» 22680781, producto `com.hotslot.app.annual` ID 6844770556, 1 año, USD 9,99 base Estados Unidos, 175 países, nombre y descripción en español). **Falta:** captura de pantalla para la revisión (Ajustes › Cuenta con el botón «Suscribirme») y enviarlo a revisión junto con la versión de la app.
 3. [ ] **Contrato de apps de pago y datos bancarios/fiscales** en App Store Connect (sin esto Apple no cobra).
 4. [ ] **Desplegar el servidor** (`functions/`), con `APPLE_APP_ID=6816928664` (hay comandos para hacerlo desde la terminal).
 5. [ ] **URL de notificaciones de Apple** (App Store Connect › Información de la app › Notificaciones del servidor): `https://us-central1-slots-app-65932.cloudfunctions.net/appleNotifications`, versión 2, en Producción y Sandbox.
