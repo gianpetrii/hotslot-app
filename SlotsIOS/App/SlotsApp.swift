@@ -6,6 +6,7 @@ struct SlotsApp: App {
     @State private var model = AppModel()
     @State private var account = AccountService()
     @State private var license = LicenseService()
+    @State private var subscription = SubscriptionService()
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some Scene {
@@ -14,6 +15,7 @@ struct SlotsApp: App {
                 .environment(model)
                 .environment(account)
                 .environment(license)
+                .environment(subscription)
                 .preferredColorScheme(.light)
                 .onAppear {
                     account.start()
@@ -21,6 +23,12 @@ struct SlotsApp: App {
                     account.onChange = {
                         if account.isSignedIn { license.refreshIfNeeded(force: true) } else { license.signedOut() }
                     }
+                    subscription.onChange = {
+                        license.hasLocalSubscription = subscription.hasEntitlement
+                        license.signedTransaction = subscription.signedTransaction
+                        license.refreshIfNeeded(force: true)
+                    }
+                    subscription.start()
                     license.refreshIfNeeded()
                 }
                 .onChange(of: scenePhase) { _, phase in

@@ -5,6 +5,7 @@ import SwiftUI
 struct LicenseLockView: View {
     let account: AccountService
     let license: LicenseService
+    let subscription: SubscriptionService
     @State private var busy = false
     @State private var message: String?
 
@@ -38,8 +39,23 @@ struct LicenseLockView: View {
         switch license.status {
         case .expired?:
             title("Tu prueba terminó")
-            bodyText("Suscribite por USD 9,99 al año para seguir usando Slots en tu iPhone y en tu Mac. Tus slots siguen acá, no se borra nada.")
+            bodyText("Suscribite para seguir usando Slots en tu iPhone y en tu Mac. Tus slots siguen acá, no se borra nada.")
+            primary("Suscribirme · \(subscription.priceText) por año") {
+                guard let uid = account.profile?.uid else { return }
+                await subscription.purchase(uid: uid)
+                message = subscription.errorMessage
+            }
+            secondary("Restaurar compras") {
+                await subscription.restore()
+                await refresh()
+                if !license.hasAccess { message = subscription.errorMessage ?? message }
+            }
             secondary("Ya pagué, actualizar") { await refresh() }
+            Text("Suscripción anual de \(subscription.priceText). Se renueva sola cada año hasta que la canceles desde los ajustes de tu Apple ID, al menos 24 horas antes de la renovación. El pago se cobra a tu cuenta de Apple. [Términos](https://hotslot-app.vercel.app/terms.html) · [Privacidad](https://hotslot-app.vercel.app/privacy.html)")
+                .slotsText(12, medium: false, lineHeight: 1.35)
+                .foregroundStyle(SlotsColor.textoSecundario)
+                .tint(SlotsColor.textoSecundario)
+                .padding(.top, 4)
         case .deviceLimit?:
             title("Ya usás 3 dispositivos")
             bodyText("Quitá uno para usar Slots en este iPhone.")

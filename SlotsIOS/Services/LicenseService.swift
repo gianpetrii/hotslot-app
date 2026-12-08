@@ -52,6 +52,11 @@ final class LicenseService {
     /// Sin red y con la última verificación demasiado vieja.
     private(set) var offlineExpired = false
 
+    /// Suscripción vigente de StoreKit en este iPhone: vale aunque el servidor todavía no la haya registrado.
+    var hasLocalSubscription = false
+    /// Transacción firmada por Apple, para que el servidor la registre (y valga en el Mac).
+    var signedTransaction: String?
+
     private weak var account: AccountService?
     var status: Status? { snapshot?.status }
 
@@ -61,7 +66,8 @@ final class LicenseService {
         guard account?.isSignedIn == true, let snapshot, !offlineExpired else { return false }
         switch snapshot.status {
         case .trial, .active, .grace, .free: return true
-        case .expired, .deviceLimit, .needsVerification: return false
+        case .expired: return hasLocalSubscription
+        case .deviceLimit, .needsVerification: return false
         }
     }
 
@@ -98,6 +104,7 @@ final class LicenseService {
                 "deviceName": UIDevice.current.name,
             ]
             if let deviceId { body["removeId"] = deviceId }
+            if let signedTransaction { body["appleTransaction"] = signedTransaction }
             request.httpBody = try JSONSerialization.data(withJSONObject: body)
             request.timeoutInterval = 15
             let (data, response) = try await URLSession.shared.data(for: request)

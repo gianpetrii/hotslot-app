@@ -8,6 +8,7 @@ struct RootView: View {
     @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding = false
     @Environment(AccountService.self) private var account
     @Environment(LicenseService.self) private var license
+    @Environment(SubscriptionService.self) private var subscription
 
     var body: some View {
         ZStack {
@@ -24,7 +25,7 @@ struct RootView: View {
                     .zIndex(3)
             }
             if license.isBlocked && !isLoading {
-                LicenseLockView(account: account, license: license)
+                LicenseLockView(account: account, license: license, subscription: subscription)
                     .transition(.opacity)
                     .zIndex(4)
             }

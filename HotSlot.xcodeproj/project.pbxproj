@@ -138,6 +138,7 @@
 		B6354A66A27D978191A5E6E5 /* SlotsWorkspace.swift in Sources */ = {isa = PBXBuildFile; fileRef = 874AA2239CE5A0C621BB2733 /* SlotsWorkspace.swift */; };
 		B7A96F91F33FE780998A9FD9 /* HistoryStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 904BC54DEB4EA0FB71573C0A /* HistoryStoreTests.swift */; };
 		B9FCAA6298A94D5CDEB45F49 /* ClipContent+iOS.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3C07A3ECAFBE5D2D0E7DB603 /* ClipContent+iOS.swift */; };
+		BA9126C13A279DF78ACED4F5 /* SubscriptionService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 40E86D3189D3CB50CE81E526 /* SubscriptionService.swift */; };
 		BBD37161D8BF269573970BDA /* NewLibrarySheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = F6FA7A8FB4C24128881C7EF8 /* NewLibrarySheet.swift */; };
 		BC3257F1D4777AED145357B9 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = E8BB191D891B51BE059A339F /* GoogleService-Info.plist */; };
 		BD04365FFD34914E8C1E1402 /* TutorialView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7B480F80A63259C6A6F1FA3 /* TutorialView.swift */; };
@@ -266,6 +267,7 @@
 		3D7FAF7089BC20C0292C4DC3 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
 		3D9AC92CA5E51C097305AD69 /* TutorialMockPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TutorialMockPanel.swift; sourceTree = "<group>"; };
 		40B7E7A2B2C7D507EFD132F1 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		40E86D3189D3CB50CE81E526 /* SubscriptionService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SubscriptionService.swift; sourceTree = "<group>"; };
 		43BE55AF3B8E19E29FD63597 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		4446EF048FFED63B26C12887 /* HotkeyManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HotkeyManager.swift; sourceTree = "<group>"; };
 		4528F5EDD7002053F6D7D2AC /* AccessibilityPermission.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccessibilityPermission.swift; sourceTree = "<group>"; };
@@ -748,6 +750,7 @@
 				D3E6E4712BF751C02ACF8440 /* AccountService.swift */,
 				5EBB61745C61F2A160BE8D24 /* ClipboardReader.swift */,
 				0B475CEBB8C7F14C94472DD2 /* LicenseService.swift */,
+				40E86D3189D3CB50CE81E526 /* SubscriptionService.swift */,
 			);
 			path = Services;
 			sourceTree = "<group>";
@@ -1136,6 +1139,7 @@
 				6A1223F414364AC702134D6C /* SlotsTheme.swift in Sources */,
 				16562824EDC61CA89E90200E /* SlotsTypography.swift in Sources */,
 				2D506580E3E1D19D237C8150 /* SlotsWorkspace.swift in Sources */,
+				BA9126C13A279DF78ACED4F5 /* SubscriptionService.swift in Sources */,
 				299F241C352D000D281CAFAF /* WorkspaceDatabase.swift in Sources */,
 				DB7E8E1B34029BD0B64D9843 /* WorkspaceEntities.swift in Sources */,
 			);

@@ -14,6 +14,7 @@ struct SettingsSheet: View {
     @State private var historyCount = ClipboardHistory.load().count
     @Environment(AccountService.self) private var account
     @Environment(LicenseService.self) private var license
+    @Environment(SubscriptionService.self) private var subscription
     @AppStorage("slotsEnforceLicense") private var enforceLicense = false
     @State private var nameDraft = ""
     @State private var accountError: String?
@@ -276,6 +277,25 @@ struct SettingsSheet: View {
             block("Licencia") {
                 card {
                     row(licenseTitle, detail: licenseDetail) { EmptyView() }
+                    divider
+                    if subscription.hasEntitlement {
+                        row("Suscripción del App Store", detail: subscription.expiresAt.map { "Se renueva el \($0.formatted(date: .long, time: .omitted))." }) {
+                            pill("Gestionar") { subscription.manage() }
+                        }
+                    } else if license.status != .active && license.status != .free {
+                        row("Suscribirme", detail: "\(subscription.priceText) por año. Se renueva sola hasta que la canceles. Vale en iPhone y Mac.") {
+                            pill(subscription.isPurchasing ? "…" : "Suscribirme") {
+                                guard let uid = account.profile?.uid else { return }
+                                Task { await subscription.purchase(uid: uid); accountError = subscription.errorMessage }
+                            }
+                        }
+                    }
+                    divider
+                    row("Restaurar compras") {
+                        pill(subscription.isRestoring ? "…" : "Restaurar") {
+                            Task { await subscription.restore(); accountError = subscription.errorMessage }
+                        }
+                    }
                     #if DEBUG
                     divider
                     row("Probar bloqueo (solo desarrollo)") {
