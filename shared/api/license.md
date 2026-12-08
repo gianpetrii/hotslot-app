@@ -11,12 +11,13 @@ Lo usan todas las apps. Implementación: `functions/src/index.ts`. Cliente Mac: 
 - Revalidar cada **7 días**; tolerancia sin internet **14 días**.
 - Acceso gratis por lista (`allowlist/{email}`), solo con email verificado, sin vencimiento.
 - Cuentas con contraseña deben verificar el email.
-- Cobro: Polar (vendedor oficial). Webhook: `polarWebhook`. Ojo con las reglas de Apple para suscripciones en iPhone.
+- Cobro: Polar (vendedor oficial) en Mac, Windows y web; suscripción de App Store (StoreKit, producto `com.hotslot.app.annual`) en iPhone. Webhooks: `polarWebhook` y `appleNotifications`. El servidor unifica las dos fuentes: se paga donde se pague, vale en todas.
 
 ## Endpoint
 `POST https://us-central1-slots-app-65932.cloudfunctions.net/license`
 Header `Authorization: Bearer <ID token de Firebase>`.
-Body: `{ "action": "check" | "removeDevice", "deviceId": string(>=8), "deviceName"?: string, "removeId"?: string }`
+Body: `{ "action": "check" | "removeDevice", "deviceId": string(>=8), "deviceName"?: string, "removeId"?: string, "appleTransaction"?: string }`
+`appleTransaction` (solo iPhone): transacción firmada (JWS) de StoreKit; el servidor la verifica con Apple y la registra en la cuenta.
 
 Respuesta: `{ status, until?, trialEndsAt?, devices: [{id, name, lastSeen, current}], now }`
 

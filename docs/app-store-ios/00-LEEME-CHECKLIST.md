@@ -7,9 +7,22 @@ Esta carpeta junta todo lo necesario. Los textos están en `01-textos-ficha.md`,
 - Builds subidos a TestFlight (1.0.0). **Antes de publicar hay que subir un build nuevo** con los últimos cambios.
 - La política de privacidad y «App Privacy» ya están cargadas.
 
+## Pendientes tuyos (de a uno, en este orden)
+Cuenta y licencia ya están en la app. Lo que falta depende de vos:
+1. [ ] **Probar en el iPhone** login, Ajustes › Cuenta y licencia (ya instalada). Avisar si algo falla.
+2. [ ] **Producto de suscripción en App Store Connect**: grupo «Slots», producto anual `com.hotslot.app.annual`, USD 9,99, con nombre, descripción y captura de revisión. (Se puede hacer en el navegador de acá.)
+3. [ ] **Contrato de apps de pago y datos bancarios/fiscales** en App Store Connect (sin esto Apple no cobra).
+4. [ ] **Desplegar el servidor** (`functions/`), con `APPLE_APP_ID=6816928664` (hay comandos para hacerlo desde la terminal).
+5. [ ] **URL de notificaciones de Apple** (App Store Connect › Información de la app › Notificaciones del servidor): `https://us-central1-slots-app-65932.cloudfunctions.net/appleNotifications`, versión 2, en Producción y Sandbox.
+6. [ ] **Probar una compra en sandbox o TestFlight** (cuenta de prueba de App Store Connect).
+7. [ ] **Producto y webhook de Polar** para Mac (ver `BACKLOG.md`).
+8. [ ] **URL de soporte y copyright** de la ficha.
+9. [ ] **Política de privacidad y App Privacy** al día (los hago yo en la etapa 6; después hay que cargarlos).
+10. [ ] **Subir el build final y enviar a revisión** (pasos de abajo).
+
 ## Pasos
 1. **Cerrar la validación** de la app en el iPhone (ver `BACKLOG.md`).
-2. **Decidir precio y compra** (única, universal con el Mac). Hoy no hay StoreKit en la app.
+2. **Compra:** suscripción anual USD 9,99 con StoreKit (ya está en la app; falta el producto y el servidor, ver arriba).
 3. **Definir la URL de soporte** y el copyright.
 4. **Subir el build final**, desde la carpeta del repo:
    - `xcodebuild -project HotSlot.xcodeproj -scheme SlotsIOS -destination 'generic/platform=iOS' -archivePath ~/Desktop/Slots.xcarchive -allowProvisioningUpdates archive`

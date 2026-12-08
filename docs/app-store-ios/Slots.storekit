@@ -1,0 +1,33 @@
+{
+  "identifier" : "9D1F2A10",
+  "nonRenewingSubscriptions" : [],
+  "products" : [],
+  "settings" : { "_failTransactionsEnabled" : false, "_locale" : "es_AR", "_storefront" : "ARG", "_storeKitErrors" : [] },
+  "subscriptionGroups" : [
+    {
+      "id" : "21930A10",
+      "localizations" : [],
+      "name" : "Slots",
+      "subscriptions" : [
+        {
+          "adHocOffers" : [],
+          "codeOffers" : [],
+          "displayPrice" : "9.99",
+          "familyShareable" : false,
+          "groupNumber" : 1,
+          "internalID" : "6740000001",
+          "introductoryOffer" : null,
+          "localizations" : [
+            { "description" : "Slots en iPhone y Mac, con tu cuenta.", "displayName" : "Slots anual", "locale" : "es" }
+          ],
+          "productID" : "com.hotslot.app.annual",
+          "recurringSubscriptionPeriod" : "P1Y",
+          "referenceName" : "Slots anual",
+          "subscriptionGroupID" : "21930A10",
+          "type" : "RecurringSubscription"
+        }
+      ]
+    }
+  ],
+  "version" : { "major" : 4, "minor" : 0 }
+}
