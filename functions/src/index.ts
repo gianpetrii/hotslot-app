@@ -1,13 +1,21 @@
-import { createHmac, timingSafeEqual } from "crypto";
+import { createHash, createHmac, timingSafeEqual } from "crypto";
+import { readFileSync } from "fs";
+import { join } from "path";
+import { Environment, SignedDataVerifier } from "@apple/app-store-server-library";
 import { initializeApp } from "firebase-admin/app";
 import { getAuth } from "firebase-admin/auth";
 import { FieldValue, getFirestore } from "firebase-admin/firestore";
-import { defineSecret } from "firebase-functions/params";
+import { defineSecret, defineString } from "firebase-functions/params";
 import { onRequest } from "firebase-functions/v2/https";
 
 initializeApp();
 const db = getFirestore();
 const polarSecret = defineSecret("POLAR_WEBHOOK_SECRET");
+/** Identificador numérico de la app en App Store Connect (App Information › Apple ID). Hace falta para verificar compras reales. */
+const appleAppId = defineString("APPLE_APP_ID", { default: "" });
+
+const BUNDLE_ID = "com.hotslot.app";
+const APPLE_PRODUCT_ID = "com.hotslot.app.annual";
 
 const TRIAL_DAYS = 30;
 const GRACE_DAYS = 3;
@@ -19,6 +27,9 @@ type Status =
   | "expired" | "deviceLimit" | "needsVerification"; // sin acceso
 
 interface Device { name: string; lastSeen: number }
+
+/** Suscripción de App Store guardada en `users/{uid}.apple`. */
+interface AppleSub { originalTransactionId: string; expiresAt: number; environment: string; updatedAt: number }
 
 const emailKey = (email: string) => email.trim().toLowerCase();
 
@@ -36,6 +47,55 @@ async function subscriptionAccess(email: string, now: number): Promise<{ status:
   return null;
 }
 
+// ---- Suscripción de App Store (iPhone) -------------------------------------------------------
+
+let appleRoots: Buffer[] | null = null;
+const roots = () => (appleRoots ??= [readFileSync(join(__dirname, "../certs/AppleRootCA-G3.cer"))]);
+
+/** Verificadores de Apple: producción (si se configuró APPLE_APP_ID) y sandbox (TestFlight y pruebas). */
+function appleVerifiers(): SignedDataVerifier[] {
+  const list: SignedDataVerifier[] = [];
+  const id = Number(appleAppId.value());
+  if (id > 0) list.push(new SignedDataVerifier(roots(), true, Environment.PRODUCTION, BUNDLE_ID, id));
+  list.push(new SignedDataVerifier(roots(), true, Environment.SANDBOX, BUNDLE_ID));
+  return list;
+}
+
+/** Mismo cálculo que `SubscriptionService.accountToken(for:)` en la app: liga la compra con la cuenta de Slots. */
+function appAccountToken(uid: string): string {
+  const b = createHash("sha256").update(`slots.${uid}`).digest().subarray(0, 16).toString("hex");
+  return `${b.slice(0, 8)}-${b.slice(8, 12)}-${b.slice(12, 16)}-${b.slice(16, 20)}-${b.slice(20)}`;
+}
+
+/** Verifica una transacción firmada por Apple y la registra en la cuenta. Devuelve false si no vale. */
+async function registerAppleTransaction(uid: string, signed: string): Promise<boolean> {
+  for (const verifier of appleVerifiers()) {
+    try {
+      const t = await verifier.verifyAndDecodeTransaction(signed);
+      if (t.productId !== APPLE_PRODUCT_ID || !t.originalTransactionId || !t.expiresDate) return false;
+      // Si la compra se hizo con otra cuenta de Slots, no se registra en esta.
+      if (t.appAccountToken && t.appAccountToken.toLowerCase() !== appAccountToken(uid)) return false;
+      const owner = await db.collection("appleTransactions").doc(t.originalTransactionId).get();
+      if (owner.exists && owner.data()?.uid !== uid) return false;
+      const expiresAt = t.revocationDate ? Math.min(t.revocationDate, t.expiresDate) : t.expiresDate;
+      const apple: AppleSub = { originalTransactionId: t.originalTransactionId, expiresAt, environment: String(t.environment ?? ""), updatedAt: Date.now() };
+      await db.collection("appleTransactions").doc(t.originalTransactionId).set({ uid }, { merge: true });
+      await db.collection("users").doc(uid).set({ apple }, { merge: true });
+      return true;
+    } catch {
+      // Prueba con el siguiente entorno.
+    }
+  }
+  return false;
+}
+
+function appleAccess(apple: AppleSub | undefined, now: number): { status: Status; until: number } | null {
+  if (!apple?.expiresAt) return null;
+  if (apple.expiresAt > now) return { status: "active", until: apple.expiresAt };
+  if (apple.expiresAt + GRACE_DAYS * DAY > now) return { status: "grace", until: apple.expiresAt + GRACE_DAYS * DAY };
+  return null;
+}
+
 /**
  * POST /license  (Authorization: Bearer <ID token de Firebase>)
  * body: { action: "check" | "removeDevice", deviceId, deviceName?, removeId? }
@@ -46,7 +106,7 @@ export const license = onRequest({ region: "us-central1", cors: false }, async (
     if (req.method !== "POST" || !header.startsWith("Bearer ")) { res.status(401).json({ error: "unauthorized" }); return; }
     const decoded = await getAuth().verifyIdToken(header.slice(7));
     const user = await getAuth().getUser(decoded.uid);
-    const { action = "check", deviceId, deviceName, removeId } = req.body ?? {};
+    const { action = "check", deviceId, deviceName, removeId, appleTransaction } = req.body ?? {};
     if (typeof deviceId !== "string" || deviceId.length < 8) { res.status(400).json({ error: "bad-request" }); return; }
 
     const ref = db.collection("users").doc(user.uid);
@@ -56,7 +116,12 @@ export const license = onRequest({ region: "us-central1", cors: false }, async (
       await ref.set({ devices: { [removeId]: FieldValue.delete() } }, { merge: true });
     }
 
-    const doc = (await ref.get()).data() as { devices?: Record<string, Device> } | undefined;
+    // Compra hecha en el iPhone: se verifica con Apple y queda en la cuenta (vale también en el Mac).
+    if (typeof appleTransaction === "string" && appleTransaction.length > 0) {
+      await registerAppleTransaction(user.uid, appleTransaction);
+    }
+
+    const doc = (await ref.get()).data() as { devices?: Record<string, Device>; apple?: AppleSub } | undefined;
     const devices: Record<string, Device> = { ...(doc?.devices ?? {}) };
     const email = user.email ?? "";
 
@@ -82,6 +147,9 @@ export const license = onRequest({ region: "us-central1", cors: false }, async (
     // 2) Suscripción vigente (vale en Mac y iPhone, se pague donde se pague).
     const sub = email ? await subscriptionAccess(email, now) : null;
     if (sub) { res.json({ status: sub.status, until: sub.until, devices: listed(), now }); return; }
+    // 2b) Suscripción de App Store (iPhone), guardada en la cuenta.
+    const apple = appleAccess(doc?.apple, now);
+    if (apple) { res.json({ status: apple.status, until: apple.until, devices: listed(), now }); return; }
     // 3) Prueba desde la creación de la cuenta, con hora del servidor.
     if (trialEndsAt > now) { res.json({ status: "trial", until: trialEndsAt, trialEndsAt, devices: listed(), now }); return; }
     res.json({ status: "expired", trialEndsAt, devices: listed(), now });
@@ -151,4 +219,33 @@ export const polarWebhook = onRequest({ region: "us-central1", secrets: [polarSe
     polarId: sub.id ?? null,
   }, { merge: true });
   res.status(202).send("ok");
+});
+
+/**
+ * Notificaciones del servidor de App Store (versión 2): renovaciones, cancelaciones y reembolsos.
+ * URL a cargar en App Store Connect › Información de la app › Notificaciones del servidor de App Store.
+ */
+export const appleNotifications = onRequest({ region: "us-central1" }, async (req, res) => {
+  const signedPayload = req.body?.signedPayload;
+  if (req.method !== "POST" || typeof signedPayload !== "string") { res.status(400).send("bad request"); return; }
+  for (const verifier of appleVerifiers()) {
+    try {
+      const notification = await verifier.verifyAndDecodeNotification(signedPayload);
+      const signedTransaction = notification.data?.signedTransactionInfo;
+      if (!signedTransaction) { res.status(202).send("ignored"); return; }
+      const t = await verifier.verifyAndDecodeTransaction(signedTransaction);
+      if (t.productId !== APPLE_PRODUCT_ID || !t.originalTransactionId || !t.expiresDate) { res.status(202).send("ignored"); return; }
+      const owner = await db.collection("appleTransactions").doc(t.originalTransactionId).get();
+      const uid = owner.data()?.uid as string | undefined;
+      if (!uid) { res.status(202).send("unknown"); return; } // todavía no la registró la app: lo hace al abrir
+      const expiresAt = t.revocationDate ? Math.min(t.revocationDate, t.expiresDate) : t.expiresDate;
+      const apple: AppleSub = { originalTransactionId: t.originalTransactionId, expiresAt, environment: String(t.environment ?? ""), updatedAt: Date.now() };
+      await db.collection("users").doc(uid).set({ apple }, { merge: true });
+      res.status(200).send("ok");
+      return;
+    } catch {
+      // Prueba con el siguiente entorno.
+    }
+  }
+  res.status(400).send("invalid");
 });
