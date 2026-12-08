@@ -13,6 +13,8 @@ struct SettingsSheet: View {
     @State private var showClearHistory = false
     @State private var historyCount = ClipboardHistory.load().count
     @Environment(AccountService.self) private var account
+    @Environment(LicenseService.self) private var license
+    @AppStorage("slotsEnforceLicense") private var enforceLicense = false
     @State private var nameDraft = ""
     @State private var accountError: String?
     @State private var showSignOut = false
@@ -271,6 +273,32 @@ struct SettingsSheet: View {
             if let accountError {
                 Text(accountError).slotsText(14, medium: false).foregroundStyle(SlotsColor.rosadoTexto)
             }
+            block("Licencia") {
+                card {
+                    row(licenseTitle, detail: licenseDetail) { EmptyView() }
+                    #if DEBUG
+                    divider
+                    row("Probar bloqueo (solo desarrollo)") {
+                        Toggle("", isOn: $enforceLicense).labelsHidden().tint(SlotsColor.naranja)
+                            .onChange(of: enforceLicense) { _, _ in license.refreshIfNeeded(force: true) }
+                    }
+                    #endif
+                }
+            }
+            if let devices = license.snapshot?.devices, !devices.isEmpty {
+                block("Dispositivos", caption: "Podés usar Slots en hasta 3 dispositivos.") {
+                    card {
+                        ForEach(Array(devices.enumerated()), id: \.element.id) { index, device in
+                            if index > 0 { divider }
+                            row(device.name, detail: device.current ? "Este iPhone" : nil) {
+                                if !device.current {
+                                    pill("Quitar", destructive: true) { Task { await license.check(removing: device.id) } }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
             block("Sesión") {
                 card {
                     row("Cerrar sesión") { pill("Cerrar") { showSignOut = true } }
@@ -281,6 +309,30 @@ struct SettingsSheet: View {
                 }
             }
             .disabled(isWorking)
+        }
+    }
+
+    private var licenseTitle: String {
+        switch license.status {
+        case .trial?: "Prueba gratis"
+        case .active?: "Suscripción activa"
+        case .grace?: "Pago pendiente"
+        case .free?: "Acceso gratis"
+        case .expired?: "Prueba terminada"
+        case .deviceLimit?: "Límite de dispositivos"
+        case .needsVerification?: "Falta confirmar el email"
+        case nil: "Comprobando…"
+        }
+    }
+
+    private var licenseDetail: String? {
+        guard let until = license.snapshot?.until else { return nil }
+        let date = Date(timeIntervalSince1970: until / (until > 1e11 ? 1000 : 1)).formatted(date: .long, time: .omitted)
+        switch license.status {
+        case .trial?: return "Termina el \(date)."
+        case .active?: return "Se renueva el \(date)."
+        case .grace?: return "Actualizá el pago antes del \(date)."
+        default: return nil
         }
     }
 

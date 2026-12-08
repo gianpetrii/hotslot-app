@@ -1,0 +1,117 @@
+import SwiftUI
+
+/// Pantalla de bloqueo: prueba terminada, límite de dispositivos, email sin confirmar o sin verificación.
+/// Se va sola cuando vuelve el acceso. Nunca se borra nada.
+struct LicenseLockView: View {
+    let account: AccountService
+    let license: LicenseService
+    @State private var busy = false
+    @State private var message: String?
+
+    var body: some View {
+        ZStack {
+            SlotsColor.papel.ignoresSafeArea()
+            ScrollView {
+                VStack(alignment: .leading, spacing: 12) {
+                    content
+                    if let message {
+                        Text(message).slotsText(14, medium: false).foregroundStyle(SlotsColor.textoSecundario)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    Button("Cerrar sesión") { account.signOut() }
+                        .buttonStyle(.plain)
+                        .slotsText(14)
+                        .foregroundStyle(SlotsColor.textoSecundario)
+                        .padding(.top, 12)
+                }
+                .padding(.horizontal, SlotsSpace.l)
+                .padding(.top, 96)
+                .padding(.bottom, SlotsSpace.xl)
+            }
+            .scrollIndicators(.hidden)
+            .disabled(busy)
+            .opacity(busy ? 0.8 : 1)
+        }
+    }
+
+    @ViewBuilder private var content: some View {
+        switch license.status {
+        case .expired?:
+            title("Tu prueba terminó")
+            bodyText("Suscribite por USD 9,99 al año para seguir usando Slots en tu iPhone y en tu Mac. Tus slots siguen acá, no se borra nada.")
+            secondary("Ya pagué, actualizar") { await refresh() }
+        case .deviceLimit?:
+            title("Ya usás 3 dispositivos")
+            bodyText("Quitá uno para usar Slots en este iPhone.")
+            ForEach(license.snapshot?.devices ?? []) { device in
+                HStack {
+                    Text(device.name).slotsText(16).foregroundStyle(SlotsColor.tinta)
+                    Spacer()
+                    Button("Quitar") {
+                        Task { busy = true; await license.check(removing: device.id); await license.check(); busy = false }
+                    }
+                    .buttonStyle(.plain)
+                    .slotsText(14)
+                    .foregroundStyle(SlotsColor.rosadoTexto)
+                }
+                .padding(.vertical, 8)
+            }
+        case .needsVerification?:
+            title("Confirmá tu email")
+            bodyText("Te mandamos un mail con un enlace. Abrilo y después volvé acá.")
+            primary("Ya lo confirmé") {
+                await account.reloadUser()
+                await refresh()
+            }
+            secondary("Reenviar email") {
+                do { try await account.resendVerification(); message = "Listo, te lo mandamos de nuevo." }
+                catch { message = "No se pudo enviar. Probá en un rato." }
+            }
+        default:
+            title("No pudimos verificar tu cuenta")
+            bodyText(license.offlineExpired
+                ? "Hace mucho que no nos conectamos. Conectate a internet para seguir."
+                : "Revisá tu conexión y probá de nuevo.")
+            primary("Reintentar") { await refresh() }
+        }
+    }
+
+    private func refresh() async {
+        busy = true
+        message = nil
+        await license.check()
+        busy = false
+        if !license.hasAccess {
+            if license.status == .expired { message = "Todavía no vemos el pago. Puede tardar un minuto." }
+            else if let error = license.lastError { message = error }
+        }
+    }
+
+    private func title(_ text: String) -> some View {
+        Text(text).slotsText(32, tracking: -0.035, lineHeight: 1.05).foregroundStyle(SlotsColor.tinta)
+            .fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
+    }
+
+    private func bodyText(_ text: String) -> some View {
+        Text(text).slotsText(16, medium: false, lineHeight: 1.35).foregroundStyle(SlotsColor.textoTerciario)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private func primary(_ title: String, action: @escaping () async -> Void) -> some View {
+        Button { Task { await action() } } label: {
+            Text(title).slotsText(16).foregroundStyle(.white)
+                .frame(maxWidth: .infinity).frame(height: 56)
+                .background(Capsule().fill(SlotsColor.tinta))
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func secondary(_ title: String, action: @escaping () async -> Void) -> some View {
+        Button { Task { await action() } } label: {
+            Text(title).slotsText(16).foregroundStyle(SlotsColor.tinta)
+                .frame(maxWidth: .infinity).frame(height: 56)
+                .background(Capsule().fill(SlotsColor.botonSecundario))
+        }
+        .buttonStyle(.plain)
+    }
+}

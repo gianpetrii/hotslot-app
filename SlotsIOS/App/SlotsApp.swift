@@ -5,14 +5,27 @@ import SwiftUI
 struct SlotsApp: App {
     @State private var model = AppModel()
     @State private var account = AccountService()
+    @State private var license = LicenseService()
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some Scene {
         WindowGroup {
             RootView()
                 .environment(model)
                 .environment(account)
+                .environment(license)
                 .preferredColorScheme(.light)
-                .onAppear { account.start() }
+                .onAppear {
+                    account.start()
+                    license.start(account: account)
+                    account.onChange = {
+                        if account.isSignedIn { license.refreshIfNeeded(force: true) } else { license.signedOut() }
+                    }
+                    license.refreshIfNeeded()
+                }
+                .onChange(of: scenePhase) { _, phase in
+                    if phase == .active { license.refreshIfNeeded() }
+                }
                 // Vuelta del inicio de sesión con Google.
                 .onOpenURL { GIDSignIn.sharedInstance.handle($0) }
         }

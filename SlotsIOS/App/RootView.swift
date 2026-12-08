@@ -7,6 +7,7 @@ struct RootView: View {
     /// La bienvenida se ve una sola vez; después se puede repetir desde Ajustes.
     @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding = false
     @Environment(AccountService.self) private var account
+    @Environment(LicenseService.self) private var license
 
     var body: some View {
         ZStack {
@@ -21,6 +22,11 @@ struct RootView: View {
                 AccountGateView(account: account)
                     .transition(.opacity)
                     .zIndex(3)
+            }
+            if license.isBlocked && !isLoading {
+                LicenseLockView(account: account, license: license)
+                    .transition(.opacity)
+                    .zIndex(4)
             }
             if isLoading {
                 LoadingView(isLeaving: isLeaving)
