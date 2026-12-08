@@ -297,10 +297,12 @@ struct SettingsSheet: View {
                         }
                     }
                     #if DEBUG
+                    if !ProcessInfo.processInfo.arguments.contains("-slotsFakeAccount") {
                     divider
                     row("Probar bloqueo (solo desarrollo)") {
                         Toggle("", isOn: $enforceLicense).labelsHidden().tint(SlotsColor.naranja)
                             .onChange(of: enforceLicense) { _, _ in license.refreshIfNeeded(force: true) }
+                    }
                     }
                     #endif
                 }

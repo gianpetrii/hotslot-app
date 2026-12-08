@@ -29,7 +29,8 @@ PENSADO PARA LO QUE REPETÍS
 
 TUS SLOTS, EN TODOS TUS DISPOSITIVOS
 • Se sincronizan por iCloud con Slots en tu Mac. Lo que guardás en uno aparece en el otro.
-• Tus datos viven en tu cuenta de iCloud. No hay registro ni cuentas, y no recopilamos nada.
+• Tus slots viven en tu iCloud: no los recibimos ni los vemos.
+• Iniciás sesión con Apple, Google o email. De tu cuenta solo guardamos el email y el método de acceso.
 
 ABRÍ Y COPIÁ MÁS RÁPIDO
 • Widgets para la pantalla de inicio (chico, mediano y grande) y la pantalla de bloqueo: tocá un slot para copiarlo sin abrir la app.
@@ -40,9 +41,18 @@ HISTORIAL DE LO QUE COPIÁS
 • Guardá lo que copiaste en cualquier app con un atajo asignado a Tocar atrás o al Botón de Acción, sin abrir Slots.
 • Recuperalo desde el historial y convertilo en slot cuando quieras. El historial vive solo en tu iPhone.
 
+PRUEBA GRATIS Y SUSCRIPCIÓN
+• 30 días gratis desde que creás tu cuenta.
+• Después, suscripción anual de USD 9,99 (el precio puede variar según tu país). Se renueva automáticamente cada año hasta que la canceles desde los ajustes de tu Apple ID, al menos 24 horas antes de la renovación.
+• Una sola suscripción vale en iPhone y Mac. Hasta 3 dispositivos por cuenta.
+• Si no renovás, tus slots y tu historial se conservan: no se borra nada.
+
 PRIVADO POR DISEÑO
 • Slots solo lee el portapapeles cuando vos lo pedís.
 • Sin anuncios y sin seguimiento.
+
+Términos de uso: https://hotslot-app.vercel.app/terms.html
+Política de privacidad: https://hotslot-app.vercel.app/privacy.html
 
 Requiere iOS 18 o posterior.
 
@@ -50,26 +60,32 @@ Requiere iOS 18 o posterior.
 Primera versión de Slots para iPhone: guardá lo que repetís, copialo con un toque y mantené tus slots sincronizados con tu Mac.
 
 ## URLs
-- **URL de soporte (obligatoria):** _pendiente, definir_. Puede ser una página de la landing o un correo de soporte. Hoy el campo está vacío.
+- **URL de soporte (obligatoria):** https://hotslot-app.vercel.app/terms.html (la página tiene la sección «Contacto» con el correo de soporte). Cambiar cuando haya una página de soporte propia.
 - **URL de marketing (opcional):** https://hotslot-app.vercel.app
 - **URL de política de privacidad (obligatoria):** https://hotslot-app.vercel.app/privacy.html (ya cargada)
 
 ## Otros campos
 - **Categoría principal:** Productividad. **Secundaria:** Utilidades.
-- **Copyright:** © 2026 _tu nombre o razón social_ (completar).
+- **Copyright:** © 2026 Gianluca Petri (ya cargado).
 - **Clasificación por edades:** 4+. En el cuestionario, todas las preguntas en «Ninguno» (sin contenido para adultos, sin apuestas, sin acceso web sin restricciones ni chat con usuarios).
-- **Precio y disponibilidad:** _pendiente de decidir_ (modelo de compra, compra universal con el Mac). Excluir China continental si no se completan sus requisitos.
+- **Precio y disponibilidad:** la app es gratis y se desbloquea con la suscripción anual `com.hotslot.app.annual` (USD 9,99, creada el 2026-12-08). Excluir China continental si no se completan sus requisitos.
 - **Versión de liberación:** liberar manualmente después de la aprobación, para poder coordinar con el Mac.
 
 ## Notas para el revisor (App Review Information)
-No requiere cuenta ni inicio de sesión.
+Texto en inglés (lo lee un equipo internacional). Está cargado así en App Store Connect.
 
-Slots guarda textos, links, imágenes y archivos en «slots» y los copia al portapapeles con un toque. Para probarlo:
-1. Al abrir por primera vez aparece una bienvenida de tres pantallas (se puede saltar).
-2. Tocá «+» para crear un slot (texto, imagen o archivo) y tocá la card para copiarlo. Pegalo en Notas para verificarlo.
-3. El reloj de la cabecera abre el historial. «Guardar lo que tengo copiado» lee el portapapeles solo cuando se toca ese botón; iOS puede mostrar su aviso «Permitir pegar».
-4. «Guardar en el historial» también se puede usar desde un atajo de la app Atajos («Obtener portapapeles» + «Guardar en el historial») asignado a Tocar atrás. No es necesario para revisar la app.
-5. La sincronización con Slots para Mac usa iCloud (CloudKit, contenedor privado del usuario). Sin cuenta de iCloud la app funciona igual, solo en el dispositivo.
-6. Permisos: cámara (solo al elegir «Tomar foto» en un slot nuevo) y acceso al portapapeles cuando el usuario toca un botón para pegar.
+```
+Slots is a clipboard manager with fixed "slots". Sign-in is required; anyone can create an account, no demo account is needed:
+- Use "Continue with Apple" (the reviewer's own Apple ID works), "Continue with Google", or "Continue with email".
+- Every new account gets a 30-day free trial automatically, with full access.
 
-No se recopilan datos del usuario. No hay anuncios, compras dentro de la app ni cuentas.
+How to review:
+1. On first launch there is a short 3-screen welcome (can be skipped) and then the sign-in screen.
+2. Tap "+" to create a slot (text, image or file); tap a card to copy it. Paste it in Notes to verify.
+3. The clock icon opens the clipboard history. "Save what I have copied" reads the clipboard only when that button is tapped; iOS may show its "Allow Paste" prompt.
+4. Settings > Account shows the account, the license state, the devices (up to 3) and the subscription. "Subscribe" starts the annual auto-renewable subscription (USD 9.99/year, product com.hotslot.app.annual); "Restore purchases" is also there. Sign out and Delete account are at the bottom of the same screen.
+5. Sync with Slots for Mac uses the user's private iCloud (CloudKit). Without iCloud the app still works on the device.
+6. Permissions: camera (only when choosing "Take photo" for a new slot) and clipboard access when the user taps a button to paste.
+
+The same subscription also unlocks Slots on Mac and Windows/web (multiplatform service, guideline 3.1.3(b)); in-app purchase is offered here. No ads, no tracking.
+```

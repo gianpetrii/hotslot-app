@@ -76,6 +76,14 @@ final class LicenseService {
 
     func start(account: AccountService) {
         self.account = account
+        #if DEBUG
+        if ProcessInfo.processInfo.arguments.contains("-slotsFakeAccount") {
+            let now = Date().timeIntervalSince1970
+            snapshot = Snapshot(uid: "demo", status: .trial, until: (now + 25 * 86_400) * 1000,
+                                devices: [LicenseDevice(id: "demo-1", name: "iPhone de Gian", lastSeen: now, current: true)], checkedAt: now)
+            return
+        }
+        #endif
         loadCache()
     }
 

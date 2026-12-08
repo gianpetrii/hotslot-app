@@ -53,6 +53,14 @@ final class AccountService: NSObject {
     /// Se llama una vez al arrancar la app.
     func start() {
         guard !isConfigured else { return }
+        #if DEBUG
+        // Capturas y pruebas visuales sin iniciar sesión de verdad: `-slotsFakeAccount`.
+        if ProcessInfo.processInfo.arguments.contains("-slotsFakeAccount") {
+            profile = Profile(uid: "demo", email: "demo@slots.app", provider: .google, displayName: "Gian Demo", emailVerified: true, createdAt: Date())
+            isConfigured = true
+            return
+        }
+        #endif
         guard Bundle.main.path(forResource: "GoogleService-Info", ofType: "plist") != nil else { return }
         FirebaseApp.configure()
         isConfigured = true
