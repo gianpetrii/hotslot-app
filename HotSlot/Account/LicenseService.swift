@@ -1,5 +1,7 @@
 import AppKit
+import CryptoKit
 import FirebaseAuth
+import IOKit
 
 /// Ajustes del sistema de licencia.
 enum LicenseConfig {
@@ -102,6 +104,7 @@ final class LicenseService {
                 "action": deviceId == nil ? "check" : "removeDevice",
                 "deviceId": Self.deviceId,
                 "deviceName": Host.current().localizedName ?? "Mac",
+                "hardwareId": Self.hardwareId,
             ]
             if let deviceId { body["removeId"] = deviceId }
             request.httpBody = try JSONSerialization.data(withJSONObject: body)
@@ -157,5 +160,16 @@ final class LicenseService {
         let id = UUID().uuidString
         UserDefaults.standard.set(id, forKey: key)
         return id
+    }
+
+    /// Huella de este Mac, que sobrevive a reinstalar la app. Va con hash: el servidor nunca ve el identificador real.
+    /// Sirve para que la prueba de 30 días no se repita creando cuentas nuevas en el mismo Mac.
+    static var hardwareId: String? {
+        let service = IOServiceGetMatchingService(kIOMainPortDefault, IOServiceMatching("IOPlatformExpertDevice"))
+        guard service != 0 else { return nil }
+        defer { IOObjectRelease(service) }
+        guard let raw = IORegistryEntryCreateCFProperty(service, "IOPlatformUUID" as CFString, kCFAllocatorDefault, 0)?.takeRetainedValue() as? String else { return nil }
+        let digest = SHA256.hash(data: Data(("slots-hw-v1:" + raw).utf8))
+        return digest.map { String(format: "%02x", $0) }.joined()
     }
 }

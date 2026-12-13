@@ -124,10 +124,12 @@ struct PanelView: View {
         .animation(.spring(response: 0.3, dampingFraction: 0.88), value: appState.toastMessage)
         .animation(listAnimation, value: filteredItems.map(\.id))
         .onKeyPress(.upArrow) {
+            guard !isEditingText else { return .ignored }
             moveKeyboardHighlight(delta: -1)
             return .handled
         }
         .onKeyPress(.downArrow) {
+            guard !isEditingText else { return .ignored }
             moveKeyboardHighlight(delta: 1)
             return .handled
         }
@@ -160,7 +162,7 @@ struct PanelView: View {
                 isSearchFocused = true
                 return .handled
             }
-            panelController.hide(animated: true)
+            panelController.hide(animated: true, returningTo: appState.focusTracker.pasteDestination())
             appState.isPanelVisible = false
             return .handled
         }
@@ -339,6 +341,11 @@ struct PanelView: View {
             revealHeight = HotSlotDesign.panelHeight
             appState.panelBodyRevealed = true
         }
+    }
+
+    /// Renombrando una biblioteca, creando una o editando un slot: las flechas son del campo de texto, no de la lista.
+    private var isEditingText: Bool {
+        appState.renameLibraryTarget != nil || appState.isNewLibraryFormPresented || appState.isInlineEditing
     }
 
     private func moveKeyboardHighlight(delta: Int) {

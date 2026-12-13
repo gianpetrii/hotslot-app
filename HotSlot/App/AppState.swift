@@ -278,8 +278,9 @@ final class AppState {
                 // tarda) y arranca el cierre. 30 ms no se pueden notar: nadie pega tan rápido.
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.03) {
                     self.pasteService.copyToClipboard(content: content, slotIndex: slotIndex)
+                    let returnTo = self.focusTracker.pasteDestination()
                     self.focusTracker.clearPasteDestination()
-                    panelController.hide(animated: true) {
+                    panelController.hide(animated: true, returningTo: returnTo) {
                         self.isPanelVisible = false
                     }
                 }

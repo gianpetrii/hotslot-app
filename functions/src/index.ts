@@ -6,6 +6,7 @@ import { initializeApp } from "firebase-admin/app";
 import { getAuth } from "firebase-admin/auth";
 import { FieldValue, getFirestore } from "firebase-admin/firestore";
 import { defineSecret, defineString } from "firebase-functions/params";
+import * as functionsV1 from "firebase-functions/v1";
 import { onRequest } from "firebase-functions/v2/https";
 
 initializeApp();
@@ -106,7 +107,7 @@ export const license = onRequest({ region: "us-central1", cors: false }, async (
     if (req.method !== "POST" || !header.startsWith("Bearer ")) { res.status(401).json({ error: "unauthorized" }); return; }
     const decoded = await getAuth().verifyIdToken(header.slice(7));
     const user = await getAuth().getUser(decoded.uid);
-    const { action = "check", deviceId, deviceName, removeId, appleTransaction } = req.body ?? {};
+    const { action = "check", deviceId, deviceName, removeId, hardwareId, appleTransaction } = req.body ?? {};
     if (typeof deviceId !== "string" || deviceId.length < 8) { res.status(400).json({ error: "bad-request" }); return; }
 
     const ref = db.collection("users").doc(user.uid);
@@ -126,7 +127,16 @@ export const license = onRequest({ region: "us-central1", cors: false }, async (
     const email = user.email ?? "";
 
     const isPassword = user.providerData.every((p) => p.providerId === "password");
-    const trialEndsAt = new Date(user.metadata.creationTime).getTime() + TRIAL_DAYS * DAY;
+    // La prueba cuenta desde lo más viejo entre la cuenta y la primera vez que se vio este Mac: crear otra cuenta no la reinicia.
+    let trialStart = new Date(user.metadata.creationTime).getTime();
+    if (typeof hardwareId === "string" && /^[0-9a-f]{64}$/.test(hardwareId)) {
+      const hwRef = db.collection("hardware").doc(hardwareId);
+      const hw = await hwRef.get();
+      const firstSeen = hw.exists ? Number((hw.data() as { firstSeen?: number }).firstSeen ?? now) : now;
+      await hwRef.set({ firstSeen, uids: FieldValue.arrayUnion(user.uid), lastSeen: now }, { merge: true });
+      trialStart = Math.min(trialStart, firstSeen);
+    }
+    const trialEndsAt = trialStart + TRIAL_DAYS * DAY;
     const listed = () => Object.entries(devices).map(([id, d]) => ({ id, name: d.name, lastSeen: d.lastSeen, current: id === deviceId }));
 
     if (isPassword && !user.emailVerified) {
@@ -248,4 +258,33 @@ export const appleNotifications = onRequest({ region: "us-central1" }, async (re
     }
   }
   res.status(400).send("invalid");
+});
+
+/** Lista de espera de la landing (iPhone, Windows, Android). Guarda cada mail una sola vez. */
+export const waitlist = onRequest({ region: "us-central1", cors: true }, async (req, res) => {
+  if (req.method !== "POST") { res.status(405).json({ error: "method" }); return; }
+  const body = req.body ?? {};
+  const email = emailKey(String(body.email ?? ""));
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || email.length > 200) { res.status(400).json({ error: "email" }); return; }
+  const clip = (v: unknown, n: number) => (typeof v === "string" ? v.slice(0, n) : undefined);
+  const id = createHash("sha256").update(email).digest("hex").slice(0, 32);
+  const ref = db.collection("waitlist").doc(id);
+  const first = !(await ref.get()).exists;
+  const data: Record<string, unknown> = {
+    email,
+    equipo: clip(body.equipo, 40), rol: clip(body.rol, 60), uso: clip(body.uso, 500),
+    idioma: clip(body.idioma, 5), origen: clip(body.origen, 60),
+    updatedAt: Date.now(),
+  };
+  if (first) data.createdAt = Date.now();
+  for (const k of Object.keys(data)) if (data[k] === undefined) delete data[k];
+  await ref.set(data, { merge: true });
+  res.status(200).json({ ok: true });
+});
+
+/** Al eliminar la cuenta se borran los dispositivos guardados y se desvincula el uid de la huella (la huella sola queda, sin datos personales, para que la prueba no se repita). */
+export const cleanupDeletedUser = functionsV1.region("us-central1").auth.user().onDelete(async (user) => {
+  await db.collection("users").doc(user.uid).delete();
+  const hw = await db.collection("hardware").where("uids", "array-contains", user.uid).get();
+  await Promise.all(hw.docs.map((d) => d.ref.update({ uids: FieldValue.arrayRemove(user.uid) })));
 });

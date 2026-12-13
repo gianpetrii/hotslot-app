@@ -19,6 +19,7 @@ Estado: `[ ]` pendiente · `[~]` en progreso · `[x]` hecho
 
 Cambios en `shared/` (o en otra plataforma) que le toca aplicar a cada una. Formato: `[ ] plataforma · qué · origen (fecha)`.
 
+- [ ] ios · Enviar `hardwareId` al chequear la licencia (ver `shared/api/license.md`) · Mac (2026-12-04)
 - [ ] ios · Aplicar el sistema de licencia (login obligatorio, 3 dispositivos, contrato en `shared/api/license.md`) · Mac (2026-11-30)
 - [x] ios · Revisar reglas de Apple para cobrar la suscripción en iPhone: hace falta StoreKit dentro de la app (no alcanza con Polar); mismo precio que el Mac; el servidor unifica las dos fuentes de licencia · iOS (2026-12-04)
 - [ ] mac · Código Swift compartido con el iPhone: la carpeta `Shared/` pasó a llamarse **`SlotsCore/`** (la minúscula `shared/` es la de documentos y chocaban en macOS). Los modelos llaman a `tr()` y `trf()` de `HotSlot/Localization`; el iPhone tiene un reemplazo mínimo en `SlotsIOSShared/Localization.swift` · iOS (2026-12-04)
@@ -372,8 +373,8 @@ Falta testear en dispositivo:
 
 ## Antes de activar la suscripción (`LicenseConfig.isEnforced = true`)
 
-- Revisar y publicar `docs/terms.html` (borrador, sin enlazar: confirmar plazo de reembolso de 14 días y ley aplicable) y enlazarlo desde la landing, el login y Polar.
-- Actualizar `docs/privacy.html`: la cuenta pasa a ser obligatoria, se guardan los dispositivos (nombre y última vez) y el estado de la suscripción en Firebase (Firestore), y el pago lo procesa Polar (vendedor oficial).
+- [x] Términos publicados y enlazados desde la landing (2026-12-07). Pendiente de Gian: confirmar plazo de reembolso (14 días) y, si quiere, ley aplicable.
+- [x] `docs/privacy.html` actualizada: cuenta obligatoria, dispositivos, suscripción (Polar) y lista de espera (2026-12-07).
 - Polar **sandbox** listo (2026-12-03): producto «Slots (suscripción anual)» USD 9,99/año, id `99f27cd0-3315-4929-aab1-bae79b846814`, link de checkout de prueba `https://sandbox-api.polar.sh/v1/checkout-links/polar_cl_dCBXfujt8s7ucCPK3nYEtaRg1UW4b7awezQDX1RW3Bq/redirect`. Falta: crear el webhook (después de desplegar), y repetir producto y link en producción (`polar auth login --production`) antes de poner `checkoutURL`.
 - Desplegar `functions/` (ver `functions/README.md`), crear el producto y el webhook en Polar, cargar `allowlist` y poner `LicenseConfig.checkoutURL`.
 - Probar con una cuenta nueva: prueba, vencimiento (bajar `TRIAL_DAYS` en el servidor), pago, cancelación, límite de 3 dispositivos y modo sin conexión.

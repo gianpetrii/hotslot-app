@@ -79,7 +79,7 @@ final class PanelController: NSWindowController, NSWindowDelegate {
         backdrop.show(on: screen) { [weak self] in
             guard let self else { return }
             guard !self.appState.isSettingsWindowVisible else { return }
-            self.hide(animated: true)
+            self.hide(animated: true, returningTo: self.appState.focusTracker.pasteDestination())
         }
 
         openGeneration += 1
@@ -108,10 +108,16 @@ final class PanelController: NSWindowController, NSWindowDelegate {
         })
     }
 
-    func hide(animated: Bool = true, completion: (() -> Void)? = nil) {
+    /// `returningTo`: app donde estaba la persona. Al cerrar se le devuelve el foco, para que siga escribiendo
+    /// (y pueda pegar con ⌘V) justo en el campo donde estaba.
+    func hide(animated: Bool = true, returningTo app: NSRunningApplication? = nil, completion: (() -> Void)? = nil) {
         guard let window, isVisible else {
             completion?()
             return
+        }
+        let finish = { [weak self] in
+            if let app, !app.isTerminated, self?.appState.isSettingsWindowVisible != true { app.activate() }
+            completion?()
         }
 
         openGeneration += 1
@@ -127,7 +133,7 @@ final class PanelController: NSWindowController, NSWindowDelegate {
         guard animated else {
             window.orderOut(nil)
             backdrop.hide()
-            completion?()
+            finish()
             return
         }
 
@@ -147,7 +153,7 @@ final class PanelController: NSWindowController, NSWindowDelegate {
             guard let self else { return }
             window.orderOut(nil)
             self.isAnimating = false
-            completion?()
+            finish()
         }
     }
 
@@ -214,7 +220,7 @@ final class PanelController: NSWindowController, NSWindowDelegate {
                     self.appState.renameLibraryTarget = nil
                     return nil
                 }
-                self.hide(animated: true)
+                self.hide(animated: true, returningTo: self.appState.focusTracker.pasteDestination())
                 return nil
             }
             return event
