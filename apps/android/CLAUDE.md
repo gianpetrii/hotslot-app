@@ -1,0 +1,19 @@
+# Slots Android — reglas
+
+Solo se toca `apps/android/`. Lo de otras plataformas o del backend va como tarea en `BACKLOG.md › Pendientes por plataforma`. `shared/` se edita siguiendo `shared/README.md`.
+
+## Stack
+Kotlin + Jetpack Compose (Material 3), minSdk 26, compileSdk/targetSdk 35. Paquete y applicationId: `com.hotslot.app` (**el applicationId no se puede cambiar una vez publicado en Play**).
+Previsto: Room (datos), Firebase Auth, WorkManager (revalidación de licencia), Play Billing, Glance (widget).
+
+## Build
+Desde `apps/android/`:
+- `./gradlew :app:assembleDebug`
+- Necesita `local.properties` con `sdk.dir=...` (no se commitea) y JDK 17.
+
+## Decisiones
+- **Portapapeles:** desde Android 10 no se lee en segundo plano. Se lee solo con la app (o una pantalla transparente) en primer plano: mosaico de ajustes rápidos y «Compartir hacia Slots». Pegar = tocar el slot y queda copiado (widget, notificación, app). **Sin servicio de accesibilidad** (Play lo rechaza). Teclado propio (IME): fase 2, a validar con Gian.
+- **Datos:** local (Room), sin sync en v1. Mismo modelo que iPhone: bibliotecas, 5 slots fijos por biblioteca, historial con límite 10–200.
+- **Licencia:** contrato en `shared/api/license.md`. `hardwareId` = SHA-256 de `slots-hw-v1:` + `ANDROID_ID`.
+- **Colores:** `shared/design/tokens.json` → `ui/theme/SlotsTheme.kt`.
+- **Textos:** español como fuente, inglés por idioma del sistema (`values/` en inglés, `values-es/`).

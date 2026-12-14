@@ -22,6 +22,8 @@ Cambios en `shared/` (o en otra plataforma) que le toca aplicar a cada una. Form
 - [ ] ios · Enviar `hardwareId` al chequear la licencia (ver `shared/api/license.md`) · Mac (2026-12-04)
 - [ ] ios · Aplicar el sistema de licencia (login obligatorio, 3 dispositivos, contrato en `shared/api/license.md`) · Mac (2026-11-30)
 - [ ] ios · Revisar reglas de Apple para cobrar la suscripción en iPhone antes de prometer «una suscripción para todo» · Mac (2026-11-30)
+- [ ] backend · Aceptar compras de Google Play en `license`: campo `googlePurchaseToken`, validar con la API de Google Play (suscripciones), vincular a la cuenta con `obfuscatedExternalAccountId` derivado del uid y recibir renovaciones/cancelaciones por notificaciones en tiempo real (Pub/Sub). Documentar en `shared/api/license.md` · Android (2026-12-14)
+- [ ] backend · Traer `appleTransaction` a `shared/api/license.md` en `main` (hoy solo está en `ios-app`) · Android (2026-12-14)
 
 ---
 

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Slots</string>
+    <string name="tab_slots">Slots</string>
+    <string name="tab_history">History</string>
+    <string name="tab_settings">Settings</string>
+    <string name="slot_empty">Empty</string>
+    <string name="slot_number">Slot %1$d</string>
+    <string name="soon">Coming soon</string>
+</resources>
