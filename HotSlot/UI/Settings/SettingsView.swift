@@ -531,7 +531,7 @@ struct SettingsView: View {
         }
     }
 
-    private static let privacyURL = URL(string: "https://hotslot-app-docs.vercel.app/privacy.html")!
+    private static let privacyURL = URL(string: "https://getslots.app/privacy.html")!
     private static let iconAttributionURL = URL(string: "https://www.flaticon.es/iconos-gratis/reporte")!
 
     private func updateLaunchAtLogin(_ enabled: Bool) {
