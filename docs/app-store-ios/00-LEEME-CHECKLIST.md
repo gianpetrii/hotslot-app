@@ -17,7 +17,7 @@ Cuenta y licencia ya están en la app. Lo que falta depende de vos:
 6. [ ] **Probar una compra en sandbox o TestFlight** (cuenta de prueba de App Store Connect).
 7. [ ] **Producto y webhook de Polar** para Mac (ver `BACKLOG.md`).
 8. [ ] **URL de soporte y copyright** de la ficha.
-9. [ ] **Política de privacidad y App Privacy** al día (los hago yo en la etapa 6; después hay que cargarlos).
+9. [x] **Política de privacidad y App Privacy** al día: política en `main` (Vercel) y App Privacy publicada el 2026-12-14 (nombre, email, ID de usuario, ID de dispositivo y compras; vinculados a la identidad, solo para funcionalidad, sin seguimiento).
 10. [ ] **Subir el build final y enviar a revisión** (pasos de abajo).
 
 ## Pasos
