@@ -6,9 +6,9 @@ Herramienta: Google Forms (respuestas a una planilla). Se pasa junto al link de 
 Gracias por probar Slots. Son unos 10 minutos. Probá la app como la usarías de verdad y contanos qué anduvo, qué no y qué te confundió. Nada de lo que escribas es "incorrecto".
 
 ## Parte 1 — Sobre vos (respuesta corta)
-1. Nombre y mail (para poder responderte).
-2. Versión de macOS (Menú  → Acerca de este Mac).
-3. Tu Mac: chip Apple (M1/M2/M3/M4) o Intel.
+1. Tu mail (opcional; solo para contestarte si hace falta).
+2. Pasanos tu versión de macOS (ayuda: manzana  arriba a la izquierda → «Acerca de este Mac»).
+3. Tu Mac, ¿tiene chip Apple o Intel? (se ve en el mismo lugar).
 4. ¿Qué copiás y pegás más seguido en tu día? (opción múltiple + otro): texto/código, links, mails y respuestas, datos de formularios, imágenes, otro.
 
 ## Parte 2 — Checklist (para cada ítem: Anduvo bien / Raro o confuso / No anduvo / No lo probé; más un comentario opcional)
@@ -26,8 +26,8 @@ Gracias por probar Slots. Son unos 10 minutos. Probá la app como la usarías de
 12. Usé la app varias horas / un día entero: ¿se trabó, consumió mucha batería o memoria?
 
 ## Parte 3 — Tu opinión (respuesta larga, todas opcionales salvo la 1)
-1. ¿Qué fue lo primero que te confundió?
-2. ¿Qué extrañaste o qué te gustaría que hiciera?
+1. ¿Qué cosas te resultaron confusas o poco intuitivas? (todas las que recuerdes)
+2. ¿Qué te gustaría que Slots hiciera y hoy no hace?
 3. ¿Qué fue lo más útil?
 4. ¿Lo usarías todos los días? (Sí / Capaz / No) ¿Por qué?
 5. Si fuera una suscripción anual, ¿cuánto te parecería justo pagar por año? (USD) — y ¿qué te haría pagarlo sí o sí?
