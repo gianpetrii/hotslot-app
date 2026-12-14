@@ -7,4 +7,16 @@
     <string name="slot_empty">Vacío</string>
     <string name="slot_number">Slot %1$d</string>
     <string name="soon">Próximamente</string>
+    <string name="library_default">Mis slots</string>
+    <string name="copied">Copiado</string>
+    <string name="slot_title">Título</string>
+    <string name="slot_content">Contenido</string>
+    <string name="clear">Vaciar</string>
+    <string name="save">Guardar</string>
+    <string name="cancel">Cancelar</string>
+    <string name="create">Crear</string>
+    <string name="library_new">Nueva biblioteca</string>
+    <string name="library_manage">Biblioteca</string>
+    <string name="library_delete">Borrar biblioteca</string>
+    <string name="library_delete_confirm">Tocá de nuevo para borrarla con sus slots</string>
 </resources>

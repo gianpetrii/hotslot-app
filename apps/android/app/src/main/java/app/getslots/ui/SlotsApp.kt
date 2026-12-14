@@ -1,4 +1,4 @@
-package com.hotslot.app.ui
+package app.getslots.ui
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Box
@@ -16,8 +16,8 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import com.hotslot.app.R
-import com.hotslot.app.ui.slots.SlotsScreen
+import app.getslots.R
+import app.getslots.ui.slots.SlotsScreen
 
 private enum class Destino(val ruta: String, @StringRes val titulo: Int) {
     Slots("slots", R.string.tab_slots),

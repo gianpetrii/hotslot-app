@@ -7,4 +7,16 @@
     <string name="slot_empty">Empty</string>
     <string name="slot_number">Slot %1$d</string>
     <string name="soon">Coming soon</string>
+    <string name="library_default">My slots</string>
+    <string name="copied">Copied</string>
+    <string name="slot_title">Title</string>
+    <string name="slot_content">Content</string>
+    <string name="clear">Clear</string>
+    <string name="save">Save</string>
+    <string name="cancel">Cancel</string>
+    <string name="create">Create</string>
+    <string name="library_new">New library</string>
+    <string name="library_manage">Library</string>
+    <string name="library_delete">Delete library</string>
+    <string name="library_delete_confirm">Tap again to delete it and its slots</string>
 </resources>

@@ -3,7 +3,8 @@
 Solo se toca `apps/android/`. Lo de otras plataformas o del backend va como tarea en `BACKLOG.md › Pendientes por plataforma`. `shared/` se edita siguiendo `shared/README.md`.
 
 ## Stack
-Kotlin + Jetpack Compose (Material 3), minSdk 26, compileSdk/targetSdk 35. Paquete y applicationId: `com.hotslot.app` (**el applicationId no se puede cambiar una vez publicado en Play**).
+Kotlin + Jetpack Compose (Material 3), minSdk 26, compileSdk/targetSdk 35. Paquete y applicationId: `app.getslots` (sale del dominio getslots.app; **el applicationId no se puede cambiar una vez publicado en Play**).
+**Nombre:** en todo lo visible y en los identificadores se usa siempre «Slots». «HotSlot» es el nombre interno viejo del repo y no debe aparecer en la app de Android.
 Previsto: Room (datos), Firebase Auth, WorkManager (revalidación de licencia), Play Billing, Glance (widget).
 
 ## Build
