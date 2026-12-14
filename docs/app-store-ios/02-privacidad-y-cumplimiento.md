@@ -7,7 +7,7 @@ La respuesta anterior («Datos no recopilados») **ya no es correcta**: iOS ahor
 - **Identificadores › ID de usuario:** se recopila (identificador de cuenta de Firebase y de dispositivo para contar los 3 dispositivos). Uso: Funcionalidad de la app. Vinculado: sí. Sin seguimiento.
 - **Compras › Historial de compras:** no se recopila por nosotros (lo maneja Apple); el servidor solo guarda la fecha de vencimiento de la suscripción vinculada a la cuenta (cubierto por «ID de usuario»).
 - **No se recopila:** slots, historial, fotos, portapapeles, ubicación, analíticas, publicidad. Los slots viven en el iCloud privado de la persona.
-- **URL de la política:** https://hotslot-app.vercel.app/privacy.html. Debe mencionar: cuenta (Firebase/Google), email y método de acceso, ID de dispositivo, suscripción, iCloud, portapapeles solo cuando el usuario lo pide y cámara solo para «Tomar foto». (Lo actualizo en la etapa 6 de la lista.)
+- **URL de la política:** https://getslots.app/privacy.html. Debe mencionar: cuenta (Firebase/Google), email y método de acceso, ID de dispositivo, suscripción, iCloud, portapapeles solo cuando el usuario lo pide y cámara solo para «Tomar foto». (Lo actualizo en la etapa 6 de la lista.)
 
 ## Cifrado (Export Compliance)
 - `ITSAppUsesNonExemptEncryption = NO` ya está en el proyecto: no hay que subir documentación. Usa solo el cifrado del sistema (HTTPS, CloudKit).

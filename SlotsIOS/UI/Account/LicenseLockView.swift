@@ -51,7 +51,7 @@ struct LicenseLockView: View {
                 if !license.hasAccess { message = subscription.errorMessage ?? message }
             }
             secondary("Ya pagué, actualizar") { await refresh() }
-            Text("Suscripción anual de \(subscription.priceText). Se renueva sola cada año hasta que la canceles desde los ajustes de tu Apple ID, al menos 24 horas antes de la renovación. El pago se cobra a tu cuenta de Apple. [Términos](https://hotslot-app.vercel.app/terms.html) · [Privacidad](https://hotslot-app.vercel.app/privacy.html)")
+            Text("Suscripción anual de \(subscription.priceText). Se renueva sola cada año hasta que la canceles desde los ajustes de tu Apple ID, al menos 24 horas antes de la renovación. El pago se cobra a tu cuenta de Apple. [Términos](https://getslots.app/terms.html) · [Privacidad](https://getslots.app/privacy.html)")
                 .slotsText(12, medium: false, lineHeight: 1.35)
                 .foregroundStyle(SlotsColor.textoSecundario)
                 .tint(SlotsColor.textoSecundario)

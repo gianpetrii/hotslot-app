@@ -51,8 +51,8 @@ PRIVADO POR DISEÑO
 • Slots solo lee el portapapeles cuando vos lo pedís.
 • Sin anuncios y sin seguimiento.
 
-Términos de uso: https://hotslot-app.vercel.app/terms.html
-Política de privacidad: https://hotslot-app.vercel.app/privacy.html
+Términos de uso: https://getslots.app/terms.html
+Política de privacidad: https://getslots.app/privacy.html
 
 Requiere iOS 18 o posterior.
 
@@ -60,9 +60,9 @@ Requiere iOS 18 o posterior.
 Primera versión de Slots para iPhone: guardá lo que repetís, copialo con un toque y mantené tus slots sincronizados con tu Mac.
 
 ## URLs
-- **URL de soporte (obligatoria):** https://hotslot-app.vercel.app/terms.html (la página tiene la sección «Contacto» con el correo de soporte). Cambiar cuando haya una página de soporte propia.
-- **URL de marketing (opcional):** https://hotslot-app.vercel.app
-- **URL de política de privacidad (obligatoria):** https://hotslot-app.vercel.app/privacy.html (ya cargada)
+- **URL de soporte (obligatoria):** https://getslots.app/terms.html (la página tiene la sección «Contacto» con el correo de soporte). Cambiar cuando haya una página de soporte propia.
+- **URL de marketing (opcional):** https://getslots.app
+- **URL de política de privacidad (obligatoria):** https://getslots.app/privacy.html (ya cargada)
 
 ## Otros campos
 - **Categoría principal:** Productividad. **Secundaria:** Utilidades.

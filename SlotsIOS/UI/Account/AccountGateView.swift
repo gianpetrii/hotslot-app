@@ -93,7 +93,7 @@ struct AccountGateView: View {
     @FocusState private var focus: Field?
     private enum Field { case email, password }
 
-    private static let privacyURL = "https://hotslot-app.vercel.app/privacy.html"
+    private static let privacyURL = "https://getslots.app/privacy.html"
 
     init(account: AccountService) { _flow = State(initialValue: AccountFlow(account: account)) }
 

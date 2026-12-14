@@ -24,8 +24,8 @@ struct SettingsSheet: View {
     @State private var deletePassword = ""
     @State private var isWorking = false
 
-    private static let privacyURL = URL(string: "https://hotslot-app.vercel.app/privacy.html")!
-    private static let websiteURL = URL(string: "https://hotslot-app.vercel.app")!
+    private static let privacyURL = URL(string: "https://getslots.app/privacy.html")!
+    private static let websiteURL = URL(string: "https://getslots.app")!
 
     private var version: String {
         let info = Bundle.main.infoDictionary
