@@ -127,7 +127,7 @@ struct AccountCardView: View {
                 .padding(.top, 4)
             }
 
-            Text(tr("Al continuar aceptás la [Política de privacidad](https://hotslot-app-docs.vercel.app/privacy.html)."))
+            Text(tr("Al continuar aceptás la [Política de privacidad](https://getslots.app/privacy.html)."))
                 .font(SettingsStyle.regular(12))
                 .foregroundStyle(SlotsColor.textoSecundario)
                 .tint(SlotsColor.textoSecundario)

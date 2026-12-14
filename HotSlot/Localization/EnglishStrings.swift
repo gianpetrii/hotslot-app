@@ -53,7 +53,7 @@ enum EnglishStrings {
         "Continuar con Google": "Continue with Google",
         "Continuar con email": "Continue with email",
         "Ahora no": "Not now",
-        "Al continuar aceptás la [Política de privacidad](https://hotslot-app-docs.vercel.app/privacy.html).": "By continuing you accept the [Privacy Policy](https://hotslot-app-docs.vercel.app/privacy.html).",
+        "Al continuar aceptás la [Política de privacidad](https://getslots.app/privacy.html).": "By continuing you accept the [Privacy Policy](https://getslots.app/privacy.html).",
         "Creá tu cuenta": "Create your account",
         "Entrá a tu cuenta": "Sign in to your account",
         "Elegí una contraseña de al menos 6 caracteres.": "Choose a password of at least 6 characters.",

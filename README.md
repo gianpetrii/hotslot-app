@@ -68,8 +68,8 @@ HotSlot pide **Accesibilidad** para simular ⌘V/⌘C en la app donde estabas (p
 
 La versión completa se distribuye con **Developer ID + notarización** (no Mac App Store).
 
-- [Landing / descarga](https://hotslot-app-docs.vercel.app/)
-- [Política de privacidad](https://hotslot-app-docs.vercel.app/privacy.html)
+- [Landing / descarga](https://getslots.app/)
+- [Política de privacidad](https://getslots.app/privacy.html)
 - Script: `./scripts/release-direct.sh` · Cambios por versión: `CHANGELOG.md`
 
 ### Release (mantenedor)
