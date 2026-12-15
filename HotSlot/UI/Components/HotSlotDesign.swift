@@ -178,11 +178,6 @@ struct PanelGlyphButton: View {
 
 // MARK: - Fila horizontal con bordes que se desvanecen
 
-private struct FadingScrollFrameKey: PreferenceKey {
-    static var defaultValue: CGRect = .zero
-    static func reduce(value: inout CGRect, nextValue: () -> CGRect) { value = nextValue() }
-}
-
 /// `ScrollView` horizontal que, en vez de cortar el contenido de golpe, lo desvanece en el borde
 /// que tiene más contenido detrás. Si todo entra, o si estás pegado a un extremo, ese lado queda nítido.
 /// Lo usan la fila de bibliotecas del panel y la del notch.
@@ -200,21 +195,10 @@ struct FadingHScroll<Content: View>: View {
     var body: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             content()
-                .background {
-                    GeometryReader { geo in
-                        Color.clear.preference(key: FadingScrollFrameKey.self, value: geo.frame(in: .named(space)))
-                    }
-                }
+                .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(space)) } action: { contentFrame = $0 }
         }
         .coordinateSpace(name: space)
-        .background {
-            GeometryReader { geo in
-                Color.clear
-                    .onAppear { viewWidth = geo.size.width }
-                    .onChange(of: geo.size.width) { _, width in viewWidth = width }
-            }
-        }
-        .onPreferenceChange(FadingScrollFrameKey.self) { contentFrame = $0 }
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { viewWidth = $0 }
         .mask {
             HStack(spacing: 0) {
                 edge(visible: canScrollLeft, leading: true)
