@@ -376,21 +376,19 @@ struct NotchShelfView: View {
         appState.libraryWorkspace.workspace.activeLibraryId
     }
 
-    // MARK: Abrir panel (mismo estilo que el «+» de `PanelLibraryBar`)
+    // MARK: Abrir panel (mismo color oscuro que «Guardar portapapeles» de `PanelLibraryBar`)
 
     private var openPanelButton: some View {
         Button(action: onOpenPanel) {
             Image(systemName: "arrow.up.left.and.arrow.down.right")
                 .font(.system(size: 14, weight: .semibold))
-                .foregroundStyle(SlotsColor.textoSecundario)
+                .foregroundStyle(Color.white)
                 .frame(width: SlotsRadius.controlAlto, height: SlotsRadius.controlAlto)
-                .background {
-                    Circle()
-                        .fill(Color.white.opacity(0.85))
-                        .overlay { Circle().strokeBorder(Color.black.opacity(0.12), lineWidth: 1) }
-                }
+                // Oscuro como «Guardar portapapeles» del panel: es la acción principal de la barra, no una más.
+                .background { Circle().fill(SlotsColor.cardOscura) }
         }
         .buttonStyle(.plain)
+        .help(tr("Abrir el panel completo"))
         .slotsHoverLift(isOpenPanelHovering, scales: true)
         .animation(.easeOut(duration: 0.16), value: isOpenPanelHovering)
         .pointerHover(pointer, isHovering: $isOpenPanelHovering)
