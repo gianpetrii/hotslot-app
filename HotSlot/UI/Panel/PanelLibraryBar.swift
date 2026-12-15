@@ -38,7 +38,7 @@ struct PanelLibraryBar: View {
         HStack(spacing: SlotsSpace.m) {
             ScrollViewReader { proxy in
                 // Con muchas bibliotecas la fila se desplaza y se recorta antes del botón de guardar.
-                ScrollView(.horizontal, showsIndicators: false) {
+                FadingHScroll {
                     HStack(spacing: SlotsSpace.s) {
                         ForEach(displayedLibraries) { library in
                             libraryPill(library)
@@ -46,11 +46,11 @@ struct PanelLibraryBar: View {
                         }
                         addLibraryButton
                     }
-                    // Aire de sobra para la sombra del hover; se compensa para no mover la barra.
-                    .padding(.vertical, 32)
+                    // Aire de sobra para la sombra del hover (radio 14 + desplazamiento 6); se compensa para no mover la barra.
+                    .padding(.vertical, 24)
                     .padding(.horizontal, 8)
                 }
-                .padding(.vertical, -16)
+                .padding(.vertical, -24)
                 .onChange(of: activeId) { _, id in
                     withAnimation(.easeInOut(duration: 0.25)) { proxy.scrollTo(id, anchor: .center) }
                 }

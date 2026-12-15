@@ -108,7 +108,7 @@ struct NotchShelfView: View {
 
             HStack(spacing: SlotsSpace.m) {
                 ScrollViewReader { proxy in
-                ScrollView(.horizontal, showsIndicators: false) {
+                FadingHScroll(fade: 20) {
                     HStack(spacing: SlotsSpace.s) {
                         ForEach(Array(libraries.enumerated()), id: \.element.id) { position, library in
                             libraryPill(library, at: position)
@@ -116,10 +116,10 @@ struct NotchShelfView: View {
                         }
                     }
                     .padding(.horizontal, 2)
-                    .padding(.vertical, 6)
+                    .padding(.vertical, 24)
                 }
-                // El recorte horizontal evita que una pill larga tape los botones; el vertical deja lugar al realce.
-                .padding(.vertical, -6)
+                // El borde se desvanece para que una pill larga no tape los botones; el vertical deja lugar a la sombra del realce.
+                .padding(.vertical, -24)
                 .onChange(of: activeId) { _, id in
                     withAnimation(.easeInOut(duration: 0.25)) { proxy.scrollTo(id, anchor: .center) }
                 }

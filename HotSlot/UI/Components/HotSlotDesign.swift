@@ -175,3 +175,66 @@ struct PanelGlyphButton: View {
         .onHover { isHovering = $0 }
     }
 }
+
+// MARK: - Fila horizontal con bordes que se desvanecen
+
+private struct FadingScrollFrameKey: PreferenceKey {
+    static var defaultValue: CGRect = .zero
+    static func reduce(value: inout CGRect, nextValue: () -> CGRect) { value = nextValue() }
+}
+
+/// `ScrollView` horizontal que, en vez de cortar el contenido de golpe, lo desvanece en el borde
+/// que tiene más contenido detrás. Si todo entra, o si estás pegado a un extremo, ese lado queda nítido.
+/// Lo usan la fila de bibliotecas del panel y la del notch.
+struct FadingHScroll<Content: View>: View {
+    var fade: CGFloat = 24
+    @ViewBuilder var content: () -> Content
+
+    @State private var contentFrame: CGRect = .zero
+    @State private var viewWidth: CGFloat = 0
+    private let space = "slots.fadingHScroll"
+
+    private var canScrollLeft: Bool { contentFrame.minX < -1 }
+    private var canScrollRight: Bool { viewWidth > 0 && contentFrame.maxX > viewWidth + 1 }
+
+    var body: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            content()
+                .background {
+                    GeometryReader { geo in
+                        Color.clear.preference(key: FadingScrollFrameKey.self, value: geo.frame(in: .named(space)))
+                    }
+                }
+        }
+        .coordinateSpace(name: space)
+        .background {
+            GeometryReader { geo in
+                Color.clear
+                    .onAppear { viewWidth = geo.size.width }
+                    .onChange(of: geo.size.width) { _, width in viewWidth = width }
+            }
+        }
+        .onPreferenceChange(FadingScrollFrameKey.self) { contentFrame = $0 }
+        .mask {
+            HStack(spacing: 0) {
+                edge(visible: canScrollLeft, leading: true)
+                Rectangle().fill(Color.black)
+                edge(visible: canScrollRight, leading: false)
+            }
+            .animation(.easeOut(duration: 0.18), value: canScrollLeft)
+            .animation(.easeOut(duration: 0.18), value: canScrollRight)
+        }
+    }
+
+    @ViewBuilder
+    private func edge(visible: Bool, leading: Bool) -> some View {
+        LinearGradient(
+            colors: visible
+                ? (leading ? [.clear, .black] : [.black, .clear])
+                : [.black, .black],
+            startPoint: .leading,
+            endPoint: .trailing
+        )
+        .frame(width: fade)
+    }
+}
