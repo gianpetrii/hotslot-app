@@ -44,7 +44,6 @@ struct PanelLibraryBar: View {
                             libraryPill(library)
                                 .id(library.id)
                         }
-                        addLibraryButton
                     }
                     // Aire de sobra para la sombra del hover (radio 14 + desplazamiento 6); se compensa para no mover la barra.
                     .padding(.vertical, 24)
@@ -65,6 +64,9 @@ struct PanelLibraryBar: View {
                         }
                 }
             }
+
+            // Fijo, como en el notch: «Nueva biblioteca» no se pierde al final de la fila cuando hay muchas.
+            addLibraryButton
 
             saveClipboardButton
         }
