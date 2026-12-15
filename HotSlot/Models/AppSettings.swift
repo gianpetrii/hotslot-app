@@ -49,6 +49,8 @@ struct AppSettings: Codable, Equatable {
     var hasAnsweredAnalyticsPrompt: Bool
     /// `nil` = idioma del sistema; si no, "es" o "en".
     var language: String?
+    /// `nil` = apariencia del sistema (Automático); si no, "light" o "dark".
+    var appearance: String?
 
     static let `default` = AppSettings(
         historyLimit: 50,

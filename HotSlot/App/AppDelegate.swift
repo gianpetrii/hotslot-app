@@ -35,7 +35,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         AppSupportDirectory.migrateFromSandboxContainerIfNeeded()
         migrateHotkeysIfNeeded()
-        NSApp.appearance = NSAppearance(named: .aqua)
+        AppAppearance.apply()
         let state = AppState()
         state.account.start()
         state.license.start(account: state.account)

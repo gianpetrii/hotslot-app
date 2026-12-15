@@ -58,8 +58,7 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
             settingsWindow.backgroundColor = .clear
             settingsWindow.hasShadow = true
             settingsWindow.isMovableByWindowBackground = true
-            // Siempre la versión clara, como el resto de la app.
-            settingsWindow.appearance = NSAppearance(named: .aqua)
+            // Sin apariencia propia: hereda la de la app (Automático, Claro u Oscuro).
             settingsWindow.contentMinSize = WindowPlacement.settingsWindowSize
             settingsWindow.contentMaxSize = WindowPlacement.settingsWindowSize
             window = settingsWindow

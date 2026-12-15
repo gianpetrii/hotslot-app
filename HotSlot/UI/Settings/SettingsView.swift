@@ -19,6 +19,7 @@ struct SettingsView: View {
 
     @State private var accountBusy = false
     @State private var languagePreference: AppLanguage? = LanguageStore.shared.preference
+    @State private var appearancePreference: AppAppearance? = AppAppearance.preference
 
     /// La pestaña Cuenta solo aparece si Firebase está configurado.
     private static var visibleTabs: [SettingsTab] { [.general, .hotkeys, .permissions, .account] }
@@ -141,6 +142,20 @@ struct SettingsView: View {
                     }
                     .onChange(of: languagePreference) { _, value in
                         LanguageStore.shared.choose(value)
+                    }
+
+                    SettingsSection(tr("Apariencia")) {
+                        SettingsCard {
+                            SettingsRow(title: tr("Apariencia")) {
+                                SettingsOptions(
+                                    options: [(nil, tr("Automático")), (AppAppearance.light, tr("Claro")), (AppAppearance.dark, tr("Oscuro"))],
+                                    selection: $appearancePreference
+                                )
+                            }
+                        }
+                    }
+                    .onChange(of: appearancePreference) { _, value in
+                        AppAppearance.choose(value)
                     }
 
                     SettingsSection(tr("Inicio")) {
