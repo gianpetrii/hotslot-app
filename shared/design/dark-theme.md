@@ -1,10 +1,10 @@
 # Tema oscuro de Slots (especificación común)
 
-Estado: **plan aprobado por Gian el 2026-12-15, sin implementar**. Se implementa en el Mac después de la 1.6.0 (versión 1.7.0) y las demás plataformas lo incorporan desde el diseño.
+Estado: **aprobado por Gian el 2026-12-15; implementación en el Mac en curso** (rama `tema-oscuro`, versión 1.7.0); las demás plataformas lo incorporan desde el diseño. Automático por defecto: confirmado.
 Valores: `shared/design/tokens.json` (claves `oscuro` y `roles`). Si hay que cambiar un valor, se cambia allí primero y se anota en `shared/CHANGELOG.md`.
 
 ## 1. Comportamiento (igual en todas las plataformas)
-- **Tres modos:** Claro · Oscuro · Automático. **Por defecto: Automático** (sigue al sistema). *Proponemos este valor por defecto; Gian puede cambiarlo.*
+- **Tres modos:** Claro · Oscuro · Automático. **Por defecto: Automático** (sigue al sistema). *Confirmado por Gian.*
 - **Automático no es lógica nuestra.** Lo resuelve el sistema operativo (macOS/iOS: Apariencia; Windows: modo de color de las apps; Android: tema del sistema). La app solo tiene dos paletas y obedece al sistema, incluido el cambio de noche/día **en caliente**, sin reiniciar y sin cerrar ventanas.
 - **Dónde se elige:** Ajustes › General › Apariencia. La elección se guarda **solo en el dispositivo** (no se sincroniza ni va al servidor).
 - **Qué cambia y qué no:**
@@ -17,23 +17,23 @@ Las plataformas no usan los nombres viejos (`papel`, `piedra`…) para decidir c
 
 | Rol | Claro | Oscuro | Notas |
 |---|---|---|---|
-| `fondoBase` | `#F2F2F0` (papel) | `#161513` | Fondo de ventanas sin vidrio |
-| `superficie` | `#E6E3DE` (piedra) | `#2A2826` | Tarjeta de slot por defecto |
+| `fondoBase` | `#F2F2F0` (papel) | `#0F0E0D` | Fondo de ventanas sin vidrio |
+| `superficie` | `#E6E3DE` (piedra) | `#262422` | Tarjeta de slot por defecto |
 | `superficieAlta` | `#FFFFFF` · 85 % | `#FFFFFF` · 10 % | Pill inactiva, botones redondos |
-| `arena` | `#E7DED2` | `#3D362F` | Variante cálida de slot |
-| `teclaFondo` | `#F1EDE8` | `#36332F` | Chip de atajos |
+| `arena` | `#E7DED2` | `#2A2420` | Variante cálida de slot |
+| `teclaFondo` | `#F1EDE8` | `#262321` | Chip de atajos |
 | `textoPrincipal` | `#111111` (tinta) | `#F2F2F0` | |
-| `textoSecundario` | `#5E5A56` | `#A8A29B` | |
+| `textoSecundario` | `#5E5A56` | `#A9A39C` | |
 | `textoTerciario` | `#3A3734` | `#C9C4BD` | |
-| `acento` (texto/íconos) | `#E2501D` (naranja) | `#F0663A` | El naranja base queda corto de contraste sobre superficies oscuras |
+| `acento` (texto/íconos) | `#E2501D` (naranja) | `#EE5A26` | El naranja base queda corto de contraste sobre superficies oscuras (igual que en la landing) |
 | `acentoRelleno` | `#E2501D` | `#E2501D` | Relleno con texto blanco (insignias): igual en ambos |
-| `acentoPulsado` | `#A8431A` (óxido) | `#C9582B` | |
+| `acentoPulsado` | `#A8431A` (óxido) | `#E08A63` | |
 | `pillActivaFondo` | `#111111` | `#F2F2F0` | Biblioteca activa (se invierte) |
 | `pillActivaTexto` | `#FFFFFF` | `#111111` | |
 | `accionPrincipalFondo` | `#1C1C1C` | `#F2F2F0` | «Guardar portapapeles», abrir panel del notch, etc. |
 | `accionPrincipalTexto` | `#FFFFFF` | `#111111` | |
-| `cardOscura` | `#1C1C1C` | `#1C1C1C` + borde `#FFFFFF` 10 % | Look «oscuro» elegido por el usuario; en tema oscuro necesita borde para separarse del fondo |
-| `vidrioTinte` | `#F6F1EB` · 58 % | `#1E1B18` · 62 % | Sobre el material translúcido del sistema |
+| `cardOscura` | `#1C1C1C` | `#151413` + borde `#FFFFFF` 10 % | Look «oscuro» elegido por el usuario; en tema oscuro es más oscuro que la superficie y necesita borde |
+| `vidrioTinte` | `#F6F1EB` · 58 % | `#1E1C1A` · 66 % | Sobre el material translúcido del sistema |
 | `bordeVidrio` | `#FFFFFF` · 75 % | `#FFFFFF` · 14 % | Contorno del panel/notch |
 | `separador` | `#000000` · 12 % | `#FFFFFF` · 12 % | Bordes finos de controles |
 | `sombra` | `#462D14` · 22 % | `#000000` · 45 % | En oscuro se apoya más en el borde que en la sombra |
@@ -45,14 +45,15 @@ Objetivo: texto ≥ 4,5:1, controles e íconos ≥ 3:1.
 
 | Par (oscuro) | Contraste |
 |---|---|
-| textoPrincipal sobre fondoBase / superficie / cardOscura | 16,3 / 13,1 / 15,2 |
-| textoSecundario sobre fondoBase / superficie / cardOscura | 7,2 / 5,8 / 6,7 |
-| textoSecundario sobre arena `#3D362F` / teclaFondo `#36332F` | 4,7 / 5,0 |
-| textoTerciario sobre superficie | 8,5 |
-| acento `#F0663A` sobre fondoBase / superficie / cardOscura | 5,8 / 4,7 / 5,4 |
+| textoPrincipal sobre fondoBase / superficie / cardOscura | 17,2 / 13,8 / 16,4 |
+| textoSecundario sobre fondoBase / superficie / cardOscura | 7,7 / 6,2 / 7,4 |
+| textoSecundario sobre arena / teclaFondo | 6,1 / 6,3 |
+| textoTerciario sobre superficie | 8,9 |
+| acento `#EE5A26` sobre fondoBase / superficie / arena | 5,6 / 4,5 / 4,5 |
+| acentoPulsado `#E08A63` sobre superficie | 5,9 |
 | pill activa: `#111111` sobre `#F2F2F0` | 16,9 |
 
-Atención heredada del tema claro: **blanco sobre naranja `#E2501D` da 3,9:1**: solo para texto grande/negrita (insignias con números). No usarlo para texto chico. Con la opción «Aumentar contraste» del sistema, usar `acentoPulsado` como relleno (4,7:1).
+Atención heredada del tema claro: **blanco sobre naranja `#E2501D` da 3,9:1** (sobre `#EE5A26`, 3,4:1): solo para texto grande/negrita (insignias con números). No usarlo para texto chico. Con la opción «Aumentar contraste» del sistema, usar `acentoPulsado` como relleno (4,7:1).
 
 ## 3. Reglas de diseño
 - **Vidrio:** usar el material translúcido oscuro del sistema debajo del `vidrioTinte` oscuro. El contorno claro de 2 px del tema claro pasa a 1 px de `bordeVidrio`.
@@ -85,7 +86,7 @@ Implementar **desde el primer día** con tema claro y oscuro; no dejar el oscuro
 - **iOS (SwiftUI):** *color sets* Any/Dark en el catálogo de assets a partir de los roles; seguir `ColorScheme` del sistema; selector en Ajustes con el mismo texto. Puede compartir con el Mac los hex de `tokens.json`, no el código.
 - **Android (Compose/Material 3):** esquema claro y oscuro propios con los roles (desactivar «dynamic color» para no perder la marca); `values-night` si se usan recursos XML; seguir el tema del sistema por defecto; selector propio en Ajustes.
 - **Windows (WinUI 3 / el stack que se elija):** diccionarios de recursos `Light` y `Dark` con los roles; seguir `ApplicationTheme` y escuchar el cambio de color del sistema; Mica/Acrylic oscuro como vidrio; respetar «alto contraste».
-- **Web/landing (opcional):** `prefers-color-scheme` y `color-scheme`; los roles se traducen a variables CSS. No es prioridad.
+- **Web/landing:** **ya tiene** modo oscuro (`prefers-color-scheme` + botón sol/luna que guarda la elección). Sus valores oscuros son la referencia de esta paleta; mantenerlos alineados con `tokens.json`. La landing usa un interruptor de dos estados (día/noche) que arranca en el modo del sistema, equivalente a «Automático» hasta que la persona elige.
 - **En todas:** mismos tres modos, mismo texto en Ajustes («Apariencia: Automático / Claro / Oscuro»), preferencia local, cambio en caliente.
 
 ## 6. Checklist de QA común
@@ -101,4 +102,3 @@ Implementar **desde el primer día** con tema claro y oscuro; no dejar el oscuro
 ## 7. Decisiones abiertas (Gian)
 - ¿Automático por defecto? (propuesto: sí)
 - ¿Acento más claro `#F0663A` en oscuro? (propuesto: sí, por contraste)
-- ¿La landing también tendrá modo oscuro? (propuesto: más adelante)

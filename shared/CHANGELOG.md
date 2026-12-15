@@ -3,6 +3,7 @@
 Una línea por cambio, lo más nuevo arriba. Formato: `AAAA-MM-DD · qué cambió · afecta a: mac, ios, windows, android, web`.
 Si afecta a otra plataforma, agregá además una tarea en el `BACKLOG.md` (sección «Pendientes por plataforma»).
 
+- 2026-12-15 · Paleta oscura alineada con la de la landing (`docs/index.html`): `fondoBase #0F0E0D`, `superficie #262422`, `acento #EE5A26`, `textoSecundario #A9A39C`, etc.; solo valores `oscuro` nuevos (aún sin apps que los usen) · afecta a: mac, ios, windows, android (informativo)
 - 2026-12-15 · Tema oscuro: se agrega `shared/design/dark-theme.md` y, en `tokens.json`, la clave `oscuro` por color y la sección `roles` (claro/oscuro); cambio **compatible**, no se tocó ningún valor claro · afecta a: mac (1.7.0), ios, windows, android (usar los roles desde el diseño)
 - 2026-12-04 · `license` acepta `hardwareId` y la prueba se cuenta desde el dispositivo más viejo; compatible con clientes sin el campo · afecta a: ios, windows, android (enviar su propia huella)
 - 2026-11-30 · Se crea `shared/` con tokens de diseño, contrato de licencia y decisiones de producto · afecta a: todas (informativo)
