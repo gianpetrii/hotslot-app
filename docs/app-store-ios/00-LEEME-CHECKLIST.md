@@ -13,7 +13,7 @@ Cuenta y licencia ya están en la app. Lo que falta depende de vos:
 2. [~] **Producto de suscripción en App Store Connect**: creado el 2026-12-08 (grupo «Slots» 22680781, producto `com.hotslot.app.annual` ID 6844770556, 1 año, USD 9,99 base Estados Unidos, 175 países, nombre y descripción en español). **Falta:** captura de pantalla para la revisión (Ajustes › Cuenta con el botón «Suscribirme») y enviarlo a revisión junto con la versión de la app.
 3. [x] **Contrato de apps de pago y datos bancarios/fiscales**: verificado el 2026-12-14, todo Activo (acuerdo de apps de pago, cuenta galicia-usd, W-8BEN). Queda «En revisión» el Reglamento de Servicios Digitales (UE).
 4. [x] **Servidor desplegado** el 2026-12-14 (`firebase deploy --only functions`; `APPLE_APP_ID` en `functions/.env.slots-app-65932`). Incluye `appleNotifications`, `license` con `appleTransaction` y lo del chat de Mac.
-5. [ ] **URL de notificaciones de Apple** (App Store Connect › Información de la app › Notificaciones del servidor): `https://us-central1-slots-app-65932.cloudfunctions.net/appleNotifications`, versión 2, en Producción y Sandbox.
+5. [x] **URL de notificaciones de Apple** (cargada el 2026-12-14 en Producción y Sandbox) (App Store Connect › Información de la app › Notificaciones del servidor): `https://us-central1-slots-app-65932.cloudfunctions.net/appleNotifications`, versión 2, en Producción y Sandbox.
 6. [ ] **Probar una compra en sandbox o TestFlight** (cuenta de prueba de App Store Connect).
 7. [ ] **Producto y webhook de Polar** para Mac (ver `BACKLOG.md`).
 8. [ ] **URL de soporte y copyright** de la ficha.
