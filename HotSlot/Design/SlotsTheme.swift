@@ -12,19 +12,67 @@ extension Color {
     }
 }
 
+extension Color {
+    /// Color que cambia solo con la apariencia (claro/oscuro) de la ventana donde se dibuja.
+    /// Valores en `shared/design/tokens.json` (claves `claro` y `oscuro` de cada rol).
+    static func slotsDynamic(
+        light: UInt32, lightOpacity: Double = 1,
+        dark: UInt32, darkOpacity: Double = 1
+    ) -> Color {
+        Color(nsColor: NSColor(name: nil) { appearance in
+            let isDark = appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
+            let hex = isDark ? dark : light
+            return NSColor(
+                srgbRed: CGFloat((hex >> 16) & 0xFF) / 255,
+                green: CGFloat((hex >> 8) & 0xFF) / 255,
+                blue: CGFloat(hex & 0xFF) / 255,
+                alpha: isDark ? darkOpacity : lightOpacity
+            )
+        })
+    }
+}
+
+/// Paleta de Slots por **roles**. Cada rol tiene valor claro y oscuro (ver `shared/design/dark-theme.md`).
+/// Regla: en pantallas no se escribe `Color.white` ni `Color.black` a mano, salvo sobre el fondo propio de un slot o una imagen.
 enum SlotsColor {
+    // MARK: Colores fijos (no cambian con el tema)
+    /// Naranja de marca como **relleno** (insignias, botón principal naranja). Para texto/íconos de acento usar `acento`.
     static let naranja = Color(slotsHex: 0xE2501D)
+    /// Tinta fija `#111111`: texto sobre fondos que siguen siendo claros en ambos temas (colores de slot elegidos por la persona).
+    /// Para texto de pantallas usar `textoPrincipal`.
     static let tinta = Color(slotsHex: 0x111111)
-    static let oxido = Color(slotsHex: 0xA8431A)
-    static let arena = Color(slotsHex: 0xE7DED2)
-    static let papel = Color(slotsHex: 0xF2F2F0)
+    static let cardOscura = Color.slotsDynamic(light: 0x1C1C1C, dark: 0x151413)
+
+    // MARK: Texto
+    static let textoPrincipal = Color.slotsDynamic(light: 0x111111, dark: 0xF2F2F0)
+    static let textoSecundario = Color.slotsDynamic(light: 0x5E5A56, dark: 0xA9A39C)
+    static let textoTerciario = Color.slotsDynamic(light: 0x3A3734, dark: 0xC9C4BD)
+    /// Naranja para texto e íconos (más claro en oscuro por contraste).
+    static let acento = Color.slotsDynamic(light: 0xE2501D, dark: 0xEE5A26)
+    static let oxido = Color.slotsDynamic(light: 0xA8431A, dark: 0xE08A63)
+
+    // MARK: Superficies
+    static let papel = Color.slotsDynamic(light: 0xF2F2F0, dark: 0x0F0E0D)
     /// Fondo predeterminado de las cards de slot.
-    static let piedra = Color(slotsHex: 0xE6E3DE)
-    static let cardOscura = Color(slotsHex: 0x1C1C1C)
-    static let textoSecundario = Color(slotsHex: 0x5E5A56)
-    static let textoTerciario = Color(slotsHex: 0x3A3734)
-    static let teclaFondo = Color(slotsHex: 0xF1EDE8)
-    static let vidrioTinte = Color(slotsHex: 0xF6F1EB, opacity: 0.58)
+    static let piedra = Color.slotsDynamic(light: 0xE6E3DE, dark: 0x262422)
+    static let arena = Color.slotsDynamic(light: 0xE7DED2, dark: 0x2A2420)
+    static let teclaFondo = Color.slotsDynamic(light: 0xF1EDE8, dark: 0x262321)
+    /// Pill inactiva, botones redondos, controles sobre el vidrio.
+    static let superficieAlta = Color.slotsDynamic(light: 0xFFFFFF, lightOpacity: 0.85, dark: 0xFFFFFF, darkOpacity: 0.10)
+    static let vidrioTinte = Color.slotsDynamic(light: 0xF6F1EB, lightOpacity: 0.58, dark: 0x1E1C1A, darkOpacity: 0.66)
+
+    // MARK: Controles
+    /// Biblioteca activa (se invierte en oscuro).
+    static let pillActivaFondo = Color.slotsDynamic(light: 0x111111, dark: 0xF2F2F0)
+    static let pillActivaTexto = Color.slotsDynamic(light: 0xFFFFFF, dark: 0x111111)
+    /// Botón principal («Guardar portapapeles», abrir panel del notch, «Continuar»…).
+    static let accionFondo = Color.slotsDynamic(light: 0x1C1C1C, dark: 0xF2F2F0)
+    static let accionTexto = Color.slotsDynamic(light: 0xFFFFFF, dark: 0x111111)
+
+    // MARK: Bordes y sombras
+    static let separador = Color.slotsDynamic(light: 0x000000, lightOpacity: 0.12, dark: 0xFFFFFF, darkOpacity: 0.12)
+    static let bordeVidrio = Color.slotsDynamic(light: 0xFFFFFF, lightOpacity: 0.75, dark: 0xFFFFFF, darkOpacity: 0.14)
+    static let sombra = Color.slotsDynamic(light: 0x462D14, lightOpacity: 0.22, dark: 0x000000, darkOpacity: 0.45)
 }
 
 enum SlotsFont {
