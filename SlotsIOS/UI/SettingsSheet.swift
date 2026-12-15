@@ -116,8 +116,10 @@ struct SettingsSheet: View {
                 let isSelected = item == tab
                 Button { withAnimation(.easeOut(duration: 0.22)) { tab = item } } label: {
                     Text(item.rawValue).slotsText(15)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.85)
                     .foregroundStyle(isSelected ? .white : SlotsColor.tinta)
-                    .padding(.horizontal, 18)
+                    .padding(.horizontal, 12)
                     .frame(height: 44)
                     .background(isSelected ? SlotsColor.tinta : .white, in: Capsule())
                 }
