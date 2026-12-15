@@ -45,6 +45,15 @@ mod imp {
         enviados as usize == eventos.len()
     }
 
+    /// Título de una ventana (para el log).
+    pub fn titulo(hwnd: isize) -> String {
+        unsafe {
+            let mut b = [0u16; 256];
+            let n = GetWindowTextW(HWND(hwnd as _), &mut b);
+            String::from_utf16_lossy(&b[..n.max(0) as usize])
+        }
+    }
+
     pub fn pegar() -> bool { ctrl_mas(VK_V) }
     pub fn copiar() -> bool { ctrl_mas(VK_C) }
 
@@ -64,6 +73,8 @@ pub use imp::*;
 
 #[cfg(not(windows))]
 pub fn ventana_activa() -> isize { 0 }
+#[cfg(not(windows))]
+pub fn titulo(_hwnd: isize) -> String { String::new() }
 #[cfg(not(windows))]
 pub fn pegar() -> bool { false }
 #[cfg(not(windows))]

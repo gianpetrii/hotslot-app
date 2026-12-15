@@ -1,6 +1,7 @@
 //! Spike del hito 0: bandeja, atajos globales, panel que no roba el foco, guardar y pegar en slots en memoria.
 //! Atajos: pegar Ctrl+Shift+A/S/D/Q/W · guardar Ctrl+Shift+Alt+A/S/D/Q/W · panel Ctrl+Shift+Espacio.
 
+mod log;
 mod paste;
 
 use std::sync::Mutex;
@@ -16,30 +17,46 @@ const TECLAS: [Code; 5] = [Code::KeyA, Code::KeyS, Code::KeyD, Code::KeyQ, Code:
 #[derive(Default)]
 struct Slots(Mutex<[Option<String>; 5]>);
 
+fn destino() -> String {
+    let h = paste::ventana_activa();
+    format!("ventana activa: \"{}\"", paste::titulo(h))
+}
+
 fn pegar_slot(app: &AppHandle, i: usize) {
+    log!("pegar slot {} · {}", i + 1, destino());
     let texto = app.state::<Slots>().0.lock().unwrap()[i].clone();
-    let Some(texto) = texto else { return };
-    if app.clipboard().write_text(texto).is_err() {
+    let Some(texto) = texto else {
+        log!("  slot {} vacío, no se pega nada", i + 1);
+        return;
+    };
+    if let Err(e) = app.clipboard().write_text(texto.clone()) {
+        log!("  ERROR al escribir el portapapeles: {e}");
         return;
     }
     std::thread::sleep(Duration::from_millis(40));
-    if !paste::pegar() {
-        eprintln!("[slots] no se pudo pegar (¿ventana elevada?); queda copiado");
+    if paste::pegar() {
+        log!("  Ctrl+V enviado ({} caracteres)", texto.chars().count());
+    } else {
+        log!("  FALLÓ SendInput (¿ventana elevada?); el contenido queda copiado");
     }
 }
 
 fn guardar_slot(app: &AppHandle, i: usize) {
+    log!("guardar slot {} · {}", i + 1, destino());
     let antes = app.clipboard().read_text().ok();
     if !paste::copiar() {
-        eprintln!("[slots] no se pudo copiar la selección");
+        log!("  FALLÓ SendInput al copiar la selección (¿ventana elevada?)");
         return;
     }
     std::thread::sleep(Duration::from_millis(120));
     if let Ok(texto) = app.clipboard().read_text() {
         // Si el portapapeles no cambió, no había selección.
         if Some(&texto) != antes.as_ref() || !texto.is_empty() {
+            log!("  guardado ({} caracteres, cambió el portapapeles: {})", texto.chars().count(), Some(&texto) != antes.as_ref());
             app.state::<Slots>().0.lock().unwrap()[i] = Some(texto);
         }
+    } else {
+        log!("  no se pudo leer el portapapeles después de copiar");
     }
     refrescar(app);
 }
@@ -51,11 +68,14 @@ fn refrescar(app: &AppHandle) {
 
 fn alternar_panel(app: &AppHandle) {
     let Some(w) = app.get_webview_window("panel") else { return };
+    let antes = destino();
     if w.is_visible().unwrap_or(false) {
         let _ = w.hide();
+        log!("panel oculto");
     } else {
         refrescar(app);
         let _ = w.show();
+        log!("panel mostrado · antes: {antes} · después: {}", destino());
     }
 }
 
@@ -92,11 +112,19 @@ pub fn run() {
                 .build(),
         )
         .setup(move |app| {
+            log!("--- Slots spike {} arrancó ---", env!("CARGO_PKG_VERSION"));
             let gs = app.global_shortcut();
-            gs.register(panel)?;
+            match gs.register(panel) {
+                Ok(()) => log!("atajo registrado: Ctrl+Shift+Espacio"),
+                Err(e) => log!("ERROR registrando Ctrl+Shift+Espacio: {e}"),
+            }
             for code in TECLAS {
-                gs.register(Shortcut::new(Some(pegar_mod), code))?;
-                gs.register(Shortcut::new(Some(guardar_mod), code))?;
+                for (m, nombre) in [(pegar_mod, "Ctrl+Shift"), (guardar_mod, "Ctrl+Shift+Alt")] {
+                    match gs.register(Shortcut::new(Some(m), code)) {
+                        Ok(()) => log!("atajo registrado: {nombre}+{code:?}"),
+                        Err(e) => log!("ERROR registrando {nombre}+{code:?} (¿lo usa otro programa?): {e}"),
+                    }
+                }
             }
 
             if let Some(w) = app.get_webview_window("panel") {
@@ -106,14 +134,19 @@ pub fn run() {
                 }
             }
 
+            let logs = MenuItem::with_id(app, "logs", "Abrir carpeta del log", true, None::<&str>)?;
             let salir = MenuItem::with_id(app, "salir", "Salir", true, None::<&str>)?;
-            let menu = Menu::with_items(app, &[&salir])?;
+            let menu = Menu::with_items(app, &[&logs, &salir])?;
             TrayIconBuilder::new()
                 .tooltip("Slots")
                 .menu(&menu)
                 .on_menu_event(|app, e| {
-                    if e.id.as_ref() == "salir" {
-                        app.exit(0);
+                    match e.id.as_ref() {
+                        "salir" => app.exit(0),
+                        "logs" => {
+                            let _ = std::process::Command::new("explorer").arg(log::carpeta()).spawn();
+                        }
+                        _ => {}
                     }
                 })
                 .build(app)?;
