@@ -17,6 +17,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import app.getslots.R
+import app.getslots.licencia.PuertaDeLicencia
 import app.getslots.ui.ajustes.AjustesScreen
 import app.getslots.ui.historial.HistorialScreen
 import app.getslots.ui.slots.SlotsScreen
@@ -28,7 +29,10 @@ private enum class Destino(val ruta: String, @StringRes val titulo: Int) {
 }
 
 @Composable
-fun SlotsApp() {
+fun SlotsApp() = PuertaDeLicencia { Contenido() }
+
+@Composable
+private fun Contenido() {
     val nav = rememberNavController()
     val actual by nav.currentBackStackEntryAsState()
     Scaffold(

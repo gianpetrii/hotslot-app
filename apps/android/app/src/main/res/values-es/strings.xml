@@ -32,4 +32,21 @@
     <string name="tile_label">Guardar en un slot</string>
     <string name="share_label">Slots</string>
     <string name="widget_description">Tus slots: tocá uno para copiarlo</string>
+    <string name="account">Cuenta</string>
+    <string name="account_pending">El inicio de sesión todavía no está configurado en esta versión.</string>
+    <string name="status_trial">Prueba gratis: quedan %1$d días</string>
+    <string name="status_active">Suscripción activa</string>
+    <string name="status_grace">Problema con el pago: período de gracia</string>
+    <string name="status_free">Acceso gratis</string>
+    <string name="devices">Dispositivos</string>
+    <string name="device_this">%1$s (este)</string>
+    <string name="remove">Quitar</string>
+    <string name="lock_title">Slots está bloqueado</string>
+    <string name="lock_offline">Hace demasiado que no podemos verificar tu cuenta. Conectate a internet y probá de nuevo.</string>
+    <string name="lock_devices">Esta cuenta ya está en 3 dispositivos. Quitá uno desde otro dispositivo y probá de nuevo.</string>
+    <string name="lock_verify">Verificá tu email para seguir usando Slots.</string>
+    <string name="lock_expired">Terminó tu prueba o tu suscripción.</string>
+    <string name="lock_data_safe">Tus slots y tu historial están a salvo: no se borra nada.</string>
+    <string name="lock_error">No pudimos revisar tu cuenta. Probá de nuevo.</string>
+    <string name="lock_retry">Volver a revisar</string>
 </resources>

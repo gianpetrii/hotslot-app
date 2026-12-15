@@ -32,6 +32,7 @@ fun AjustesScreen(vm: SlotsViewModel = viewModel()) {
                 OutlinedButton(onClick = { vm.cambiarLimite(limite + 10) }, enabled = limite < 200) { Text("+") }
             }
         }
+        app.getslots.licencia.SeccionCuenta()
         Text(stringResource(R.string.quick_tile_help), color = SlotsColor.TextoSecundario, style = MaterialTheme.typography.bodyMedium)
     }
 }

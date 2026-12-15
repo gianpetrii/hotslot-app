@@ -32,4 +32,21 @@
     <string name="tile_label">Save to a slot</string>
     <string name="share_label">Slots</string>
     <string name="widget_description">Your slots: tap one to copy it</string>
+    <string name="account">Account</string>
+    <string name="account_pending">Sign-in is not set up yet in this build.</string>
+    <string name="status_trial">Free trial: %1$d days left</string>
+    <string name="status_active">Subscription active</string>
+    <string name="status_grace">Payment issue: grace period</string>
+    <string name="status_free">Free access</string>
+    <string name="devices">Devices</string>
+    <string name="device_this">%1$s (this one)</string>
+    <string name="remove">Remove</string>
+    <string name="lock_title">Slots is locked</string>
+    <string name="lock_offline">We could not verify your account for too long. Connect to the internet and try again.</string>
+    <string name="lock_devices">This account is already on 3 devices. Remove one from another device and try again.</string>
+    <string name="lock_verify">Verify your email to keep using Slots.</string>
+    <string name="lock_expired">Your trial or subscription ended.</string>
+    <string name="lock_data_safe">Your slots and history are safe: nothing gets deleted.</string>
+    <string name="lock_error">We could not check your account. Try again.</string>
+    <string name="lock_retry">Check again</string>
 </resources>
