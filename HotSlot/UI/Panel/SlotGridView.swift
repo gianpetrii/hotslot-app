@@ -689,6 +689,8 @@ private struct SlotCardView: View {
                         .font(SlotsFont.tituloCard)
                         .foregroundStyle(titleColor)
                         .lineLimit(2)
+                        // Nombres largos: se achican hasta caber en dos líneas antes de cortarse con «…».
+                        .minimumScaleFactor(0.68)
                         .multilineTextAlignment(.leading)
                         .modifier(SlotReadableText(onDark: prefersLightContent))
                         .transition(.opacity)

@@ -38,7 +38,7 @@ enum HotSlotDesign {
     static let slotHeaderChipHeight: CGFloat = 20
     static let slotHeaderChipMinWidth: CGFloat = 28
     /// Altura fija de la fila del título en cards (evita saltos al editar / lápiz).
-    static let slotTitleRowHeight: CGFloat = 46
+    static let slotTitleRowHeight: CGFloat = 54
     static let shortcutBadgeWidthRegular: CGFloat = 62
 
     static let titleEditAnimation = Animation.easeInOut(duration: 0.22)
