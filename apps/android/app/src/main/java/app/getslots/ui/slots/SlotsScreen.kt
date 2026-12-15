@@ -69,10 +69,17 @@ fun SlotsScreen(vm: SlotsViewModel = viewModel()) {
     var nuevaBiblioteca by remember { mutableStateOf(false) }
     var gestionando by remember { mutableStateOf<Biblioteca?>(null) }
 
+    val consulta by vm.consulta.collectAsState()
+    val resultados by vm.resultados.collectAsState()
+
     LaunchedEffect(Unit) { vm.iniciar(nombreInicial) }
 
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize()) {
+            OutlinedTextField(
+                consulta, { vm.consulta.value = it }, Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+                singleLine = true, placeholder = { Text(stringResource(R.string.search)) },
+            )
             LazyRow(
                 contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -93,7 +100,7 @@ fun SlotsScreen(vm: SlotsViewModel = viewModel()) {
                 contentPadding = PaddingValues(16.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                items(ui.slots, key = { it.id }) { slot ->
+                items(if (consulta.isBlank()) ui.slots else resultados, key = { it.id }) { slot ->
                     TarjetaSlot(
                         slot,
                         onTocar = {

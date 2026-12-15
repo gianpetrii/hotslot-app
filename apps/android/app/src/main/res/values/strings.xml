@@ -19,4 +19,17 @@
     <string name="library_manage">Library</string>
     <string name="library_delete">Delete library</string>
     <string name="library_delete_confirm">Tap again to delete it and its slots</string>
+    <string name="search">Search</string>
+    <string name="saved">Saved</string>
+    <string name="saved_in">Saved in slot %1$d</string>
+    <string name="save_in_slot">Save in a slot</string>
+    <string name="slot_replaces">Replaces: %1$s</string>
+    <string name="delete">Delete</string>
+    <string name="history_empty">Nothing here yet. Use the Slots tile in quick settings to save what you copied.</string>
+    <string name="history_limit">Limit: %1$d items</string>
+    <string name="quick_tile_help">Tip: add the “Save to a slot” tile to your quick settings to save what you just copied.</string>
+    <string name="clipboard_empty">The clipboard is empty</string>
+    <string name="tile_label">Save to a slot</string>
+    <string name="share_label">Slots</string>
+    <string name="widget_description">Your slots: tap one to copy it</string>
 </resources>

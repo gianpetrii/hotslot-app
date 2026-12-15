@@ -49,3 +49,10 @@ fun detectarTipo(texto: String?): TipoSlot {
         else -> TipoSlot.TEXTO
     }
 }
+
+@Entity(tableName = "historial")
+data class HistorialItem(
+    @PrimaryKey val id: String = UUID.randomUUID().toString(),
+    val texto: String,
+    val creado: Long = System.currentTimeMillis(),
+)

@@ -17,6 +17,8 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import app.getslots.R
+import app.getslots.ui.ajustes.AjustesScreen
+import app.getslots.ui.historial.HistorialScreen
 import app.getslots.ui.slots.SlotsScreen
 
 private enum class Destino(val ruta: String, @StringRes val titulo: Int) {
@@ -45,13 +47,8 @@ fun SlotsApp() {
     ) { padding ->
         NavHost(nav, startDestination = Destino.Slots.ruta, modifier = Modifier.padding(padding)) {
             composable(Destino.Slots.ruta) { SlotsScreen() }
-            composable(Destino.Historial.ruta) { Pendiente() }
-            composable(Destino.Ajustes.ruta) { Pendiente() }
+            composable(Destino.Historial.ruta) { HistorialScreen() }
+            composable(Destino.Ajustes.ruta) { AjustesScreen() }
         }
     }
-}
-
-@Composable
-private fun Pendiente() {
-    Box(Modifier, contentAlignment = Alignment.Center) { Text(stringResource(R.string.soon)) }
 }

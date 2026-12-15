@@ -19,4 +19,17 @@
     <string name="library_manage">Biblioteca</string>
     <string name="library_delete">Borrar biblioteca</string>
     <string name="library_delete_confirm">Tocá de nuevo para borrarla con sus slots</string>
+    <string name="search">Buscar</string>
+    <string name="saved">Guardado</string>
+    <string name="saved_in">Guardado en el slot %1$d</string>
+    <string name="save_in_slot">Guardar en un slot</string>
+    <string name="slot_replaces">Reemplaza: %1$s</string>
+    <string name="delete">Borrar</string>
+    <string name="history_empty">Todavía no hay nada. Usá el mosaico de Slots en ajustes rápidos para guardar lo que copiaste.</string>
+    <string name="history_limit">Límite: %1$d ítems</string>
+    <string name="quick_tile_help">Tip: agregá el mosaico «Guardar en un slot» a tus ajustes rápidos para guardar lo que acabás de copiar.</string>
+    <string name="clipboard_empty">El portapapeles está vacío</string>
+    <string name="tile_label">Guardar en un slot</string>
+    <string name="share_label">Slots</string>
+    <string name="widget_description">Tus slots: tocá uno para copiarlo</string>
 </resources>

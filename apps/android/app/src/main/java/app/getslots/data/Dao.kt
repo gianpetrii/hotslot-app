@@ -9,6 +9,8 @@ import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverter
 import androidx.room.TypeConverters
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 import android.content.Context
 import kotlinx.coroutines.flow.Flow
 
@@ -48,15 +50,54 @@ interface SlotsDao {
 
     @Query("DELETE FROM bibliotecas WHERE id = :id")
     suspend fun borrarBiblioteca(id: String)
+
+    @Query("SELECT * FROM slots WHERE bibliotecaId = :bibliotecaId ORDER BY orden")
+    suspend fun slotsUnaVez(bibliotecaId: String): List<Slot>
+
+    @Query("SELECT * FROM slots WHERE id = :id")
+    suspend fun slotPorId(id: String): Slot?
+
+    @Query("SELECT * FROM bibliotecas ORDER BY orden LIMIT 1")
+    suspend fun primeraBiblioteca(): Biblioteca?
+
+    @Query("SELECT * FROM bibliotecas WHERE id = :id")
+    suspend fun biblioteca(id: String): Biblioteca?
+
+    @Query("SELECT * FROM slots WHERE tipo != 'VACIO' AND (titulo LIKE '%' || :q || '%' OR contenido LIKE '%' || :q || '%') ORDER BY bibliotecaId, orden")
+    fun buscarSlots(q: String): Flow<List<Slot>>
+
+    @Query("SELECT * FROM historial ORDER BY creado DESC")
+    fun historial(): Flow<List<HistorialItem>>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun guardarHistorial(i: HistorialItem)
+
+    @Query("DELETE FROM historial WHERE texto = :texto")
+    suspend fun borrarHistorialIgual(texto: String)
+
+    @Query("DELETE FROM historial WHERE id = :id")
+    suspend fun borrarHistorial(id: String)
+
+    @Query("DELETE FROM historial")
+    suspend fun vaciarHistorial()
+
+    @Query("DELETE FROM historial WHERE id NOT IN (SELECT id FROM historial ORDER BY creado DESC LIMIT :limite)")
+    suspend fun recortarHistorial(limite: Int)
 }
 
-@Database(entities = [Biblioteca::class, Slot::class], version = 1, exportSchema = false)
+@Database(entities = [Biblioteca::class, Slot::class, HistorialItem::class], version = 2, exportSchema = false)
 @TypeConverters(Convertidores::class)
 abstract class SlotsDatabase : RoomDatabase() {
     abstract fun dao(): SlotsDao
 
     companion object {
         fun crear(context: Context): SlotsDatabase =
-            Room.databaseBuilder(context, SlotsDatabase::class.java, "slots.db").build()
+            Room.databaseBuilder(context, SlotsDatabase::class.java, "slots.db").addMigrations(MIGRACION_1_2).build()
+
+        private val MIGRACION_1_2 = object : Migration(1, 2) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("CREATE TABLE IF NOT EXISTS `historial` (`id` TEXT NOT NULL, `texto` TEXT NOT NULL, `creado` INTEGER NOT NULL, PRIMARY KEY(`id`))")
+            }
+        }
     }
 }
