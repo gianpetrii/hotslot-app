@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Slots</title>
+<style>
+  /* Colores de shared/design/tokens.json */
+  :root { --naranja:#E2501D; --tinta:#111111; --arena:#E7DED2; --papel:#F2F2F0; --piedra:#E6E3DE; --texto2:#5E5A56; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 12px; background: var(--papel); color: var(--tinta);
+         font: 14px "Segoe UI Variable", "Segoe UI", sans-serif; user-select: none; }
+  h1 { font-size: 13px; margin: 0 0 8px; color: var(--texto2); font-weight: 600; }
+  .slot { display: flex; gap: 10px; align-items: center; background: var(--arena); border-radius: 10px;
+          padding: 10px 12px; margin-bottom: 6px; min-height: 44px; }
+  .slot b { background: var(--tinta); color: var(--papel); border-radius: 6px; padding: 2px 8px; font-size: 12px; }
+  .slot span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+  .vacio span { color: var(--texto2); }
+  p { color: var(--texto2); font-size: 12px; margin: 8px 0 0; }
+</style>
+</head>
+<body>
+<h1>Slots</h1>
+<div id="lista"></div>
+<p>Pegar: Ctrl+Shift+letra · Guardar: Ctrl+Shift+Alt+letra</p>
+<script>
+  const letras = ["A", "S", "D", "Q", "W"];
+  function pintar(slots) {
+    document.getElementById("lista").innerHTML = slots.map((t, i) =>
+      `<div class="slot ${t ? "" : "vacio"}"><b>${letras[i]}</b><span>${t ? t.replace(/</g, "&lt;").slice(0, 80) : "Vacío"}</span></div>`
+    ).join("");
+  }
+  pintar([null, null, null, null, null]);
+  window.__TAURI__.event.listen("slots", e => pintar(e.payload));
+</script>
+</body>
+</html>
