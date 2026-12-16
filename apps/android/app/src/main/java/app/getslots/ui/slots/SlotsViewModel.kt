@@ -82,6 +82,8 @@ class SlotsViewModel(app: Application) : AndroidViewModel(app) {
     /** Vacía (o quita) un slot; devuelve cómo estaba para poder deshacer. */
     fun borrarSlot(id: String, alTerminar: (Slot?) -> Unit) = viewModelScope.launch { alTerminar(repo.borrarSlot(id)) }
 
+    fun mover(id: String, destinoId: String) = viewModelScope.launch { repo.mover(id, destinoId) }
+
     fun deshacer(slot: Slot) = viewModelScope.launch { repo.restaurar(slot) }
 
     fun agregarAlHistorial(texto: String, alTerminar: (Boolean) -> Unit = {}) = viewModelScope.launch {

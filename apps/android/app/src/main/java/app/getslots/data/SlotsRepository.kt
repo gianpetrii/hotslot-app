@@ -98,6 +98,17 @@ class SlotsRepository(
         return slot
     }
 
+    /** Mueve un slot a la posición de otro y reacomoda el orden. */
+    suspend fun mover(id: String, destinoId: String) {
+        val lista = dao.slotsUnaVez(dao.slotPorId(id)?.bibliotecaId ?: return).sortedBy { it.orden }.toMutableList()
+        val desde = lista.indexOfFirst { it.id == id }
+        val hasta = lista.indexOfFirst { it.id == destinoId }
+        if (desde < 0 || hasta < 0 || desde == hasta) return
+        lista.add(hasta, lista.removeAt(desde))
+        dao.guardarSlots(lista.mapIndexed { i, sl -> sl.copy(orden = i + 1) })
+        alCambiar()
+    }
+
     /** Deshace [borrarSlot]. */
     suspend fun restaurar(slot: Slot) {
         db.withTransaction {

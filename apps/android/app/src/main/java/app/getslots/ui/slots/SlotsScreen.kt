@@ -32,6 +32,12 @@ import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
+import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.zIndex
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -90,6 +96,9 @@ fun SlotsScreen(vm: SlotsViewModel = viewModel()) {
     var renombrando by remember { mutableStateOf<app.getslots.data.Biblioteca?>(null) }
     var borrando by remember { mutableStateOf<app.getslots.data.Biblioteca?>(null) }
     var hayPortapapeles by remember { mutableStateOf(false) }
+    val limites = remember { mutableMapOf<String, androidx.compose.ui.geometry.Rect>() }
+    var arrastrando by remember { mutableStateOf<String?>(null) }
+    var desplazamiento by remember { mutableStateOf(androidx.compose.ui.geometry.Offset.Zero) }
 
     LaunchedEffect(Unit) { vm.iniciar(nombreInicial) }
     LaunchedEffect(historial, pedido, ui.activa?.id) { hayPortapapeles = Portapapeles.hayContenido(contexto) }
@@ -131,7 +140,25 @@ fun SlotsScreen(vm: SlotsViewModel = viewModel()) {
                                     alTocar = { tocar(slot) }, alEditar = { pedido = PedidoSlot.Editar(slot) },
                                     puedeVaciar = vm.puedeQuitar(slot),
                                     alVaciar = { vm.borrarSlot(slot.id) { previo -> previo?.let { deshacer = it to textoSlotVaciado } } },
-                                    modifier = Modifier.filas(filasDe(slot)),
+                                    modifier = Modifier.filas(filasDe(slot))
+                                        .onGloballyPositioned { limites[slot.id] = it.boundsInRoot() }
+                                        .zIndex(if (arrastrando == slot.id) 1f else 0f)
+                                        .graphicsLayer {
+                                            if (arrastrando == slot.id) { translationX = desplazamiento.x; translationY = desplazamiento.y; scaleX = 1.04f; scaleY = 1.04f }
+                                        }
+                                        .then(if (editando) Modifier.pointerInput(slot.id, ui.slots.size) {
+                                            detectDragGesturesAfterLongPress(
+                                                onDragStart = { arrastrando = slot.id; desplazamiento = androidx.compose.ui.geometry.Offset.Zero },
+                                                onDrag = { c, d -> c.consume(); desplazamiento += d },
+                                                onDragEnd = {
+                                                    val centro = limites[slot.id]?.center?.plus(desplazamiento)
+                                                    val destino = centro?.let { c -> limites.entries.firstOrNull { it.key != slot.id && it.value.contains(c) }?.key }
+                                                    if (destino != null) vm.mover(slot.id, destino)
+                                                    arrastrando = null; desplazamiento = androidx.compose.ui.geometry.Offset.Zero
+                                                },
+                                                onDragCancel = { arrastrando = null; desplazamiento = androidx.compose.ui.geometry.Offset.Zero },
+                                            )
+                                        } else Modifier),
                                 )
                             }
                         }
