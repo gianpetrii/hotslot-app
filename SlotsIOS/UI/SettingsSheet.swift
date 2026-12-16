@@ -285,7 +285,7 @@ struct SettingsSheet: View {
                             pill("Gestionar") { subscription.manage() }
                         }
                     } else if license.status != .active && license.status != .free {
-                        row("Suscribirme", detail: "\(subscription.priceText) por año. Se renueva sola hasta que la canceles. Vale en iPhone y Mac.") {
+                        row("Suscripción anual", detail: "\(subscription.priceText) por año. Se renueva sola hasta que la canceles. Vale en iPhone y Mac.") {
                             pill(subscription.isPurchasing ? "…" : "Suscribirme") {
                                 guard let uid = account.profile?.uid else { return }
                                 Task { await subscription.purchase(uid: uid); accountError = subscription.errorMessage }

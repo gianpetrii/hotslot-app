@@ -94,6 +94,7 @@ struct AccountGateView: View {
     private enum Field { case email, password }
 
     private static let privacyURL = "https://getslots.app/privacy.html"
+    private static let termsURL = "https://getslots.app/terms.html"
 
     init(account: AccountService) { _flow = State(initialValue: AccountFlow(account: account)) }
 
@@ -144,7 +145,7 @@ struct AccountGateView: View {
         Group {
             eyebrow("30 días gratis")
             title("Iniciá sesión para usar Slots")
-            bodyText("Tu prueba gratis de 30 días empieza con tu cuenta. Después, USD 9,99 por año para Mac y iPhone.")
+            bodyText("Tu prueba gratis de 30 días empieza con tu cuenta. Después, US$ 9,99 por año para Mac y iPhone.")
             VStack(spacing: 10) {
                 Button { flow.signInWithApple() } label: {
                     HStack(spacing: 10) {
@@ -173,7 +174,7 @@ struct AccountGateView: View {
             .buttonStyle(.plain)
             .padding(.top, 8)
             errorLine
-            Text("Al continuar aceptás la [Política de privacidad](\(Self.privacyURL)).")
+            Text("Al continuar aceptás los [Términos](\(Self.termsURL)) y la [Política de privacidad](\(Self.privacyURL)).")
                 .slotsText(12, medium: false)
                 .foregroundStyle(SlotsColor.textoSecundario)
                 .tint(SlotsColor.textoSecundario)

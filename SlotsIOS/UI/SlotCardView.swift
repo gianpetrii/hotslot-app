@@ -42,7 +42,7 @@ struct SlotCardView: View {
 
     private var secondary: Color {
         if imageFileName != nil { return .white }
-        return usesLightContent ? .white.opacity(0.72) : SlotsColor.textoSecundario
+        return usesLightContent ? .white.opacity(0.9) : SlotsColor.textoSecundario
     }
 
     var body: some View {
@@ -61,6 +61,7 @@ struct SlotCardView: View {
                     Text(isEmpty ? "Slot \(slot.order)" : "\(SlotCardText.kindLabel(slot))\n\(SlotCardText.detail(slot))")
                         .slotsText(12, lineHeight: 1.2)
                         .foregroundStyle(secondary)
+                        .shadow(color: usesLightContent ? .black.opacity(0.25) : .clear, radius: 2, y: 1)
                         .lineLimit(2)
                 }
                 Spacer(minLength: SlotsSpace.s)

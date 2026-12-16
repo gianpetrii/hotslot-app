@@ -173,7 +173,7 @@ struct SlotsScreen: View {
                 }
                 .accessibilityLabel("Historial")
             }
-            if isEditing {
+            do {
                 Button { showSettings = true } label: {
                     Image(systemName: "gearshape")
                         .font(.system(size: 17, weight: .medium))

@@ -23,8 +23,8 @@ final class SubscriptionService {
 
     private var updatesTask: Task<Void, Never>?
 
-    /// «USD 9,99» (o el precio local de la persona).
-    var priceText: String { product?.displayPrice ?? "USD 9,99" }
+    /// «US$ 9,99» (o el precio local de la persona).
+    var priceText: String { product?.displayPrice ?? "US$ 9,99" }
 
     func start() {
         guard updatesTask == nil else { return }
