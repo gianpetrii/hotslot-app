@@ -142,7 +142,7 @@ struct NotchShelfView: View {
         // Mismo vidrio, borde y sombra que `PanelChrome`, con la silueta colgada del techo.
         .background {
             ZStack {
-                SlotsColor.vidrioTinte
+                SlotsColor.vidrioNotch
                 ShapedVisualEffectBackground(shape: shape, size: glassSize)
                     .opacity(0.85)
             }

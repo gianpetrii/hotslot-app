@@ -711,7 +711,7 @@ private struct SlotCardView: View {
         }
         Menu(tr("Color de fondo")) {
             Button { onSetBackground(nil) } label: {
-                Label { Text(tr("Predeterminado (Piedra)")) } icon: { Image(nsImage: Self.colorDot(0xE6E3DE)) }
+                Label { Text(tr("Predeterminado (Piedra)")) } icon: { Image(nsImage: Self.colorDot(NSApp.effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua ? 0x4A453F : 0xE6E3DE)) }
             }
             Button { onSetBackground(SlotsPalette.brandGradientAsset) } label: {
                 Label { Text(tr("Degradé naranja (marca)")) } icon: { Image(nsImage: Self.colorDot(0xE2501D)) }

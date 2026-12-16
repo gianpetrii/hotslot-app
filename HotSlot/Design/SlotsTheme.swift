@@ -65,11 +65,13 @@ enum SlotsColor {
     // MARK: Superficies
     static let papel = Color.slotsDynamic(light: 0xF2F2F0, dark: 0x0F0E0D)
     /// Fondo predeterminado de las cards de slot.
-    static let piedra = Color.slotsDynamic(light: 0xE6E3DE, dark: 0x2C2A27)
+    static let piedra = Color.slotsDynamic(light: 0xE6E3DE, dark: 0x4A453F)
     static let arena = Color.slotsDynamic(light: 0xE7DED2, dark: 0x2A2420)
     static let teclaFondo = Color.slotsDynamic(light: 0xF1EDE8, dark: 0x3A3734)
     /// Pill inactiva, botones redondos, controles sobre el vidrio.
     static let superficieAlta = Color.slotsDynamic(light: 0xFFFFFF, lightOpacity: 0.85, dark: 0xFFFFFF, darkOpacity: 0.10)
+    /// El vidrio del notch desenfoca lo que hay detrás de la pantalla (no solo la ventana): en oscuro necesita más tinte para no verse gris.
+    static let vidrioNotch = Color.slotsDynamic(light: 0xF6F1EB, lightOpacity: 0.58, dark: 0x1E1C1A, darkOpacity: 0.9)
     static let vidrioTinte = Color.slotsDynamic(light: 0xF6F1EB, lightOpacity: 0.58, dark: 0x1E1C1A, darkOpacity: 0.66)
 
     /// Campo de búsqueda y controles translúcidos sobre el vidrio.
