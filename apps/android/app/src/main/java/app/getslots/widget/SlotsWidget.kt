@@ -29,6 +29,7 @@ import app.getslots.R
 import app.getslots.SlotsApplication
 import app.getslots.data.Slot
 
+private val Blanco = Color(0xFFFFFFFF)
 private val Arena = Color(0xFFE7DED2)
 private val Papel = Color(0xFFF2F2F0)
 private val Tinta = Color(0xFF111111)
@@ -42,7 +43,7 @@ class SlotsWidget : GlanceAppWidget() {
         val slots = repo.slotsActivos()
         val vacio = context.getString(R.string.slot_empty)
         provideContent {
-            Column(GlanceModifier.fillMaxSize().background(Papel).padding(8.dp).cornerRadius(20.dp)) {
+            Column(GlanceModifier.fillMaxSize().background(Papel).padding(8.dp).cornerRadius(28.dp)) {
                 slots.forEach { s -> FilaSlot(s, vacio, context) }
             }
         }
@@ -56,8 +57,8 @@ private fun FilaSlot(s: Slot, vacio: String, context: Context) {
         GlanceModifier.fillMaxWidth().padding(vertical = 3.dp)
             .clickable(actionRunCallback<CopiarSlotAction>(actionParametersOf(SlotId to s.id))),
     ) {
-        Column(GlanceModifier.fillMaxWidth().background(Arena).cornerRadius(12.dp).padding(horizontal = 10.dp, vertical = 5.dp)) {
-            Text("${s.orden}  $titulo", style = TextStyle(color = ColorProvider(Tinta), fontSize = 13.sp, fontWeight = FontWeight.Medium), maxLines = 1)
+        Column(GlanceModifier.fillMaxWidth().background(if (s.vacio) Arena else Blanco).cornerRadius(16.dp).padding(horizontal = 12.dp, vertical = 7.dp)) {
+            Text(titulo, style = TextStyle(color = ColorProvider(Tinta), fontSize = 15.sp, fontWeight = FontWeight.Medium), maxLines = 1)
             Text(
                 if (s.vacio) vacio else (s.contenido ?: s.nombreArchivo ?: "").replace('\n', ' '),
                 style = TextStyle(color = ColorProvider(Gris), fontSize = 11.sp), maxLines = 1,

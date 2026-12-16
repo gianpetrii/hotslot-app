@@ -15,6 +15,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.graphics.Color
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -53,7 +55,8 @@ private fun Bienvenida(alTerminar: () -> Unit) {
             Text(stringResource(R.string.onb_skip), style = slotsText(16f), color = SlotsColor.TextoSecundario)
         }
         Box(Modifier.weight(1f))
-        Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        Ilustracion()
+        Column(Modifier.padding(top = 24.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Text(stringResource(titulos[pagina]), style = slotsText(44f, tracking = -0.04f, lineHeight = 1f))
             Text(stringResource(textos[pagina]), style = slotsText(18f, medium = false, lineHeight = 1.35f), color = SlotsColor.TextoSecundario)
         }
@@ -64,5 +67,30 @@ private fun Bienvenida(alTerminar: () -> Unit) {
             }
         }
         BotonPrimario(stringResource(if (pagina < 2) R.string.onb_next else R.string.onb_start), { if (pagina < 2) pagina++ else alTerminar() })
+    }
+}
+
+@Composable
+private fun MiniTarjeta(tipo: String, detalle: String, titulo: String, fondo: Color, oscuro: Boolean, modifier: Modifier = Modifier) {
+    val texto = if (oscuro) Color.White else SlotsColor.Tinta
+    val suave = if (oscuro) SlotsColor.TextoSobreOscuro else SlotsColor.TextoSecundario
+    Column(modifier.height(120.dp).background(fondo, RoundedCornerShape(20.dp)).padding(14.dp), verticalArrangement = Arrangement.SpaceBetween) {
+        Text("$tipo\n$detalle", style = slotsText(12f, medium = false, lineHeight = 1.2f), color = suave)
+        Text(titulo, style = slotsText(20f, tracking = -0.035f, lineHeight = 0.95f), color = texto, maxLines = 2)
+    }
+}
+
+/** Cuatro tarjetas de ejemplo, como en la bienvenida de iPhone. */
+@Composable
+private fun Ilustracion() {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            MiniTarjeta(stringResource(R.string.kind_link), "behance.net", stringResource(R.string.copied), Color.White, false, Modifier.weight(1f))
+            MiniTarjeta(stringResource(R.string.kind_text), androidx.compose.ui.res.pluralStringResource(R.plurals.words, 8, 8), "Gracias por escribir", SlotsColor.CardOscura, true, Modifier.weight(1f))
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            MiniTarjeta(stringResource(R.string.kind_color), "#E2501D", "Naranja de marca", SlotsColor.Naranja, true, Modifier.weight(1f))
+            MiniTarjeta(stringResource(R.string.kind_file), "PDF · 212 KB", "Contrato.pdf", Color.White, false, Modifier.weight(1f))
+        }
     }
 }
