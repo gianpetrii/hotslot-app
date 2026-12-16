@@ -18,7 +18,7 @@ Las plataformas no usan los nombres viejos (`papel`, `piedra`…) para decidir c
 | Rol | Claro | Oscuro | Notas |
 |---|---|---|---|
 | `fondoBase` | `#F2F2F0` (papel) | `#0F0E0D` | Fondo de ventanas sin vidrio |
-| `superficie` | `#E6E3DE` (piedra) | `#2C2A27` | Tarjeta de slot por defecto |
+| `superficie` | `#E6E3DE` (piedra) | `#2C2A27` | Paneles y tarjetas de Ajustes. La tarjeta de slot por defecto (piedra) usa `#4A453F` en oscuro para distinguirse de Tinta y del vidrio |
 | `superficieAlta` | `#FFFFFF` · 85 % | `#FFFFFF` · 10 % | Pill inactiva, botones redondos |
 | `arena` | `#E7DED2` | `#2A2420` | Variante cálida de slot |
 | `teclaFondo` | `#F1EDE8` | `#3A3734` | Chip de atajos |
