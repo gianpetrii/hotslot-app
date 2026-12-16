@@ -141,7 +141,7 @@ struct PanelChrome<Content: View>: View {
         .frame(width: revealWidth, height: revealHeight, alignment: .topLeading)
         .clipShape(shape)
         .overlay {
-            shape.strokeBorder(Color.white.opacity(0.75), lineWidth: 1)
+            shape.strokeBorder(SlotsColor.bordeVidrio, lineWidth: 1)
         }
         .frame(width: HotSlotDesign.panelWidth, height: HotSlotDesign.panelHeight, alignment: .topLeading)
         .contentShape(shape)

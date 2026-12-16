@@ -93,7 +93,7 @@ struct PanelLibraryBar: View {
         .overlay {
             if isGhost {
                 Capsule(style: .continuous)
-                    .strokeBorder(SlotsColor.tinta.opacity(0.35), style: StrokeStyle(lineWidth: 1.5, dash: [5, 4]))
+                    .strokeBorder(SlotsColor.textoPrincipal.opacity(0.35), style: StrokeStyle(lineWidth: 1.5, dash: [5, 4]))
             } else if isSlotDropHover {
                 Capsule(style: .continuous)
                     .strokeBorder(SlotsColor.naranja.opacity(0.4), lineWidth: 1.5)
@@ -294,24 +294,24 @@ struct PanelLibraryBar: View {
             HStack(spacing: 0) {
                 Text(tr("Guardar portapapeles"))
                     .font(SlotsFont.textoUI)
-                    .foregroundStyle(.white)
+                    .foregroundStyle(SlotsColor.accionTexto)
                     .padding(.leading, 20)
                     .padding(.trailing, 14)
 
                 Text("›")
                     .font(.system(size: 18, weight: .medium))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(SlotsColor.accionTexto)
                     .frame(width: 36, height: 36)
                     .background {
                         Circle()
-                            .fill(Color.white.opacity(0.12))
+                            .fill(SlotsColor.accionTexto.opacity(0.12))
                     }
                     .padding(.trailing, 6)
             }
             .frame(height: SlotsRadius.controlAlto)
             .background {
                 Capsule(style: .continuous)
-                    .fill(SlotsColor.cardOscura)
+                    .fill(SlotsColor.accionFondo)
             }
         }
         .buttonStyle(.plain)
@@ -328,10 +328,10 @@ private struct AddLibraryButtonStyle: ButtonStyle {
             .frame(width: SlotsRadius.controlAlto, height: SlotsRadius.controlAlto)
             .background {
                 Circle()
-                    .fill(Color.white.opacity(0.85))
+                    .fill(SlotsColor.superficieAlta)
                     .overlay {
                         Circle()
-                            .strokeBorder(Color.black.opacity(0.12), lineWidth: 1)
+                            .strokeBorder(SlotsColor.separador, lineWidth: 1)
                     }
             }
             .slotsHoverLift(isHovering, scales: true)
@@ -356,11 +356,11 @@ struct LibraryPillLabel: View {
                 .fixedSize(horizontal: false, vertical: true)
             Text("\(count)")
                 .font(SlotsFont.etiqueta)
-                .foregroundStyle(isActive ? Color.white : SlotsColor.tinta)
+                .foregroundStyle(isActive ? Color.white : SlotsColor.textoPrincipal)
                 .frame(minWidth: 26, minHeight: 26)
                 .background {
                     Circle()
-                        .fill(isActive ? SlotsColor.naranja : Color.black.opacity(0.07))
+                        .fill(isActive ? SlotsColor.naranja : SlotsColor.chip)
                 }
         }
         .padding(.leading, 20)
@@ -368,9 +368,9 @@ struct LibraryPillLabel: View {
         .frame(height: SlotsRadius.controlAlto)
         .background {
             Capsule(style: .continuous)
-                .fill(isActive ? SlotsColor.tinta : Color.white.opacity(0.85))
+                .fill(isActive ? SlotsColor.pillActivaFondo : SlotsColor.superficieAlta)
         }
-        .foregroundStyle(isActive ? Color.white : SlotsColor.tinta)
+        .foregroundStyle(isActive ? SlotsColor.pillActivaTexto : SlotsColor.textoPrincipal)
     }
 }
 

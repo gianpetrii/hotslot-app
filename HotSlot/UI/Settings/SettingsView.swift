@@ -62,17 +62,16 @@ struct SettingsView: View {
             // Vidrio con valores fijos (sin material que cambie con lo que hay detrás): ver handoff de Ajustes.
             ZStack {
                 VisualEffectBackground(material: .hudWindow, blendingMode: .behindWindow, cornerRadius: SlotsRadius.ventana)
-                Color(slotsHex: 0xF6F1EB, opacity: 0.6)
+                SlotsColor.vidrioTinte
             }
             .clipShape(RoundedRectangle(cornerRadius: SlotsRadius.ventana, style: .continuous))
         }
         .overlay {
             // Borde fino para que se note dónde termina la ventana.
             RoundedRectangle(cornerRadius: SlotsRadius.ventana, style: .continuous)
-                .strokeBorder(Color.white.opacity(0.75), lineWidth: 1)
+                .strokeBorder(SlotsColor.bordeVidrio, lineWidth: 1)
                 .allowsHitTesting(false)
         }
-        .environment(\.colorScheme, .light)
         .onAppear {
             confirmLibraryDelete = AppSettings.load().confirmLibraryDelete
             clickItemAction = AppSettings.load().clickItemAction
@@ -587,23 +586,23 @@ struct SettingsSidebarItem: View {
                 case .ok:
                     Image(systemName: "checkmark")
                         .font(.system(size: 10, weight: .bold))
-                        .foregroundStyle(.white)
+                        .foregroundStyle(SlotsColor.accionTexto)
                         .frame(width: 22, height: 22)
                         .background(Circle().fill(SlotsColor.naranja))
                 case .missing:
                     Text("!")
                         .font(SettingsStyle.semibold(12))
-                        .foregroundStyle(.white)
+                        .foregroundStyle(SlotsColor.accionTexto)
                         .frame(width: 22, height: 22)
-                        .background(Circle().fill(SlotsColor.tinta))
+                        .background(Circle().fill(SlotsColor.accionFondo))
                 }
             }
             .padding(.horizontal, 16)
             .frame(height: 44)
-            .foregroundStyle(isSelected ? Color.white : SlotsColor.tinta)
+            .foregroundStyle(isSelected ? SlotsColor.pillActivaTexto : SlotsColor.textoPrincipal)
             .background {
                 Capsule(style: .continuous)
-                    .fill(isSelected ? SlotsColor.tinta : Color.white.opacity(isHovering ? 0.8 : 0.5))
+                    .fill(isSelected ? SlotsColor.pillActivaFondo : (isHovering ? SlotsColor.superficieAlta : SlotsColor.notaFondo))
             }
             .contentShape(Capsule(style: .continuous))
         }
@@ -625,7 +624,7 @@ private struct ProfileNameField: View {
         TextField("", text: $text, prompt: Text(tr("Tu nombre")).foregroundStyle(SlotsColor.textoSecundario.opacity(0.6)))
             .textFieldStyle(.plain)
             .font(SettingsStyle.regular(13))
-            .foregroundStyle(SlotsColor.tinta)
+            .foregroundStyle(SlotsColor.textoPrincipal)
             .focused($focused)
             .padding(.leading, 12)
             .padding(.trailing, 34)

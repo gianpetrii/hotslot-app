@@ -18,7 +18,7 @@ struct HistoryListView: View {
             HStack(alignment: .firstTextBaseline) {
                 Text(tr("Historial"))
                     .font(SlotsFont.tituloHistorial)
-                    .foregroundStyle(SlotsColor.tinta)
+                    .foregroundStyle(SlotsColor.textoPrincipal)
                 Spacer(minLength: 8)
                 Text(tr("Arrastrá a un slot"))
                     .font(SlotsFont.textoUI)

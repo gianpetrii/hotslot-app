@@ -100,7 +100,7 @@ struct ClipRowView: View {
                         .background {
                             if showsPinBackdrop {
                                 Circle()
-                                    .fill(Color.white.opacity(0.92))
+                                    .fill(SlotsColor.fondoElevado)
                                     .shadow(color: Color.black.opacity(0.08), radius: 4, y: 2)
                             }
                         }
@@ -177,7 +177,7 @@ struct ClipRowView: View {
                         }
                         Text(item.handoffPanelPrimaryLine())
                             .font(SlotsFont.textoUI)
-                            .foregroundStyle(SlotsColor.tinta)
+                            .foregroundStyle(SlotsColor.textoPrincipal)
                             .lineLimit(isExpanded ? 6 : 4)
                     }
                     .padding(.trailing, 28)
@@ -193,7 +193,7 @@ struct ClipRowView: View {
                         .lineLimit(1)
                     Text(item.content.fileName)
                         .font(SlotsFont.textoUI)
-                        .foregroundStyle(SlotsColor.tinta)
+                        .foregroundStyle(SlotsColor.textoPrincipal)
                         .lineLimit(1)
                         .truncationMode(.middle)
                     Text(item.content.fileDetail)
@@ -213,7 +213,7 @@ struct ClipRowView: View {
                 }
                 Text(item.handoffPanelPrimaryLine())
                     .font(SlotsFont.textoUI)
-                    .foregroundStyle(SlotsColor.tinta)
+                    .foregroundStyle(SlotsColor.textoPrincipal)
                     .lineLimit(isExpanded ? 8 : Self.collapsedTextLines)
                     .background { textOverflowProbe }
                     .padding(.trailing, isHovering || item.isPinned ? 28 : 0)
@@ -282,9 +282,9 @@ struct ClipRowView: View {
         // Opaco al pasar el mouse, como las cards de los slots: con un fondo translúcido la sombra
         // de la fila se ve a través y parece una sombra en las letras.
         if isHovering { return SlotsColor.papel }
-        if isKeyboardHighlighted { return Color.white.opacity(0.95) }
-        if isFirst { return Color.white.opacity(0.92) }
-        return Color.white.opacity(0.55)
+        if isKeyboardHighlighted { return SlotsColor.filaResaltada }
+        if isFirst { return SlotsColor.filaPrimera }
+        return SlotsColor.filaReposo
     }
 
     @ViewBuilder
@@ -298,7 +298,7 @@ struct ClipRowView: View {
                     FileClipIconView(content: item.content, side: 32)
                     Text(item.content.fileName)
                         .font(SlotsFont.textoUI)
-                        .foregroundStyle(SlotsColor.tinta)
+                        .foregroundStyle(SlotsColor.textoPrincipal)
                         .lineLimit(1)
                         .truncationMode(.middle)
                 }
@@ -306,7 +306,7 @@ struct ClipRowView: View {
                 let trimmed = string.trimmingCharacters(in: .whitespacesAndNewlines)
                 Text(trimmed)
                     .font(SlotsFont.textoUI)
-                    .foregroundStyle(SlotsColor.tinta)
+                    .foregroundStyle(SlotsColor.textoPrincipal)
                     .lineLimit(isExpanded ? 12 : 4)
                     .truncationMode(.tail)
                     .multilineTextAlignment(.leading)
@@ -359,7 +359,7 @@ struct ClipRowView: View {
     private var backgroundFill: Color {
         if isKeyboardHighlighted { return SlotsColor.naranja.opacity(0.12) }
         if item.isPinned { return SlotsColor.teclaFondo }
-        if isHovering { return Color.white.opacity(0.92) }
+        if isHovering { return SlotsColor.filaPrimera }
         return SlotsColor.papel.opacity(0.5)
     }
 }

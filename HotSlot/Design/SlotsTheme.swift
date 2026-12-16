@@ -43,6 +43,17 @@ enum SlotsColor {
     static let tinta = Color(slotsHex: 0x111111)
     static let cardOscura = Color.slotsDynamic(light: 0x1C1C1C, dark: 0x151413)
 
+    // MARK: Fijos para fondos que no cambian con el tema (colores de slot elegidos por la persona, placas blancas)
+    static let tintaSecundaria = Color(slotsHex: 0x5E5A56)
+    static let teclaFondoClaro = Color(slotsHex: 0xF1EDE8)
+
+    // MARK: Slot vacío y bordes
+    static let slotVacio = Color.slotsDynamic(light: 0xFFFFFF, lightOpacity: 0.28, dark: 0xFFFFFF, darkOpacity: 0.05)
+    static let slotVacioHover = Color.slotsDynamic(light: 0xFFFFFF, lightOpacity: 0.6, dark: 0xFFFFFF, darkOpacity: 0.10)
+    static let bordeDiscontinuo = Color.slotsDynamic(light: 0x000000, lightOpacity: 0.22, dark: 0xFFFFFF, darkOpacity: 0.24)
+    /// Borde de 1 px para cards oscuras: en tema oscuro se separan del fondo.
+    static let bordeCardOscura = Color.slotsDynamic(light: 0x000000, lightOpacity: 0, dark: 0xFFFFFF, darkOpacity: 0.12)
+
     // MARK: Texto
     static let textoPrincipal = Color.slotsDynamic(light: 0x111111, dark: 0xF2F2F0)
     static let textoSecundario = Color.slotsDynamic(light: 0x5E5A56, dark: 0xA9A39C)
@@ -60,6 +71,25 @@ enum SlotsColor {
     /// Pill inactiva, botones redondos, controles sobre el vidrio.
     static let superficieAlta = Color.slotsDynamic(light: 0xFFFFFF, lightOpacity: 0.85, dark: 0xFFFFFF, darkOpacity: 0.10)
     static let vidrioTinte = Color.slotsDynamic(light: 0xF6F1EB, lightOpacity: 0.58, dark: 0x1E1C1A, darkOpacity: 0.66)
+
+    /// Campo de búsqueda y controles translúcidos sobre el vidrio.
+    static let campo = Color.slotsDynamic(light: 0xFFFFFF, lightOpacity: 0.6, dark: 0xFFFFFF, darkOpacity: 0.08)
+    static let campoBorde = Color.slotsDynamic(light: 0xFFFFFF, lightOpacity: 0.8, dark: 0xFFFFFF, darkOpacity: 0.10)
+    /// Chip o botón redondo discreto (atajos, cerrar, filtros).
+    static let chip = Color.slotsDynamic(light: 0x000000, lightOpacity: 0.07, dark: 0xFFFFFF, darkOpacity: 0.10)
+    /// Fila del historial: reposo, primera, resaltada con teclado y con el mouse encima.
+    static let filaReposo = Color.slotsDynamic(light: 0xFFFFFF, lightOpacity: 0.55, dark: 0xFFFFFF, darkOpacity: 0.06)
+    static let filaPrimera = Color.slotsDynamic(light: 0xFFFFFF, lightOpacity: 0.92, dark: 0xFFFFFF, darkOpacity: 0.09)
+    static let filaResaltada = Color.slotsDynamic(light: 0xFFFFFF, lightOpacity: 0.95, dark: 0xFFFFFF, darkOpacity: 0.14)
+    /// Botón flotante sobre una miniatura o fila (fijar).
+    static let fondoElevado = Color.slotsDynamic(light: 0xFFFFFF, lightOpacity: 0.92, dark: 0x3A3836)
+
+    /// Card de Ajustes y de cuenta.
+    static let tarjeta = Color.slotsDynamic(light: 0xFFFFFF, dark: 0x262422)
+    /// Opción elegida en un control segmentado y botones de paso.
+    static let opcionActiva = Color.slotsDynamic(light: 0xFFFFFF, dark: 0x4A4743)
+    /// Nota informativa fuera de las cards.
+    static let notaFondo = Color.slotsDynamic(light: 0xFFFFFF, lightOpacity: 0.5, dark: 0xFFFFFF, darkOpacity: 0.05)
 
     // MARK: Controles
     /// Biblioteca activa (se invierte en oscuro).

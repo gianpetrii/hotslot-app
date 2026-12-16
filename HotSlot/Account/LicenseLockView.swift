@@ -33,7 +33,7 @@ struct LicenseLockView: View {
         .frame(width: 440)
         .background(
             RoundedRectangle(cornerRadius: 28, style: .continuous)
-                .fill(Color.white)
+                .fill(SlotsColor.tarjeta)
                 .shadow(color: Color(slotsHex: 0x28190A, opacity: 0.30), radius: 40, y: 30)
         )
         .disabled(busy)
@@ -54,7 +54,7 @@ struct LicenseLockView: View {
                 HStack {
                     Text(device.name)
                         .font(SettingsStyle.medium(15))
-                        .foregroundStyle(SlotsColor.tinta)
+                        .foregroundStyle(SlotsColor.textoPrincipal)
                     Spacer()
                     Button(tr("Quitar")) {
                         Task { busy = true; await license.check(removing: device.id); busy = false; appState.presentGate?() }
@@ -97,7 +97,7 @@ struct LicenseLockView: View {
 
     private func title(_ text: String) -> some View {
         Text(text).font(SettingsStyle.medium(30)).tracking(-1.05)
-            .foregroundStyle(SlotsColor.tinta).fixedSize(horizontal: false, vertical: true)
+            .foregroundStyle(SlotsColor.textoPrincipal).fixedSize(horizontal: false, vertical: true)
     }
 
     private func bodyText(_ text: String) -> some View {
@@ -107,9 +107,9 @@ struct LicenseLockView: View {
 
     private func primary(_ title: String, action: @escaping () async -> Void) -> some View {
         Button { Task { await action() } } label: {
-            Text(title).font(SettingsStyle.medium(16)).foregroundStyle(.white)
+            Text(title).font(SettingsStyle.medium(16)).foregroundStyle(SlotsColor.accionTexto)
                 .frame(maxWidth: .infinity).frame(height: 52)
-                .background(Capsule(style: .continuous).fill(SlotsColor.tinta))
+                .background(Capsule(style: .continuous).fill(SlotsColor.accionFondo))
                 .contentShape(Capsule())
         }
         .buttonStyle(TutorialPressStyle(scale: 0.95))
@@ -117,7 +117,7 @@ struct LicenseLockView: View {
 
     private func secondary(_ title: String, action: @escaping () async -> Void) -> some View {
         Button { Task { await action() } } label: {
-            Text(title).font(SettingsStyle.medium(16)).foregroundStyle(SlotsColor.tinta)
+            Text(title).font(SettingsStyle.medium(16)).foregroundStyle(SlotsColor.textoPrincipal)
                 .frame(maxWidth: .infinity).frame(height: 52)
                 .background(Capsule(style: .continuous).fill(SlotsColor.teclaFondo))
                 .contentShape(Capsule())
@@ -152,7 +152,6 @@ final class LicenseLockController: NSObject {
             LicenseLockView(appState: appState)
         }
         .ignoresSafeArea()
-        .environment(\.colorScheme, .light)
         let hosting = NSHostingController(rootView: root)
         hosting.safeAreaRegions = []
         lock.contentViewController = hosting
