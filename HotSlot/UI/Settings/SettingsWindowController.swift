@@ -4,7 +4,8 @@ import SwiftUI
 
 /// Ventana de ajustes regular. Las apps de menú bar no reciben teclas hasta pasar a `.regular`.
 final class SettingsWindowController: NSObject, NSWindowDelegate {
-    /// Ventana sin marco ni botones (diseño de Dante): se cierra con Esc, ⌘W o clic afuera.
+    /// Ventana sin marco (diseño de Dante): se queda abierta hasta que la persona la cierra con el botón, Esc o ⌘W.
+    /// Clic afuera, el menú de la barra o sacar una captura no la cierran, y se puede arrastrar desde el fondo.
     private final class SettingsWindow: NSWindow {
         override var canBecomeKey: Bool { true }
         override var canBecomeMain: Bool { true }
@@ -27,7 +28,6 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
     /// Se cerró para dar paso al tutorial: no hay que reabrir el panel detrás.
     private(set) var closedByFocusLoss = false
     private var afterDismiss: (() -> Void)?
-    private var clickMonitors: [Any] = []
     /// Misma posición para Ajustes, Licencia, etc. mientras el panel siga en esa pantalla.
     private var lockedPlacementFrame: NSRect?
 
@@ -74,7 +74,13 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
             appState.accessibilityPresentingWindow = window
             appState.isSettingsWindowVisible = true
         }
-        installClickMonitors()
+
+        // Ya abierta: solo se trae al frente, sin devolverla al lugar de origen si la persona la movió.
+        if window.isVisible {
+            window.makeKeyAndOrderFront(nil)
+            NSApp.activate(ignoringOtherApps: true)
+            return
+        }
 
         let screen = panelAnchorFrame.flatMap { WindowPlacement.screenContaining($0) }
             ?? WindowPlacement.screenForMouse()
@@ -93,13 +99,6 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
                 )
             }
             applyLockedPlacement(frame, to: window)
-        }
-
-        if window.isVisible {
-            window.makeKeyAndOrderFront(nil)
-            NSApp.activate(ignoringOtherApps: true)
-            schedulePlacementReassertion()
-            return
         }
 
         window.alphaValue = 0
@@ -166,44 +165,10 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
         window.makeKeyAndOrderFront(nil)
     }
 
-    /// Un clic fuera de Ajustes la cierra, aunque en ese momento no sea la ventana activa.
-    private func installClickMonitors() {
-        guard clickMonitors.isEmpty else { return }
-        let mask: NSEvent.EventTypeMask = [.leftMouseDown, .rightMouseDown]
-        if let global = NSEvent.addGlobalMonitorForEvents(matching: mask, handler: { [weak self] event in
-            MainActor.assumeIsolated { self?.handleOutsideClick(in: event.window) }
-        }) { clickMonitors.append(global) }
-        if let local = NSEvent.addLocalMonitorForEvents(matching: mask, handler: { [weak self] event in
-            MainActor.assumeIsolated { self?.handleOutsideClick(in: event.window) }
-            return event
-        }) { clickMonitors.append(local) }
-    }
-
-    private func removeClickMonitors() {
-        clickMonitors.forEach { NSEvent.removeMonitor($0) }
-        clickMonitors.removeAll()
-    }
-
-    @MainActor
-    private func handleOutsideClick(in clickedWindow: NSWindow?) {
-        guard let window, window.isVisible, !isAnimating, clickedWindow !== window else { return }
-        if window.attachedSheet != nil || clickedWindow?.sheetParent === window { return }
-        if NSApp.modalWindow != nil { return }
-        if let until = appState?.settingsAutoCloseSuppressedUntil, until > Date() { return }
+    /// Cierra Ajustes (botón, Esc o ⌘W) y, si venía del panel, lo vuelve a abrir.
+    func close() {
+        guard let window, window.isVisible else { return }
         _ = windowShouldClose(window)
-    }
-
-    /// Clic afuera o en otra app: se cierra solo, salvo mientras hay una hoja, un aviso del sistema o una página externa.
-    func windowDidResignKey(_ notification: Notification) {
-        guard let window = notification.object as? NSWindow, window === self.window else { return }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { [weak self] in
-            guard let self, let window = self.window, window.isVisible, !self.isAnimating else { return }
-            if window.isKeyWindow || window.attachedSheet != nil { return }
-            if NSApp.keyWindow?.sheetParent === window { return }
-            if let until = self.appState?.settingsAutoCloseSuppressedUntil, until > Date() { return }
-            // Igual que Esc: vuelve al panel (otro clic afuera o Esc ahí cierra el panel).
-            _ = self.windowShouldClose(window)
-        }
     }
 
     private func installContent(in window: NSWindow) {
@@ -223,7 +188,6 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
     }
 
     private func finishDismiss(_ sender: NSWindow) {
-        removeClickMonitors()
         sender.orderOut(nil)
         sender.alphaValue = 1
         isAnimating = false

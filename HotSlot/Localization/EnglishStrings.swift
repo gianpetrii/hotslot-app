@@ -290,6 +290,7 @@ enum EnglishStrings {
         "Idioma": "Language",
         "Automático": "Automatic",
         "Apariencia": "Appearance",
+        "Cerrar (Esc)": "Close (Esc)",
         "Claro": "Light",
         "Oscuro": "Dark",
         "Ver todo": "Show all",

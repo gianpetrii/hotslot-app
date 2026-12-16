@@ -66,6 +66,15 @@ struct SettingsView: View {
             }
             .clipShape(RoundedRectangle(cornerRadius: SlotsRadius.ventana, style: .continuous))
         }
+        .overlay(alignment: .top) {
+            // Franja superior para arrastrar la ventana desde cualquier punto del borde de arriba.
+            WindowDragHandle().frame(height: 26)
+        }
+        .overlay(alignment: .topTrailing) {
+            SettingsCloseButton { appState.closeSettings?() }
+                .padding(.top, 18)
+                .padding(.trailing, 18)
+        }
         .overlay {
             // Borde fino para que se note dónde termina la ventana.
             RoundedRectangle(cornerRadius: SlotsRadius.ventana, style: .continuous)

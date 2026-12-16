@@ -18,6 +18,7 @@
 		103821409FF76F48C7399C4C /* TutorialModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A95CF8A8ADAAF5A1DEACD3D5 /* TutorialModel.swift */; };
 		10DF6D7404B889C678C368B1 /* AccountFlowModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = D697DFC9EBC19B0C64E5C844 /* AccountFlowModel.swift */; };
 		12C677E12D06E670A5FA29DA /* ClipboardService.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB823AC3606502B337159418 /* ClipboardService.swift */; };
+		14195F17BF1861C569363449 /* SettingsCloseButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5702B5448AB83A558D6D3FA7 /* SettingsCloseButton.swift */; };
 		15B4D9F0CBA02CD114DDA92D /* AccountCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE47C1535E29C03C55173D00 /* AccountCardView.swift */; };
 		15E13B782F856BE19618FD98 /* AppState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 858AB04884B62F4C91EF2DF9 /* AppState.swift */; };
 		1831E0CCBA952305EFEE0AF7 /* SlotsWorkspace.swift in Sources */ = {isa = PBXBuildFile; fileRef = A8791B78D4ECD0F3FCA7B987 /* SlotsWorkspace.swift */; };
@@ -157,6 +158,7 @@
 		52F0672A4F4935A538769C17 /* WorkspaceDatabase.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkspaceDatabase.swift; sourceTree = "<group>"; };
 		55EA47E2008017DE5FF000B6 /* WindowPlacement.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WindowPlacement.swift; sourceTree = "<group>"; };
 		564E8758086DB3AE754601A7 /* SettingsKit.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsKit.swift; sourceTree = "<group>"; };
+		5702B5448AB83A558D6D3FA7 /* SettingsCloseButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsCloseButton.swift; sourceTree = "<group>"; };
 		5705E3CE6DEACE6C0251D749 /* HistoryListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistoryListView.swift; sourceTree = "<group>"; };
 		585B27068C55611BF34BD149 /* BrandDisplay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrandDisplay.swift; sourceTree = "<group>"; };
 		5ADDD4E48114E1FE234BB150 /* CloudKitProbe.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudKitProbe.swift; sourceTree = "<group>"; };
@@ -340,6 +342,7 @@
 			isa = PBXGroup;
 			children = (
 				9C232CD058B6607F39574953 /* HotkeysSettingsView.swift */,
+				5702B5448AB83A558D6D3FA7 /* SettingsCloseButton.swift */,
 				564E8758086DB3AE754601A7 /* SettingsKit.swift */,
 				40B7E7A2B2C7D507EFD132F1 /* SettingsView.swift */,
 				A3D8A3FBDC8BD6954875D49B /* SettingsWindowController.swift */,
@@ -798,6 +801,7 @@
 				46D1ED282C7A266DAB17B65B /* RichTextStore.swift in Sources */,
 				E9D59B6C31AEA7D35793C698 /* SampleDataFixture.swift in Sources */,
 				67A7DB765E43FE0A8431F019 /* SaveClipboardSlotPickerSheet.swift in Sources */,
+				14195F17BF1861C569363449 /* SettingsCloseButton.swift in Sources */,
 				08D0E8E6C96B62B6C9AD4C03 /* SettingsKit.swift in Sources */,
 				2C38077E80456117487988E8 /* SettingsView.swift in Sources */,
 				E908FB0191E4E88C5691B6EB /* SettingsWindowController.swift in Sources */,

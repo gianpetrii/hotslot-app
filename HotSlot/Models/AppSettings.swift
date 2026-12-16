@@ -73,7 +73,7 @@ struct AppSettings: Codable, Equatable {
 
     private enum CodingKeys: String, CodingKey {
         case historyLimit, launchAtLogin, playSoundOnPaste, showNotchNotice, showNotchShelf, notchHoverDelay, clickItemAction, debugClipboard, hasCompletedOnboarding, hasSeenMenuBarHint
-        case tutorialVisto, language, firstInstallDate, licenseKey, isLicensed, confirmLibraryDelete, analyticsEnabled, hasAnsweredAnalyticsPrompt
+        case tutorialVisto, language, appearance, firstInstallDate, licenseKey, isLicensed, confirmLibraryDelete, analyticsEnabled, hasAnsweredAnalyticsPrompt
     }
 
     init(
@@ -137,6 +137,7 @@ struct AppSettings: Codable, Equatable {
         analyticsEnabled = try container.decodeIfPresent(Bool.self, forKey: .analyticsEnabled) ?? false
         hasAnsweredAnalyticsPrompt = try container.decodeIfPresent(Bool.self, forKey: .hasAnsweredAnalyticsPrompt) ?? false
         language = try container.decodeIfPresent(String.self, forKey: .language)
+        appearance = try container.decodeIfPresent(String.self, forKey: .appearance)
     }
 
     static func load() -> AppSettings {

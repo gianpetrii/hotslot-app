@@ -5,10 +5,10 @@ import SwiftUI
 enum SettingsStyle {
     static let separador = Color.slotsDynamic(light: 0xEEEAE5, dark: 0xFFFFFF, darkOpacity: 0.08)
     static let borde = Color.slotsDynamic(light: 0xE6E1DB, dark: 0xFFFFFF, darkOpacity: 0.12)
-    static let campo = Color.slotsDynamic(light: 0xF6F3EF, dark: 0x1E1C1A)
-    static let apagado = Color.slotsDynamic(light: 0xDCD6CF, dark: 0x4A4743)
+    static let campo = Color.slotsDynamic(light: 0xF6F3EF, dark: 0x201E1C)
+    static let apagado = Color.slotsDynamic(light: 0xDCD6CF, dark: 0x57534E)
     static let chevron = Color(slotsHex: 0x8C8781)
-    static let opciones = Color.slotsDynamic(light: 0xF1EDE8, dark: 0x33302D)
+    static let opciones = Color.slotsDynamic(light: 0xF1EDE8, dark: 0x3A3734)
 
     static func medium(_ size: CGFloat) -> Font { .custom("InterTight-Medium", size: size) }
     static func regular(_ size: CGFloat) -> Font { .custom("InterTight-Regular", size: size) }

@@ -59,15 +59,15 @@ enum SlotsColor {
     static let textoSecundario = Color.slotsDynamic(light: 0x5E5A56, dark: 0xA9A39C)
     static let textoTerciario = Color.slotsDynamic(light: 0x3A3734, dark: 0xC9C4BD)
     /// Naranja para texto e íconos (más claro en oscuro por contraste).
-    static let acento = Color.slotsDynamic(light: 0xE2501D, dark: 0xEE5A26)
+    static let acento = Color.slotsDynamic(light: 0xE2501D, dark: 0xF26A3A)
     static let oxido = Color.slotsDynamic(light: 0xA8431A, dark: 0xE08A63)
 
     // MARK: Superficies
     static let papel = Color.slotsDynamic(light: 0xF2F2F0, dark: 0x0F0E0D)
     /// Fondo predeterminado de las cards de slot.
-    static let piedra = Color.slotsDynamic(light: 0xE6E3DE, dark: 0x262422)
+    static let piedra = Color.slotsDynamic(light: 0xE6E3DE, dark: 0x2C2A27)
     static let arena = Color.slotsDynamic(light: 0xE7DED2, dark: 0x2A2420)
-    static let teclaFondo = Color.slotsDynamic(light: 0xF1EDE8, dark: 0x262321)
+    static let teclaFondo = Color.slotsDynamic(light: 0xF1EDE8, dark: 0x3A3734)
     /// Pill inactiva, botones redondos, controles sobre el vidrio.
     static let superficieAlta = Color.slotsDynamic(light: 0xFFFFFF, lightOpacity: 0.85, dark: 0xFFFFFF, darkOpacity: 0.10)
     static let vidrioTinte = Color.slotsDynamic(light: 0xF6F1EB, lightOpacity: 0.58, dark: 0x1E1C1A, darkOpacity: 0.66)
@@ -85,9 +85,9 @@ enum SlotsColor {
     static let fondoElevado = Color.slotsDynamic(light: 0xFFFFFF, lightOpacity: 0.92, dark: 0x3A3836)
 
     /// Card de Ajustes y de cuenta.
-    static let tarjeta = Color.slotsDynamic(light: 0xFFFFFF, dark: 0x262422)
+    static let tarjeta = Color.slotsDynamic(light: 0xFFFFFF, dark: 0x2C2A27)
     /// Opción elegida en un control segmentado y botones de paso.
-    static let opcionActiva = Color.slotsDynamic(light: 0xFFFFFF, dark: 0x4A4743)
+    static let opcionActiva = Color.slotsDynamic(light: 0xFFFFFF, dark: 0x57534E)
     /// Nota informativa fuera de las cards.
     static let notaFondo = Color.slotsDynamic(light: 0xFFFFFF, lightOpacity: 0.5, dark: 0xFFFFFF, darkOpacity: 0.05)
 
