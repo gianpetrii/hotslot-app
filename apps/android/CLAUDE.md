@@ -14,7 +14,7 @@ Desde `apps/android/`:
 
 ## Decisiones
 - **Portapapeles:** desde Android 10 no se lee en segundo plano. Se lee solo con la app (o una pantalla transparente) en primer plano: mosaico de ajustes rápidos y «Compartir hacia Slots». Pegar = tocar el slot y queda copiado (widget, notificación, app). **Sin servicio de accesibilidad** (Play lo rechaza). Teclado propio (IME): fase 2, a validar con Gian.
-- **Datos:** local (Room), sin sync en v1. Mismo modelo que iPhone: bibliotecas, 5 slots fijos por biblioteca, historial con límite 10–200.
+- **Datos:** local (Room), sin sync en v1. Mismo modelo que iPhone: bibliotecas, slots ilimitados por biblioteca (mínimo 5; los 5 primeros solo se vacían, los vacíos de más se pueden quitar), de texto, imagen o archivo, reordenables arrastrando en modo Editar; historial con límite 10–200.
 - **Licencia:** contrato en `shared/api/license.md`. `hardwareId` = SHA-256 de `slots-hw-v1:` + `ANDROID_ID`.
 - **Colores:** `shared/design/tokens.json` → `ui/theme/SlotsTheme.kt`.
 - **Textos:** español como fuente, inglés por idioma del sistema (`values/` en inglés, `values-es/`).
