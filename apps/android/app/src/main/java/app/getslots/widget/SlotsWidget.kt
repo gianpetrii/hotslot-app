@@ -1,7 +1,5 @@
 package app.getslots.widget
 
-import android.content.ClipData
-import android.content.ClipboardManager
 import android.content.Context
 import android.widget.Toast
 import androidx.compose.ui.graphics.Color
@@ -61,7 +59,7 @@ private fun FilaSlot(s: Slot, vacio: String, context: Context) {
         Column(GlanceModifier.fillMaxWidth().background(Arena).cornerRadius(12.dp).padding(horizontal = 10.dp, vertical = 5.dp)) {
             Text("${s.orden}  $titulo", style = TextStyle(color = ColorProvider(Tinta), fontSize = 13.sp, fontWeight = FontWeight.Medium), maxLines = 1)
             Text(
-                if (s.vacio) vacio else s.contenido.orEmpty().replace('\n', ' '),
+                if (s.vacio) vacio else (s.contenido ?: s.nombreArchivo ?: "").replace('\n', ' '),
                 style = TextStyle(color = ColorProvider(Gris), fontSize = 11.sp), maxLines = 1,
             )
         }
@@ -73,8 +71,7 @@ class CopiarSlotAction : ActionCallback {
         val repo = (context.applicationContext as SlotsApplication).repositorio
         val slot = parameters[SlotId]?.let { repo.slotPorId(it) } ?: return
         if (slot.vacio) return
-        val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-        cm.setPrimaryClip(ClipData.newPlainText(slot.titulo.ifBlank { "Slots" }, slot.contenido.orEmpty()))
+        if (!app.getslots.data.Portapapeles.copiar(context, slot)) return
         android.os.Handler(android.os.Looper.getMainLooper()).post {
             Toast.makeText(context, R.string.copied, Toast.LENGTH_SHORT).show()
         }

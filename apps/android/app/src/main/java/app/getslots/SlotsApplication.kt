@@ -24,9 +24,11 @@ class SlotsApplication : Application() {
     }
 
     val repositorio: SlotsRepository by lazy {
+        val db = SlotsDatabase.crear(this)
         SlotsRepository(
-            SlotsDatabase.crear(this).dao(),
+            db.dao(), db,
             getSharedPreferences("slots", Context.MODE_PRIVATE),
+            java.io.File(filesDir, "adjuntos"),
         ) { scope.launch { runCatching { SlotsWidget().updateAll(this@SlotsApplication) } } }
     }
 }

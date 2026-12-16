@@ -1,16 +1,24 @@
 package app.getslots.data
 
+import android.content.Context
 import android.content.SharedPreferences
+import androidx.room.withTransaction
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
+import java.io.File
 
 class SlotsRepository(
     private val dao: SlotsDao,
+    private val db: SlotsDatabase,
     private val prefs: SharedPreferences,
+    private val archivos: File,
     /** Se llama cuando cambian los slots (para refrescar el widget). */
     private val alCambiar: () -> Unit = {},
 ) {
     val bibliotecas: Flow<List<Biblioteca>> = dao.bibliotecas()
     val historial: Flow<List<HistorialItem>> = dao.historial()
+    /** Cuántos slots con contenido tiene cada biblioteca (el número naranja de la barra). */
+    val llenosPorBiblioteca: Flow<Map<String, Int>> = dao.cantidadesLlenas().map { l -> l.associate { it.id to it.cantidad } }
 
     var activaId: String?
         get() = prefs.getString("activaId", null)
@@ -38,7 +46,7 @@ class SlotsRepository(
     suspend fun crearBiblioteca(nombre: String): Biblioteca {
         val b = Biblioteca(nombre = nombre.trim(), orden = dao.ultimoOrdenBiblioteca() + 1)
         dao.guardarBiblioteca(b)
-        dao.guardarSlots((1..SLOTS_POR_BIBLIOTECA).map { Slot(bibliotecaId = b.id, orden = it) })
+        dao.guardarSlots((1..SLOTS_INICIALES).map { Slot(bibliotecaId = b.id, orden = it) })
         return b
     }
 
@@ -50,29 +58,62 @@ class SlotsRepository(
 
     suspend fun borrarBiblioteca(id: String) { dao.borrarBiblioteca(id); alCambiar() }
 
-    /** Guarda texto en un slot; el tipo se deduce solo. Texto vacío = vaciar. */
-    suspend fun guardarEnSlot(bibliotecaId: String, orden: Int, titulo: String, texto: String?) {
-        val actual = dao.slot(bibliotecaId, orden) ?: Slot(bibliotecaId = bibliotecaId, orden = orden)
-        val limpio = texto?.trim()
-        val tipo = detectarTipo(limpio)
-        dao.guardarSlot(
-            actual.copy(
-                titulo = titulo.trim(),
-                tipo = tipo,
-                contenido = if (tipo == TipoSlot.VACIO) null else limpio,
-                actualizado = System.currentTimeMillis(),
-            ),
-        )
+    /** Cambia el contenido y/o el título de un slot. */
+    suspend fun actualizarSlot(id: String, titulo: String?, contenido: Contenido?, fondo: String?, cambiarContenido: Boolean = true) {
+        val actual = dao.slotPorId(id) ?: return
+        var nuevo = if (cambiarContenido) actual.conContenido(contenido) else actual
+        if (titulo != null) nuevo = nuevo.copy(titulo = titulo.trim())
+        dao.guardarSlot(nuevo.copy(fondo = fondo, actualizado = System.currentTimeMillis()))
         alCambiar()
     }
 
-    /** Pone texto en un slot conservando su título. */
-    suspend fun ponerTexto(bibliotecaId: String, orden: Int, texto: String) {
-        val titulo = dao.slot(bibliotecaId, orden)?.titulo.orEmpty()
-        guardarEnSlot(bibliotecaId, orden, titulo, texto)
+    /** Pone contenido en el slot de esa posición, conservando su título. */
+    suspend fun ponerContenido(bibliotecaId: String, orden: Int, contenido: Contenido?) {
+        val actual = dao.slot(bibliotecaId, orden) ?: Slot(bibliotecaId = bibliotecaId, orden = orden)
+        dao.guardarSlot(actual.conContenido(contenido).copy(actualizado = System.currentTimeMillis()))
+        alCambiar()
     }
 
-    suspend fun vaciarSlot(bibliotecaId: String, orden: Int) = guardarEnSlot(bibliotecaId, orden, "", null)
+    /** Pone el slot nuevo en el primer lugar vacío de la biblioteca; si no hay, lo agrega al final. */
+    suspend fun agregarSlot(bibliotecaId: String, contenido: Contenido?, titulo: String?, fondo: String? = null): Slot {
+        val vacio = dao.slotsUnaVez(bibliotecaId).firstOrNull { it.vacio }
+        val base = vacio ?: Slot(bibliotecaId = bibliotecaId, orden = dao.ultimoOrdenSlot(bibliotecaId) + 1)
+        val slot = base.copy(titulo = titulo?.trim().orEmpty(), fondo = fondo).conContenido(contenido)
+        dao.guardarSlot(slot)
+        alCambiar()
+        return slot
+    }
+
+    /** Un slot con contenido se vacía; uno vacío del 6 en adelante se quita. Devuelve cómo estaba, para deshacer. */
+    suspend fun borrarSlot(id: String): Slot? {
+        val slot = dao.slotPorId(id) ?: return null
+        if (!slot.vacio) {
+            dao.guardarSlot(slot.conContenido(null).copy(fondo = null))
+            alCambiar()
+            return slot
+        }
+        if (slot.orden <= SLOTS_INICIALES) return null
+        db.withTransaction { dao.borrarSlot(slot.id); dao.subirDesde(slot.bibliotecaId, slot.orden) }
+        alCambiar()
+        return slot
+    }
+
+    /** Deshace [borrarSlot]. */
+    suspend fun restaurar(slot: Slot) {
+        db.withTransaction {
+            val actual = dao.slotPorId(slot.id)
+            if (actual == null) {
+                dao.bajarDesde(slot.bibliotecaId, slot.orden)
+            }
+            dao.guardarSlot(slot)
+        }
+        alCambiar()
+    }
+
+    fun puedeQuitar(slot: Slot) = slot.vacio && slot.orden > SLOTS_INICIALES
+
+    /** Copia un archivo elegido a la carpeta de la app y devuelve su contenido. */
+    fun carpetaArchivos(): File = archivos.also { it.mkdirs() }
 
     // Historial
     /** Agrega al tope; si ya estaba, lo sube. Respeta el límite. */

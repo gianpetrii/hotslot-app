@@ -14,6 +14,8 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 import android.content.Context
 import kotlinx.coroutines.flow.Flow
 
+data class CantidadPorBiblioteca(val id: String, val cantidad: Int)
+
 class Convertidores {
     @TypeConverter fun tipoAString(t: TipoSlot): String = t.name
     @TypeConverter fun stringATipo(s: String): TipoSlot = runCatching { TipoSlot.valueOf(s) }.getOrDefault(TipoSlot.VACIO)
@@ -47,6 +49,24 @@ interface SlotsDao {
 
     @Query("UPDATE bibliotecas SET nombre = :nombre, actualizada = :ahora WHERE id = :id")
     suspend fun renombrar(id: String, nombre: String, ahora: Long)
+
+    @Query("SELECT COALESCE(MAX(orden), 0) FROM slots WHERE bibliotecaId = :bibliotecaId")
+    suspend fun ultimoOrdenSlot(bibliotecaId: String): Int
+
+    @Query("DELETE FROM slots WHERE id = :id")
+    suspend fun borrarSlot(id: String)
+
+    @Query("UPDATE slots SET orden = orden - 1 WHERE bibliotecaId = :bibliotecaId AND orden > :desde")
+    suspend fun subirDesde(bibliotecaId: String, desde: Int)
+
+    @Query("UPDATE slots SET orden = orden + 1 WHERE bibliotecaId = :bibliotecaId AND orden >= :desde")
+    suspend fun bajarDesde(bibliotecaId: String, desde: Int)
+
+    @Query("SELECT COUNT(*) FROM slots WHERE bibliotecaId = :bibliotecaId AND tipo != 'VACIO'")
+    fun llenos(bibliotecaId: String): Flow<Int>
+
+    @Query("SELECT bibliotecaId AS id, COUNT(*) AS cantidad FROM slots WHERE tipo != 'VACIO' GROUP BY bibliotecaId")
+    fun cantidadesLlenas(): Flow<List<CantidadPorBiblioteca>>
 
     @Query("DELETE FROM bibliotecas WHERE id = :id")
     suspend fun borrarBiblioteca(id: String)
@@ -85,14 +105,27 @@ interface SlotsDao {
     suspend fun recortarHistorial(limite: Int)
 }
 
-@Database(entities = [Biblioteca::class, Slot::class, HistorialItem::class], version = 2, exportSchema = false)
+@Database(entities = [Biblioteca::class, Slot::class, HistorialItem::class], version = 3, exportSchema = false)
 @TypeConverters(Convertidores::class)
 abstract class SlotsDatabase : RoomDatabase() {
     abstract fun dao(): SlotsDao
 
     companion object {
         fun crear(context: Context): SlotsDatabase =
-            Room.databaseBuilder(context, SlotsDatabase::class.java, "slots.db").addMigrations(MIGRACION_1_2).build()
+            Room.databaseBuilder(context, SlotsDatabase::class.java, "slots.db").addMigrations(MIGRACION_1_2, MIGRACION_2_3).build()
+
+        private val MIGRACION_2_3 = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE slots ADD COLUMN archivo TEXT")
+                db.execSQL("ALTER TABLE slots ADD COLUMN nombreArchivo TEXT")
+                db.execSQL("ALTER TABLE slots ADD COLUMN ancho INTEGER")
+                db.execSQL("ALTER TABLE slots ADD COLUMN alto INTEGER")
+                db.execSQL("ALTER TABLE slots ADD COLUMN tamano INTEGER")
+                db.execSQL("ALTER TABLE slots ADD COLUMN fondo TEXT")
+                db.execSQL("DROP INDEX IF EXISTS index_slots_bibliotecaId_orden")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_slots_bibliotecaId_orden ON slots (bibliotecaId, orden)")
+            }
+        }
 
         private val MIGRACION_1_2 = object : Migration(1, 2) {
             override fun migrate(db: SupportSQLiteDatabase) {

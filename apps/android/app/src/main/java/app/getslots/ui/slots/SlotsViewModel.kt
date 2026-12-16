@@ -5,6 +5,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import app.getslots.SlotsApplication
 import app.getslots.data.Biblioteca
+import app.getslots.data.Contenido
 import app.getslots.data.HistorialItem
 import app.getslots.data.Slot
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -21,6 +22,8 @@ data class SlotsUi(
     val bibliotecas: List<Biblioteca> = emptyList(),
     val activa: Biblioteca? = null,
     val slots: List<Slot> = emptyList(),
+    val llenos: Map<String, Int> = emptyMap(),
+    val cargado: Boolean = false,
 )
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -28,23 +31,16 @@ class SlotsViewModel(app: Application) : AndroidViewModel(app) {
     private val repo = (app as SlotsApplication).repositorio
     private val activaId = MutableStateFlow(repo.activaId)
 
-    val consulta = MutableStateFlow("")
-    private val bibliotecas = repo.bibliotecas
-    private val activa = combine(bibliotecas, activaId) { lista, id ->
+    private val activa = combine(repo.bibliotecas, activaId) { lista, id ->
         lista.firstOrNull { it.id == id } ?: lista.firstOrNull()
     }
 
     val ui: StateFlow<SlotsUi> = combine(
-        bibliotecas,
-        activa,
+        repo.bibliotecas, activa,
         activa.flatMapLatest { b -> if (b == null) flowOf(emptyList()) else repo.slots(b.id) },
-    ) { lista, a, slots -> SlotsUi(lista, a, slots) }
+        repo.llenosPorBiblioteca,
+    ) { lista, a, slots, llenos -> SlotsUi(lista, a, slots, llenos, cargado = lista.isNotEmpty()) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SlotsUi())
-
-    /** Resultados de buscar en todas las bibliotecas (vacío si no hay consulta). */
-    val resultados: StateFlow<List<Slot>> = consulta
-        .flatMapLatest { q -> if (q.isBlank()) flowOf(emptyList()) else repo.buscarSlots(q) }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     val historial: StateFlow<List<HistorialItem>> = repo.historial
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
@@ -61,26 +57,38 @@ class SlotsViewModel(app: Application) : AndroidViewModel(app) {
 
     fun renombrar(b: Biblioteca, nombre: String) = viewModelScope.launch { repo.renombrar(b.id, nombre) }
 
-    fun borrar(b: Biblioteca) = viewModelScope.launch {
+    fun borrarBiblioteca(b: Biblioteca) = viewModelScope.launch {
         if (ui.value.bibliotecas.size > 1) {
             activaId.value = null; repo.activaId = null
             repo.borrarBiblioteca(b.id)
         }
     }
 
-    fun guardar(slot: Slot, titulo: String, texto: String) = viewModelScope.launch {
-        repo.guardarEnSlot(slot.bibliotecaId, slot.orden, titulo, texto)
-    }
+    /** Slot nuevo al final de una biblioteca. */
+    fun agregarSlot(bibliotecaId: String, contenido: Contenido?, titulo: String?, fondo: String? = null, alTerminar: (Slot) -> Unit = {}) =
+        viewModelScope.launch { alTerminar(repo.agregarSlot(bibliotecaId, contenido, titulo, fondo)) }
 
-    /** Guarda texto en un slot sin tocar su título (desde historial, mosaico o compartir). */
-    fun ponerTexto(slot: Slot, texto: String, alTerminar: () -> Unit = {}) = viewModelScope.launch {
-        repo.ponerTexto(slot.bibliotecaId, slot.orden, texto)
+    fun actualizarSlot(id: String, titulo: String?, contenido: Contenido?, fondo: String?, cambiarContenido: Boolean) =
+        viewModelScope.launch { repo.actualizarSlot(id, titulo, contenido, fondo, cambiarContenido) }
+
+    /** Pone contenido en un slot existente sin tocar su título (desde historial, mosaico o compartir). */
+    fun ponerContenido(slot: Slot, contenido: Contenido, alTerminar: () -> Unit = {}) = viewModelScope.launch {
+        repo.ponerContenido(slot.bibliotecaId, slot.orden, contenido)
         alTerminar()
     }
 
-    fun vaciar(slot: Slot) = viewModelScope.launch { repo.vaciarSlot(slot.bibliotecaId, slot.orden) }
+    fun puedeQuitar(slot: Slot) = repo.puedeQuitar(slot)
 
-    fun agregarAlHistorial(texto: String) = viewModelScope.launch { repo.agregarAlHistorial(texto) }
+    /** Vacía (o quita) un slot; devuelve cómo estaba para poder deshacer. */
+    fun borrarSlot(id: String, alTerminar: (Slot?) -> Unit) = viewModelScope.launch { alTerminar(repo.borrarSlot(id)) }
+
+    fun deshacer(slot: Slot) = viewModelScope.launch { repo.restaurar(slot) }
+
+    fun agregarAlHistorial(texto: String, alTerminar: (Boolean) -> Unit = {}) = viewModelScope.launch {
+        val yaEstaba = historial.value.any { it.texto == texto.trim() }
+        repo.agregarAlHistorial(texto)
+        alTerminar(!yaEstaba)
+    }
     fun borrarDelHistorial(i: HistorialItem) = viewModelScope.launch { repo.borrarDelHistorial(i.id) }
     fun vaciarHistorial() = viewModelScope.launch { repo.vaciarHistorial() }
 
