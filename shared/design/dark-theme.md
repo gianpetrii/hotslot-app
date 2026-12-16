@@ -18,14 +18,14 @@ Las plataformas no usan los nombres viejos (`papel`, `piedra`…) para decidir c
 | Rol | Claro | Oscuro | Notas |
 |---|---|---|---|
 | `fondoBase` | `#F2F2F0` (papel) | `#0F0E0D` | Fondo de ventanas sin vidrio |
-| `superficie` | `#E6E3DE` (piedra) | `#262422` | Tarjeta de slot por defecto |
+| `superficie` | `#E6E3DE` (piedra) | `#2C2A27` | Tarjeta de slot por defecto |
 | `superficieAlta` | `#FFFFFF` · 85 % | `#FFFFFF` · 10 % | Pill inactiva, botones redondos |
 | `arena` | `#E7DED2` | `#2A2420` | Variante cálida de slot |
-| `teclaFondo` | `#F1EDE8` | `#262321` | Chip de atajos |
+| `teclaFondo` | `#F1EDE8` | `#3A3734` | Chip de atajos |
 | `textoPrincipal` | `#111111` (tinta) | `#F2F2F0` | |
 | `textoSecundario` | `#5E5A56` | `#A9A39C` | |
 | `textoTerciario` | `#3A3734` | `#C9C4BD` | |
-| `acento` (texto/íconos) | `#E2501D` (naranja) | `#EE5A26` | El naranja base queda corto de contraste sobre superficies oscuras (igual que en la landing) |
+| `acento` (texto/íconos) | `#E2501D` (naranja) | `#F26A3A` | El naranja base queda corto de contraste sobre superficies oscuras. La landing usa `#EE5A26` sobre fondos más oscuros; en las apps, que tienen tarjetas más claras, hace falta este |
 | `acentoRelleno` | `#E2501D` | `#E2501D` | Relleno con texto blanco (insignias): igual en ambos |
 | `acentoPulsado` | `#A8431A` (óxido) | `#E08A63` | |
 | `pillActivaFondo` | `#111111` | `#F2F2F0` | Biblioteca activa (se invierte) |
@@ -45,12 +45,12 @@ Objetivo: texto ≥ 4,5:1, controles e íconos ≥ 3:1.
 
 | Par (oscuro) | Contraste |
 |---|---|
-| textoPrincipal sobre fondoBase / superficie / cardOscura | 17,2 / 13,8 / 16,4 |
-| textoSecundario sobre fondoBase / superficie / cardOscura | 7,7 / 6,2 / 7,4 |
+| textoPrincipal sobre fondoBase / superficie / cardOscura | 17,2 / 12,8 / 16,4 |
+| textoSecundario sobre fondoBase / superficie / cardOscura | 7,7 / 5,7 / 7,4 |
 | textoSecundario sobre arena / teclaFondo | 6,1 / 6,3 |
-| textoTerciario sobre superficie | 8,9 |
-| acento `#EE5A26` sobre fondoBase / superficie / arena | 5,6 / 4,5 / 4,5 |
-| acentoPulsado `#E08A63` sobre superficie | 5,9 |
+| textoTerciario sobre superficie | 8,3 |
+| acento `#F26A3A` sobre fondoBase / superficie | 6,3 / 4,7 |
+| acentoPulsado `#E08A63` sobre superficie | 5,4 |
 | pill activa: `#111111` sobre `#F2F2F0` | 16,9 |
 
 Atención heredada del tema claro: **blanco sobre naranja `#E2501D` da 3,9:1** (sobre `#EE5A26`, 3,4:1): solo para texto grande/negrita (insignias con números). No usarlo para texto chico. Con la opción «Aumentar contraste» del sistema, usar `acentoPulsado` como relleno (4,7:1).
