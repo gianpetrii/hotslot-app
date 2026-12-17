@@ -416,17 +416,17 @@ private struct NotchPageButton: View {
         Button(action: action) {
             Image(systemName: systemImage)
                 .font(.system(size: 12, weight: .semibold))
-                .foregroundStyle(SlotsColor.textoSecundario)
+                .foregroundStyle(SlotsColor.botonNotchIcono)
                 .frame(width: size, height: size)
                 .background {
                     Circle()
-                        .fill(SlotsColor.superficieAlta)
-                        .overlay { Circle().strokeBorder(SlotsColor.separador, lineWidth: 1) }
+                        .fill(SlotsColor.botonNotchFondo)
+                        .overlay { Circle().strokeBorder(SlotsColor.botonNotchBorde, lineWidth: 1) }
                 }
         }
         .buttonStyle(.plain)
         .disabled(!isEnabled)
-        .opacity(isEnabled ? 1 : 0.35)
+        .opacity(isEnabled ? 1 : 0.45)
         .slotsHoverLift(isHovering && isEnabled, scales: true)
         .animation(.easeOut(duration: 0.16), value: isHovering)
         .animation(.easeOut(duration: 0.16), value: isEnabled)
