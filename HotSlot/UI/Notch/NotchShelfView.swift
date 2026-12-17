@@ -34,6 +34,7 @@ private extension View {
 // MARK: - Contenedor principal (el panel acostado)
 
 struct NotchShelfView: View {
+    @Environment(\.colorScheme) private var colorScheme
     @Bindable var appState: AppState
     let pointer: NotchShelfPointer
     let onActivateSlot: (Int) -> Void
@@ -142,9 +143,14 @@ struct NotchShelfView: View {
         // Mismo vidrio, borde y sombra que `PanelChrome`, con la silueta colgada del techo.
         .background {
             ZStack {
-                SlotsColor.vidrioNotch
-                ShapedVisualEffectBackground(shape: shape, size: glassSize)
-                    .opacity(0.85)
+                if colorScheme == .dark {
+                    // Sólido y del mismo gris que el panel: el desenfoque de lo que hay detrás de la pantalla lo hacía cambiar con el fondo.
+                    SlotsColor.fondoNotchOscuro
+                } else {
+                    SlotsColor.vidrioNotch
+                    ShapedVisualEffectBackground(shape: shape, size: glassSize)
+                        .opacity(0.85)
+                }
             }
             .clipShape(shape)
             .shadow(color: SlotsColor.sombra, radius: 30, y: 12)
@@ -213,8 +219,8 @@ struct NotchShelfView: View {
         VStack(spacing: 4) {
             NotchPageButton(systemImage: "chevron.up", isEnabled: page > 0, pointer: pointer, size: NotchShelfMetrics.pagerWidth) { goToPage(page - 1) }
             Text("\(page + 1)/\(pageCount)")
-                .font(SlotsFont.etiqueta)
-                .foregroundStyle(SlotsColor.textoSecundario)
+                .font(.system(size: 11, weight: .semibold))
+                .foregroundStyle(SlotsColor.botonNotchIcono)
                 .monospacedDigit()
                 .contentTransition(.numericText())
             NotchPageButton(systemImage: "chevron.down", isEnabled: page < pageCount - 1, pointer: pointer, size: NotchShelfMetrics.pagerWidth) { goToPage(page + 1) }
