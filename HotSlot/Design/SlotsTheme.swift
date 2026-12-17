@@ -70,14 +70,6 @@ enum SlotsColor {
     static let teclaFondo = Color.slotsDynamic(light: 0xF1EDE8, dark: 0x3A3734)
     /// Pill inactiva, botones redondos, controles sobre el vidrio.
     static let superficieAlta = Color.slotsDynamic(light: 0xFFFFFF, lightOpacity: 0.85, dark: 0xFFFFFF, darkOpacity: 0.10)
-    /// El vidrio del notch desenfoca lo que hay detrás de la pantalla (no solo la ventana): en oscuro necesita más tinte para no verse gris.
-    static let vidrioNotch = Color.slotsDynamic(light: 0xF6F1EB, lightOpacity: 0.58, dark: 0x262422, darkOpacity: 0.94)
-    /// Gris medido del panel en oscuro; el notch lo usa sólido para verse igual sobre cualquier fondo.
-    static let fondoNotchOscuro = Color(slotsHex: 0x1F1F1D)
-    /// Botones redondos del notch (+ y flechas): más contraste que sobre el panel porque el vidrio del notch es más oscuro.
-    static let botonNotchFondo = Color.slotsDynamic(light: 0xFFFFFF, lightOpacity: 0.85, dark: 0xFFFFFF, darkOpacity: 0.16)
-    static let botonNotchBorde = Color.slotsDynamic(light: 0x000000, lightOpacity: 0.12, dark: 0xFFFFFF, darkOpacity: 0.28)
-    static let botonNotchIcono = Color.slotsDynamic(light: 0x5E5A56, dark: 0xF2EFEA)
     /// Pastilla de atajo/cruz sobre cards con color propio o imagen: clara en tema claro, oscura en tema oscuro.
     static let chipSobreColor = Color.slotsDynamic(light: 0xFFFFFF, lightOpacity: 0.92, dark: 0x1E1C1A, darkOpacity: 0.78)
     static let chipSobreArena = Color.slotsDynamic(light: 0xF1EDE8, dark: 0x1E1C1A, darkOpacity: 0.78)
