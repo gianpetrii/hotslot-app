@@ -518,6 +518,8 @@ private final class NotchShelfHitView: NSView {
     /// Rueda o trackpad: +1 página siguiente, -1 anterior.
     var onScroll: ((Int) -> Void)?
     private var scrollAccumulator: CGFloat = 0
+    private var pagedInThisGesture = false
+    private var lastWheelPage: TimeInterval = 0
 
     init(onInside: @escaping (Bool) -> Void) {
         self.onInside = onInside
@@ -541,13 +543,33 @@ private final class NotchShelfHitView: NSView {
     }
 
     override func scrollWheel(with event: NSEvent) {
-        // Vertical (rueda) u horizontal (trackpad): cada ~24 pt acumulados pasan una página.
+        // Un gesto de trackpad pasa UNA sola página: el resto del gesto y la inercia se ignoran
+        // hasta que el usuario apoye los dedos y deslice de nuevo.
+        let hasPhase = event.phase != [] || event.momentumPhase != []
+        if event.phase.contains(.began) || event.phase.contains(.mayBegin) {
+            scrollAccumulator = 0
+            pagedInThisGesture = false
+        }
+        if pagedInThisGesture { return }
+
+        if !hasPhase {
+            // Rueda de mouse sin fases: una página por «pasada», con una pausa corta.
+            let now = event.timestamp
+            guard now - lastWheelPage > 0.3 else { return }
+            let d = abs(event.scrollingDeltaY) >= abs(event.scrollingDeltaX) ? -event.scrollingDeltaY : -event.scrollingDeltaX
+            guard d != 0 else { return }
+            lastWheelPage = now
+            onScroll?(d > 0 ? 1 : -1)
+            return
+        }
+
+        // Vertical (rueda) u horizontal (trackpad): ~24 pt acumulados pasan la página.
         let delta = abs(event.scrollingDeltaY) >= abs(event.scrollingDeltaX) ? -event.scrollingDeltaY : -event.scrollingDeltaX
         scrollAccumulator += delta
-        if event.phase == .ended || event.phase == .cancelled { scrollAccumulator = 0 }
         guard abs(scrollAccumulator) >= 24 else { return }
         onScroll?(scrollAccumulator > 0 ? 1 : -1)
         scrollAccumulator = 0
+        pagedInThisGesture = true
     }
 
     override func mouseEntered(with event: NSEvent) { onInside(true) }
