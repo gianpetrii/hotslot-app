@@ -634,12 +634,12 @@ private struct SlotCardView: View {
 
     /// Misma pastilla para la cruz y el atajo. Sobre fondos oscuros o imagen va clara; sobre cards claras, arena.
     private var headerChipPlate: Color {
-        if prefersLightContent { return Color.white.opacity(0.9) }
-        return usesThemeSurface ? SlotsColor.teclaFondo : SlotsColor.teclaFondoClaro
+        if prefersLightContent { return SlotsColor.chipSobreColor }
+        return usesThemeSurface ? SlotsColor.teclaFondo : SlotsColor.chipSobreArena
     }
 
     private var headerChipInk: Color {
-        prefersLightContent || !usesThemeSurface ? SlotsColor.tintaSecundaria : SlotsColor.textoSecundario
+        prefersLightContent || !usesThemeSurface ? SlotsColor.chipTintaSobreColor : SlotsColor.textoSecundario
     }
 
     private func confirmCopy() {

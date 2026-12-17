@@ -578,7 +578,7 @@ private struct NotchShelfTile: View {
                         } else if let shortcutName {
                             SlotHandoffShortcutChip(
                                 name: shortcutName,
-                                ink: prefersLight || !usesThemeSurface ? SlotsColor.tintaSecundaria : SlotsColor.textoSecundario,
+                                ink: prefersLight || !usesThemeSurface ? SlotsColor.chipTintaSobreColor : SlotsColor.textoSecundario,
                                 plate: chipPlate
                             )
                             .layoutPriority(1)
@@ -652,7 +652,7 @@ private struct NotchShelfTile: View {
     @ViewBuilder
     private var headerAction: some View {
         let plate = chipPlate
-        let ink = prefersLight || !usesThemeSurface ? SlotsColor.tintaSecundaria : SlotsColor.textoSecundario
+        let ink = prefersLight || !usesThemeSurface ? SlotsColor.chipTintaSobreColor : SlotsColor.textoSecundario
         if isHovering, let onDelete {
             Button(action: onDelete) {
                 SlotHeaderActionChip(systemImage: "trash", foreground: ink, plate: plate)
@@ -723,8 +723,8 @@ private struct NotchShelfTile: View {
     private var usesThemeSurface: Bool { !hasContent || backgroundHex == nil }
 
     private var chipPlate: Color {
-        if prefersLight { return Color.white.opacity(0.92) }
-        return usesThemeSurface ? SlotsColor.teclaFondo : SlotsColor.teclaFondoClaro
+        if prefersLight { return SlotsColor.chipSobreColor }
+        return usesThemeSurface ? SlotsColor.teclaFondo : SlotsColor.chipSobreArena
     }
 
     private var titleColor: Color {

@@ -72,6 +72,10 @@ enum SlotsColor {
     static let superficieAlta = Color.slotsDynamic(light: 0xFFFFFF, lightOpacity: 0.85, dark: 0xFFFFFF, darkOpacity: 0.10)
     /// El vidrio del notch desenfoca lo que hay detrás de la pantalla (no solo la ventana): en oscuro necesita más tinte para no verse gris.
     static let vidrioNotch = Color.slotsDynamic(light: 0xF6F1EB, lightOpacity: 0.58, dark: 0x1E1C1A, darkOpacity: 0.9)
+    /// Pastilla de atajo/cruz sobre cards con color propio o imagen: clara en tema claro, oscura en tema oscuro.
+    static let chipSobreColor = Color.slotsDynamic(light: 0xFFFFFF, lightOpacity: 0.92, dark: 0x1E1C1A, darkOpacity: 0.78)
+    static let chipSobreArena = Color.slotsDynamic(light: 0xF1EDE8, dark: 0x1E1C1A, darkOpacity: 0.78)
+    static let chipTintaSobreColor = Color.slotsDynamic(light: 0x5E5A56, dark: 0xD9D4CD)
     static let vidrioTinte = Color.slotsDynamic(light: 0xF6F1EB, lightOpacity: 0.58, dark: 0x1E1C1A, darkOpacity: 0.66)
 
     /// Campo de búsqueda y controles translúcidos sobre el vidrio.

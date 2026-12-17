@@ -134,7 +134,7 @@ struct TutorialView: View {
                     HStack(spacing: 8) {
                         Text(tr("Recorrido rápido"))
                             .font(SettingsStyle.medium(16))
-                            .foregroundStyle(.white)
+                            .foregroundStyle(SlotsColor.accionTexto)
                         Spacer()
                         keyBadge("↩", dark: true)
                         Text("›")
@@ -178,8 +178,8 @@ struct TutorialView: View {
         .frame(width: 440)
         .background(
             RoundedRectangle(cornerRadius: 28, style: .continuous)
-                .fill(Color.white)
-                .shadow(color: Color(slotsHex: 0x28190A, opacity: 0.28), radius: 40, y: 30)
+                .fill(SlotsColor.tarjeta)
+                .shadow(color: SlotsColor.sombra, radius: 40, y: 30)
         )
     }
 
@@ -217,8 +217,8 @@ struct TutorialView: View {
         .frame(width: 440)
         .background(
             RoundedRectangle(cornerRadius: 28, style: .continuous)
-                .fill(Color.white)
-                .shadow(color: Color(slotsHex: 0x28190A, opacity: 0.28), radius: 40, y: 30)
+                .fill(SlotsColor.tarjeta)
+                .shadow(color: SlotsColor.sombra, radius: 40, y: 30)
         )
     }
 
@@ -227,7 +227,7 @@ struct TutorialView: View {
             HStack(spacing: 8) {
                 Text(title)
                     .font(SettingsStyle.medium(16))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(SlotsColor.accionTexto)
                 Spacer()
                 if let key { keyBadge(key, dark: true) }
                 if arrow {
@@ -332,12 +332,12 @@ struct TutorialView: View {
     private func keyBadge(_ text: String, dark: Bool) -> some View {
         Text(text)
             .font(SettingsStyle.medium(12))
-            .foregroundStyle(dark ? Color.white : SlotsColor.textoSecundario)
+            .foregroundStyle(dark ? SlotsColor.accionTexto : SlotsColor.textoSecundario)
             .padding(.horizontal, 8)
             .frame(minWidth: 30, minHeight: 24)
             .background(
                 RoundedRectangle(cornerRadius: 7, style: .continuous)
-                    .fill(dark ? Color.white.opacity(0.14) : Color.black.opacity(0.07))
+                    .fill(dark ? SlotsColor.accionTexto.opacity(0.14) : SlotsColor.separador)
             )
     }
 
@@ -540,7 +540,7 @@ struct TutorialView: View {
     }
 
     private func arrow(side: TutorialBalloonSide, hole: CGRect, x: CGFloat, y: CGFloat, size: CGSize) -> some View {
-        let square = RoundedRectangle(cornerRadius: 2, style: .continuous).fill(Color.white).frame(width: 14, height: 14).rotationEffect(.degrees(45))
+        let square = RoundedRectangle(cornerRadius: 2, style: .continuous).fill(SlotsColor.tarjeta).frame(width: 14, height: 14).rotationEffect(.degrees(45))
         let horizontalCenter = min(max(hole.midX - x, 28), size.width - 28)
         let verticalCenter = min(max(hole.midY - y, 28), size.height - 28)
         return ZStack(alignment: .topLeading) {
@@ -597,8 +597,8 @@ struct TutorialView: View {
         .frame(width: 320)
         .background(
             RoundedRectangle(cornerRadius: 20, style: .continuous)
-                .fill(Color.white)
-                .shadow(color: Color(slotsHex: 0x28190A, opacity: 0.28), radius: 30, y: 24)
+                .fill(SlotsColor.tarjeta)
+                .shadow(color: SlotsColor.sombra, radius: 30, y: 24)
         )
     }
 
@@ -641,8 +641,8 @@ struct TutorialView: View {
         .frame(width: 380)
         .background(
             RoundedRectangle(cornerRadius: 24, style: .continuous)
-                .fill(Color.white)
-                .shadow(color: Color(slotsHex: 0x28190A, opacity: 0.30), radius: 35, y: 30)
+                .fill(SlotsColor.tarjeta)
+                .shadow(color: SlotsColor.sombra, radius: 35, y: 30)
         )
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
