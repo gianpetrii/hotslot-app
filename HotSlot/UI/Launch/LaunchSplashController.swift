@@ -97,7 +97,7 @@ private struct LaunchSplashView: View {
                             .frame(width: 28, height: 28)
                         Text(BrandDisplay.name)
                             .font(SlotsFont.tituloCard)
-                            .foregroundStyle(SlotsColor.tinta)
+                            .foregroundStyle(SlotsColor.textoPrincipal)
                     }
                     .opacity(contentOpacity)
                 }

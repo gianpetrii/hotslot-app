@@ -139,11 +139,11 @@ struct NewSlotSheet: View {
         case .text:
             TextField("Escribí o pegá el texto", text: $text, axis: .vertical)
                 .font(SlotsFont.regular(17))
-                .foregroundStyle(SlotsColor.tinta)
+                .foregroundStyle(SlotsColor.textoPrincipal)
                 .lineLimit(3...8)
                 .focused($focus, equals: .content)
                 .padding(SlotsSpace.m)
-                .background(.white, in: RoundedRectangle(cornerRadius: SlotsRadius.card, style: .continuous))
+                .background(SlotsColor.tarjeta, in: RoundedRectangle(cornerRadius: SlotsRadius.card, style: .continuous))
         case .image:
             if case .image(let fileName) = attachment {
                 imagePreview(fileName)
@@ -162,14 +162,14 @@ struct NewSlotSheet: View {
             if case .file = attachment, let attachment {
                 HStack(spacing: SlotsSpace.s) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(attachment.fileName).slotsText(15).foregroundStyle(SlotsColor.tinta).lineLimit(1)
+                        Text(attachment.fileName).slotsText(15).foregroundStyle(SlotsColor.textoPrincipal).lineLimit(1)
                         Text(attachment.fileDetail).slotsText(13, medium: false).foregroundStyle(SlotsColor.textoSecundario)
                     }
                     Spacer()
                     changeButton { showFiles = true }
                 }
                 .padding(SlotsSpace.m)
-                .background(.white, in: RoundedRectangle(cornerRadius: SlotsRadius.card, style: .continuous))
+                .background(SlotsColor.tarjeta, in: RoundedRectangle(cornerRadius: SlotsRadius.card, style: .continuous))
             } else {
                 pickButton("Elegir archivo", icon: "folder") { showFiles = true }
             }
@@ -210,7 +210,7 @@ struct NewSlotSheet: View {
     private var changeLabel: some View {
         Text("Cambiar")
             .slotsText(13)
-            .foregroundStyle(SlotsColor.tinta)
+            .foregroundStyle(SlotsColor.textoPrincipal)
             .padding(.horizontal, 14)
             .frame(height: 34)
     }
@@ -226,7 +226,7 @@ struct NewSlotSheet: View {
                 Image(systemName: icon).font(.system(size: 15, weight: .medium))
                 Text(title).slotsText(15)
             }
-            .foregroundStyle(SlotsColor.tinta)
+            .foregroundStyle(SlotsColor.textoPrincipal)
             .frame(maxWidth: .infinity)
             .frame(height: 72)
             .overlay {
@@ -248,10 +248,10 @@ struct NewSlotSheet: View {
                 Image(systemName: option.icon).font(.system(size: 16, weight: .medium))
                 Text(option.rawValue).slotsText(13)
             }
-            .foregroundStyle(isSelected ? .white : SlotsColor.tinta)
+            .foregroundStyle(isSelected ? .white : SlotsColor.textoPrincipal)
             .frame(maxWidth: .infinity)
             .frame(height: 72)
-            .background(isSelected ? SlotsColor.naranja : .white, in: RoundedRectangle(cornerRadius: SlotsRadius.card, style: .continuous))
+            .background(isSelected ? SlotsColor.naranja : SlotsColor.tarjeta, in: RoundedRectangle(cornerRadius: SlotsRadius.card, style: .continuous))
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(isSelected ? .isSelected : [])

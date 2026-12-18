@@ -64,7 +64,7 @@ struct ClipThumbnailView: View {
         .clipShape(RoundedRectangle(cornerRadius: clipRadius, style: .continuous))
         .overlay {
             RoundedRectangle(cornerRadius: clipRadius, style: .continuous)
-                .strokeBorder(Color.black.opacity(0.1), lineWidth: 0.5)
+                .strokeBorder(SlotsColor.separador, lineWidth: 0.5)
         }
     }
 

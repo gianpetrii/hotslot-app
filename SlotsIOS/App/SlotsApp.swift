@@ -16,8 +16,8 @@ struct SlotsApp: App {
                 .environment(account)
                 .environment(license)
                 .environment(subscription)
-                .preferredColorScheme(.light)
                 .onAppear {
+                    AppearanceMode.apply()
                     account.start()
                     license.start(account: account)
                     account.onChange = {
@@ -32,7 +32,7 @@ struct SlotsApp: App {
                     license.refreshIfNeeded()
                 }
                 .onChange(of: scenePhase) { _, phase in
-                    if phase == .active { license.refreshIfNeeded() }
+                    if phase == .active { license.refreshIfNeeded(); AppearanceMode.apply() }
                 }
                 // Vuelta del inicio de sesión con Google.
                 .onOpenURL { GIDSignIn.sharedInstance.handle($0) }

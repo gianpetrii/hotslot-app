@@ -58,7 +58,7 @@ struct OnboardingView: View {
             HStack(spacing: 6) {
                 ForEach(0..<pageCount, id: \.self) { index in
                     Capsule()
-                        .fill(index == page ? SlotsColor.tinta.opacity(0.55) : SlotsColor.tinta.opacity(0.15))
+                        .fill(index == page ? SlotsColor.textoPrincipal.opacity(0.55) : SlotsColor.textoPrincipal.opacity(0.15))
                         .frame(width: index == page ? 18 : 7, height: 7)
                 }
             }
@@ -69,7 +69,7 @@ struct OnboardingView: View {
                     Button { go(page - 1) } label: {
                         Text("Atrás")
                             .slotsText(17)
-                            .foregroundStyle(SlotsColor.tinta)
+                            .foregroundStyle(SlotsColor.textoPrincipal)
                             .padding(.horizontal, 24)
                             .frame(height: 64)
                             .background(SlotsColor.botonSecundario, in: Capsule())
@@ -94,7 +94,7 @@ struct OnboardingView: View {
         VStack(alignment: .leading, spacing: SlotsSpace.s) {
             Text(title)
                 .slotsText(40, tracking: -0.04, lineHeight: 1)
-                .foregroundStyle(SlotsColor.tinta)
+                .foregroundStyle(SlotsColor.textoPrincipal)
                 .accessibilityAddTraits(.isHeader)
             Text(caption)
                 .slotsText(16, medium: false, lineHeight: 1.4)
@@ -169,12 +169,12 @@ struct OnboardingView: View {
             HStack(alignment: .top, spacing: 10) {
                 Text("\(number)")
                     .slotsText(12)
-                    .foregroundStyle(SlotsColor.tinta)
+                    .foregroundStyle(SlotsColor.textoPrincipal)
                     .frame(width: 22, height: 22)
                     .background(SlotsColor.botonSecundario, in: Circle())
                 Text(text)
                     .slotsText(15, medium: false, lineHeight: 1.35)
-                    .foregroundStyle(SlotsColor.tinta)
+                    .foregroundStyle(SlotsColor.textoPrincipal)
             }
             action().padding(.leading, 32)
         }
@@ -186,10 +186,10 @@ struct OnboardingView: View {
                 Image(systemName: icon).font(.system(size: 14, weight: .medium))
                 Text(title).slotsText(15)
             }
-            .foregroundStyle(SlotsColor.tinta)
+            .foregroundStyle(SlotsColor.textoPrincipal)
             .padding(.horizontal, 18)
             .frame(height: 44)
-            .background(.white, in: Capsule())
+            .background(SlotsColor.tarjeta, in: Capsule())
         }
         .buttonStyle(.plain)
     }
@@ -198,17 +198,17 @@ struct OnboardingView: View {
         HStack(spacing: 14) {
             Image(systemName: icon)
                 .font(.system(size: 16, weight: .medium))
-                .foregroundStyle(.white)
+                .foregroundStyle(SlotsColor.accionTexto)
                 .frame(width: 40, height: 40)
-                .background(SlotsColor.tinta, in: Circle())
+                .background(SlotsColor.accionFondo, in: Circle())
             VStack(alignment: .leading, spacing: 1) {
-                Text(title).slotsText(16).foregroundStyle(SlotsColor.tinta)
+                Text(title).slotsText(16).foregroundStyle(SlotsColor.textoPrincipal)
                 Text(detail).slotsText(13, medium: false).foregroundStyle(SlotsColor.textoSecundario)
             }
             Spacer(minLength: 0)
         }
         .padding(12)
-        .background(.white, in: RoundedRectangle(cornerRadius: SlotsRadius.card, style: .continuous))
+        .background(SlotsColor.tarjeta, in: RoundedRectangle(cornerRadius: SlotsRadius.card, style: .continuous))
         .accessibilityElement(children: .combine)
     }
 
@@ -261,14 +261,14 @@ private struct OnboardingSlotsDemo: View {
                     Spacer(minLength: 4)
                     Text(isCopied ? "Copiado" : item.title)
                         .slotsText(20, tracking: -0.03, lineHeight: 0.95)
-                        .foregroundStyle(item.dark ? .white : SlotsColor.tinta)
+                        .foregroundStyle(item.dark ? .white : SlotsColor.textoPrincipal)
                         .lineLimit(2)
                         .minimumScaleFactor(0.8)
                 }
                 .padding(12)
                 .frame(height: 112)
                 .frame(maxWidth: .infinity, alignment: .topLeading)
-                .background(item.background ?? .white, in: RoundedRectangle(cornerRadius: SlotsRadius.card, style: .continuous))
+                .background(item.background ?? SlotsColor.cardPredeterminada, in: RoundedRectangle(cornerRadius: SlotsRadius.card, style: .continuous))
                 .scaleEffect(isCopied && !reduceMotion ? 0.97 : 1)
             }
         }

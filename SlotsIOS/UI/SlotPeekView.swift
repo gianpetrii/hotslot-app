@@ -13,13 +13,13 @@ struct SlotPeekPreview: View {
             case .text(let string):
                 Text(string.trimmingCharacters(in: .whitespacesAndNewlines))
                     .font(SlotsFont.regular(17))
-                    .foregroundStyle(SlotsColor.tinta)
+                    .foregroundStyle(SlotsColor.textoPrincipal)
                     .multilineTextAlignment(.leading)
                     .lineLimit(14)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(SlotsSpace.m)
                     .frame(width: width, alignment: .topLeading)
-                    .background(.white)
+                    .background(SlotsColor.tarjeta)
             case .image(let fileName):
                 if let image = SlotImageLoader.thumbnail(fileName: fileName, maxPixel: 1200) {
                     Image(uiImage: image)
@@ -27,7 +27,7 @@ struct SlotPeekPreview: View {
                         .scaledToFit()
                         .frame(width: width)
                         .frame(maxHeight: 420)
-                        .background(.white)
+                        .background(SlotsColor.tarjeta)
                 } else {
                     placeholder("Imagen")
                 }
@@ -35,13 +35,13 @@ struct SlotPeekPreview: View {
                 VStack(alignment: .leading, spacing: 6) {
                     Image(systemName: "doc")
                         .font(.system(size: 44, weight: .light))
-                        .foregroundStyle(SlotsColor.tinta)
-                    Text(slot.clipContent()?.fileName ?? "").slotsText(17).foregroundStyle(SlotsColor.tinta).lineLimit(2)
+                        .foregroundStyle(SlotsColor.textoPrincipal)
+                    Text(slot.clipContent()?.fileName ?? "").slotsText(17).foregroundStyle(SlotsColor.textoPrincipal).lineLimit(2)
                     Text(slot.clipContent()?.fileDetail ?? "").slotsText(13, medium: false).foregroundStyle(SlotsColor.textoSecundario)
                 }
                 .padding(SlotsSpace.m)
                 .frame(width: width, alignment: .leading)
-                .background(.white)
+                .background(SlotsColor.tarjeta)
             case .none:
                 placeholder("Vacío")
             }
@@ -53,7 +53,7 @@ struct SlotPeekPreview: View {
             .slotsText(17)
             .foregroundStyle(SlotsColor.textoSecundario)
             .frame(width: width, height: 120)
-            .background(.white)
+            .background(SlotsColor.tarjeta)
     }
 }
 
@@ -75,12 +75,12 @@ struct SlotContentSheet: View {
             ScrollView {
                 Text(text)
                     .font(SlotsFont.regular(17))
-                    .foregroundStyle(SlotsColor.tinta)
+                    .foregroundStyle(SlotsColor.textoPrincipal)
                     .textSelection(.enabled)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(SlotsSpace.m)
             }
-            .background(.white, in: RoundedRectangle(cornerRadius: SlotsRadius.card, style: .continuous))
+            .background(SlotsColor.tarjeta, in: RoundedRectangle(cornerRadius: SlotsRadius.card, style: .continuous))
             SheetPrimaryButton(title: "Copiar") {
                 onCopy()
                 dismiss()

@@ -30,7 +30,7 @@ struct LibraryBar: View {
                     Button(action: onAdd) {
                         Image(systemName: "plus")
                             .font(.system(size: 14, weight: .medium))
-                            .foregroundStyle(SlotsColor.tinta)
+                            .foregroundStyle(SlotsColor.textoPrincipal)
                             .frame(width: 48, height: 48)
                             .overlay {
                                 Circle().strokeBorder(SlotsColor.bordePunteado, style: StrokeStyle(lineWidth: 1.5, dash: [4, 3]))
@@ -72,11 +72,11 @@ struct LibraryBar: View {
                         .background(SlotsColor.naranja, in: Circle())
                 }
             }
-            .foregroundStyle(isActive ? .white : SlotsColor.tinta)
+            .foregroundStyle(isActive ? SlotsColor.pillActivaTexto : SlotsColor.textoPrincipal)
             .padding(.leading, 20)
             .padding(.trailing, isActive ? 8 : 20)
             .frame(height: SlotsRadius.controlAlto)
-            .background(isActive ? SlotsColor.tinta : .white, in: Capsule())
+            .background(isActive ? SlotsColor.pillActivaFondo : SlotsColor.pillInactiva, in: Capsule())
         }
         .buttonStyle(.plain)
         .contentShape(.dragPreview, Capsule())

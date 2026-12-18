@@ -38,11 +38,14 @@ struct SlotCardView: View {
         return SlotsPalette.prefersLightContent(hexString: backgroundHex)
     }
 
-    private var primary: Color { usesLightContent ? .white : SlotsColor.tinta }
+    /// Sin color propio ni imagen: usa el fondo predeterminado, que cambia con el tema.
+    private var onDefault: Bool { imageFileName == nil && !isEmpty && backgroundHex == nil }
+
+    private var primary: Color { usesLightContent ? .white : (onDefault ? SlotsColor.textoPrincipal : SlotsColor.tinta) }
 
     private var secondary: Color {
         if imageFileName != nil { return .white }
-        return usesLightContent ? .white.opacity(0.9) : SlotsColor.textoSecundario
+        return usesLightContent ? .white.opacity(0.9) : (onDefault ? SlotsColor.textoSecundario : SlotsColor.tintaSecundaria)
     }
 
     var body: some View {
@@ -51,7 +54,7 @@ struct SlotCardView: View {
                 if showsCross && !isCopied {
                     Image(systemName: "xmark")
                         .font(.system(size: 10, weight: .bold))
-                        .foregroundStyle(SlotsColor.tinta)
+                        .foregroundStyle(usesLightContent || !onDefault && !isEmpty ? SlotsColor.tinta : SlotsColor.textoPrincipal)
                         .frame(width: 28, height: 28)
                         .background(usesLightContent ? Color.white.opacity(0.9) : SlotsColor.botonSecundario, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
                         .overlay { RoundedRectangle(cornerRadius: 9, style: .continuous).strokeBorder(SlotsColor.linea, lineWidth: isEmpty ? 1 : 0) }
@@ -74,7 +77,7 @@ struct SlotCardView: View {
                 } else if showsHandle {
                     Image(systemName: "circle.grid.2x2.fill")
                         .font(.system(size: 9, weight: .bold))
-                        .foregroundStyle(SlotsColor.tinta)
+                        .foregroundStyle(usesLightContent || !onDefault && !isEmpty ? SlotsColor.tinta : SlotsColor.textoPrincipal)
                         .frame(width: 28, height: 28)
                         .background(usesLightContent ? Color.white.opacity(0.9) : SlotsColor.botonSecundario, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
                         .overlay { RoundedRectangle(cornerRadius: 9, style: .continuous).strokeBorder(SlotsColor.linea, lineWidth: isEmpty ? 1 : 0) }
@@ -102,6 +105,13 @@ struct SlotCardView: View {
             if isEmpty {
                 RoundedRectangle(cornerRadius: SlotsRadius.card, style: .continuous)
                     .strokeBorder(SlotsColor.bordePunteado, style: StrokeStyle(lineWidth: 1.5, dash: [5, 4]))
+            }
+        }
+        .overlay {
+            // En oscuro, las cards oscuras llevan un borde fino para separarse del fondo.
+            if !isEmpty, imageFileName == nil, SlotsPalette.isDarkHex(backgroundHex) {
+                RoundedRectangle(cornerRadius: SlotsRadius.card, style: .continuous)
+                    .strokeBorder(SlotsColor.bordeCardOscura, lineWidth: 1)
             }
         }
         .overlay {
@@ -148,7 +158,7 @@ struct SlotCardView: View {
         } else if let color = SlotsPalette.color(hexString: backgroundHex) {
             color
         } else {
-            Color.white
+            SlotsColor.cardPredeterminada
         }
     }
 
@@ -178,7 +188,11 @@ struct SlotCardButtonStyle: ButtonStyle {
 
 extension SlotsColor {
     /// Borde punteado de los slots vacíos y del botón «+» de bibliotecas.
-    static let bordePunteado = Color(slotsHex: 0xB5B5B0)
+    static let bordePunteado = Color.slotsDynamic(light: 0xB5B5B0, dark: 0xFFFFFF, darkOpacity: 0.28)
     /// Fondo del botón secundario de la cabecera.
-    static let botonSecundario = Color(slotsHex: 0xE2E2DF)
+    static let botonSecundario = Color.slotsDynamic(light: 0xE2E2DF, dark: 0xFFFFFF, darkOpacity: 0.12)
+    /// Pill inactiva (biblioteca no elegida, opciones sin marcar).
+    static let pillInactiva = Color.slotsDynamic(light: 0xFFFFFF, dark: 0xFFFFFF, darkOpacity: 0.10)
+    /// Fondo predeterminado de la card de un slot.
+    static let cardPredeterminada = Color.slotsDynamic(light: 0xFFFFFF, dark: 0x4A453F)
 }

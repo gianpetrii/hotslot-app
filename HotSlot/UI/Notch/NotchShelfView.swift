@@ -108,7 +108,7 @@ struct NotchShelfView: View {
 
             HStack(spacing: SlotsSpace.m) {
                 ScrollViewReader { proxy in
-                ScrollView(.horizontal, showsIndicators: false) {
+                FadingHScroll(fade: 20) {
                     HStack(spacing: SlotsSpace.s) {
                         ForEach(Array(libraries.enumerated()), id: \.element.id) { position, library in
                             libraryPill(library, at: position)
@@ -116,10 +116,10 @@ struct NotchShelfView: View {
                         }
                     }
                     .padding(.horizontal, 2)
-                    .padding(.vertical, 6)
+                    .padding(.vertical, 24)
                 }
-                // El recorte horizontal evita que una pill larga tape los botones; el vertical deja lugar al realce.
-                .padding(.vertical, -6)
+                // El borde se desvanece para que una pill larga no tape los botones; el vertical deja lugar a la sombra del realce.
+                .padding(.vertical, -24)
                 .onChange(of: activeId) { _, id in
                     withAnimation(.easeInOut(duration: 0.25)) { proxy.scrollTo(id, anchor: .center) }
                 }
@@ -142,15 +142,16 @@ struct NotchShelfView: View {
         // Mismo vidrio, borde y sombra que `PanelChrome`, con la silueta colgada del techo.
         .background {
             ZStack {
+                // Mismas capas que `PanelChrome`: así el notch y el panel quedan del mismo color sobre cualquier fondo.
                 SlotsColor.vidrioTinte
-                ShapedVisualEffectBackground(shape: shape, size: glassSize)
+                VisualEffectBackground(material: .hudWindow, blendingMode: .withinWindow, cornerRadius: 0)
                     .opacity(0.85)
             }
             .clipShape(shape)
-            .shadow(color: Color(slotsHex: 0x462D14).opacity(0.22), radius: 30, y: 12)
+            .shadow(color: SlotsColor.sombra, radius: 30, y: 12)
         }
         .overlay {
-            shape.stroke(Color.white.opacity(0.75), lineWidth: 2).clipShape(shape)
+            shape.stroke(SlotsColor.bordeVidrio, lineWidth: 2).clipShape(shape)
         }
         // La ventana de AppKit es más grande: el margen aloja la sombra (y el tacho al arrastrar una biblioteca).
         .padding(.horizontal, NotchShelfMetrics.shadowPad)
@@ -213,8 +214,8 @@ struct NotchShelfView: View {
         VStack(spacing: 4) {
             NotchPageButton(systemImage: "chevron.up", isEnabled: page > 0, pointer: pointer, size: NotchShelfMetrics.pagerWidth) { goToPage(page - 1) }
             Text("\(page + 1)/\(pageCount)")
-                .font(SlotsFont.etiqueta)
-                .foregroundStyle(SlotsColor.textoSecundario)
+                .font(.system(size: 11, weight: .semibold))
+                .foregroundStyle(SlotsColor.textoPrincipal)
                 .monospacedDigit()
                 .contentTransition(.numericText())
             NotchPageButton(systemImage: "chevron.down", isEnabled: page < pageCount - 1, pointer: pointer, size: NotchShelfMetrics.pagerWidth) { goToPage(page + 1) }
@@ -346,8 +347,8 @@ struct NotchShelfView: View {
             .frame(width: 40, height: 40)
             .background {
                 Circle()
-                    .fill(targeted ? SlotsColor.cardOscura : Color.white.opacity(0.85))
-                    .overlay { Circle().strokeBorder(targeted ? SlotsColor.naranja : Color.black.opacity(0.12), lineWidth: targeted ? 2 : 1) }
+                    .fill(targeted ? SlotsColor.cardOscura : SlotsColor.superficieAlta)
+                    .overlay { Circle().strokeBorder(targeted ? SlotsColor.naranja : SlotsColor.separador, lineWidth: targeted ? 2 : 1) }
             }
             .scaleEffect(targeted ? 1.2 : 1)
             .animation(.spring(response: 0.24, dampingFraction: 0.66), value: targeted)
@@ -376,21 +377,19 @@ struct NotchShelfView: View {
         appState.libraryWorkspace.workspace.activeLibraryId
     }
 
-    // MARK: Abrir panel (mismo estilo que el «+» de `PanelLibraryBar`)
+    // MARK: Abrir panel (mismo color oscuro que «Guardar portapapeles» de `PanelLibraryBar`)
 
     private var openPanelButton: some View {
         Button(action: onOpenPanel) {
             Image(systemName: "arrow.up.left.and.arrow.down.right")
                 .font(.system(size: 14, weight: .semibold))
-                .foregroundStyle(SlotsColor.textoSecundario)
+                .foregroundStyle(SlotsColor.accionTexto)
                 .frame(width: SlotsRadius.controlAlto, height: SlotsRadius.controlAlto)
-                .background {
-                    Circle()
-                        .fill(Color.white.opacity(0.85))
-                        .overlay { Circle().strokeBorder(Color.black.opacity(0.12), lineWidth: 1) }
-                }
+                // Como «Guardar portapapeles» del panel: es la acción principal de la barra, no una más.
+                .background { Circle().fill(SlotsColor.accionFondo) }
         }
         .buttonStyle(.plain)
+        .help(tr("Abrir el panel completo"))
         .slotsHoverLift(isOpenPanelHovering, scales: true)
         .animation(.easeOut(duration: 0.16), value: isOpenPanelHovering)
         .pointerHover(pointer, isHovering: $isOpenPanelHovering)
@@ -422,8 +421,8 @@ private struct NotchPageButton: View {
                 .frame(width: size, height: size)
                 .background {
                     Circle()
-                        .fill(Color.white.opacity(0.85))
-                        .overlay { Circle().strokeBorder(Color.black.opacity(0.12), lineWidth: 1) }
+                        .fill(SlotsColor.superficieAlta)
+                        .overlay { Circle().strokeBorder(SlotsColor.separador, lineWidth: 1) }
                 }
         }
         .buttonStyle(.plain)
@@ -466,11 +465,11 @@ private struct NotchNewSlotTile: View {
             .frame(width: NotchShelfMetrics.tileWidth, height: NotchShelfMetrics.tileHeight)
             .background {
                 RoundedRectangle(cornerRadius: NotchShelfMetrics.tileCorner, style: .continuous)
-                    .fill(Color.white.opacity(isHovering ? 0.6 : 0.28))
+                    .fill(isHovering ? SlotsColor.slotVacioHover : SlotsColor.slotVacio)
             }
             .overlay {
                 RoundedRectangle(cornerRadius: NotchShelfMetrics.tileCorner, style: .continuous)
-                    .strokeBorder(Color.black.opacity(isHovering ? 0.5 : 0.24), style: StrokeStyle(lineWidth: 1.5, dash: [7, 5]))
+                    .strokeBorder(SlotsColor.textoPrincipal.opacity(isHovering ? 0.5 : 0.24), style: StrokeStyle(lineWidth: 1.5, dash: [7, 5]))
             }
             .contentShape(RoundedRectangle(cornerRadius: NotchShelfMetrics.tileCorner, style: .continuous))
         }
@@ -580,8 +579,8 @@ private struct NotchShelfTile: View {
                         } else if let shortcutName {
                             SlotHandoffShortcutChip(
                                 name: shortcutName,
-                                ink: SlotsColor.textoSecundario,
-                                plate: prefersLight ? Color.white.opacity(0.92) : SlotsColor.teclaFondo
+                                ink: prefersLight || !usesThemeSurface ? SlotsColor.chipTintaSobreColor : SlotsColor.textoSecundario,
+                                plate: chipPlate
                             )
                             .layoutPriority(1)
                         }
@@ -592,7 +591,7 @@ private struct NotchShelfTile: View {
                     } else if let preview = SlotCardCopy.contentBodyPreview(for: slot), !isImage {
                         Text(preview)
                             .font(SlotsFont.etiqueta)
-                            .foregroundStyle(prefersLight ? Color.white : SlotsColor.tinta)
+                            .foregroundStyle(prefersLight ? Color.white : (usesThemeSurface ? SlotsColor.textoPrincipal : SlotsColor.tinta))
                             .lineLimit(2)
                             .multilineTextAlignment(.leading)
                             .modifier(SlotReadableText(onDark: prefersLight))
@@ -653,17 +652,18 @@ private struct NotchShelfTile: View {
 
     @ViewBuilder
     private var headerAction: some View {
-        let plate = prefersLight ? Color.white.opacity(0.92) : SlotsColor.teclaFondo
+        let plate = chipPlate
+        let ink = prefersLight || !usesThemeSurface ? SlotsColor.chipTintaSobreColor : SlotsColor.textoSecundario
         if isHovering, let onDelete {
             Button(action: onDelete) {
-                SlotHeaderActionChip(systemImage: "trash", foreground: SlotsColor.textoSecundario, plate: plate)
+                SlotHeaderActionChip(systemImage: "trash", foreground: ink, plate: plate)
             }
             .buttonStyle(.plain)
             .padding(SlotsSpace.s + 2)
             .transition(.opacity.combined(with: .scale(scale: 0.88)))
         } else if isHovering, hasContent {
             Button(action: onClear) {
-                SlotHeaderActionChip(systemImage: "xmark", foreground: SlotsColor.textoSecundario, plate: plate)
+                SlotHeaderActionChip(systemImage: "xmark", foreground: ink, plate: plate)
             }
             .buttonStyle(.plain)
             .padding(SlotsSpace.s + 2)
@@ -720,15 +720,24 @@ private struct NotchShelfTile: View {
         return false
     }
 
+    /// Card con el fondo del tema (vacía o sin color elegido): el texto sigue al tema.
+    private var usesThemeSurface: Bool { !hasContent || backgroundHex == nil }
+
+    private var chipPlate: Color {
+        if prefersLight { return SlotsColor.chipSobreColor }
+        return usesThemeSurface ? SlotsColor.teclaFondo : SlotsColor.chipSobreArena
+    }
+
     private var titleColor: Color {
         if prefersLight { return .white }
-        return hasContent || slot.index != 5 ? SlotsColor.tinta : SlotsColor.textoSecundario
+        if !usesThemeSurface { return SlotsColor.tinta }
+        return hasContent || slot.index != 5 ? SlotsColor.textoPrincipal : SlotsColor.textoSecundario
     }
 
     // MARK: Fondo
 
     private var chromeFill: Color {
-        if !hasContent { return Color.white.opacity(0.28) }
+        if !hasContent { return SlotsColor.slotVacio }
         if let custom = SlotsPalette.color(hexString: backgroundHex) { return custom }
         if isDarkCard { return SlotsColor.cardOscura }
         return SlotsColor.piedra
@@ -753,9 +762,14 @@ private struct NotchShelfTile: View {
 
             RoundedRectangle(cornerRadius: radius, style: .continuous)
                 .strokeBorder(
-                    Color.black.opacity(hasContent ? 0 : 0.22),
+                    hasContent ? Color.clear : SlotsColor.bordeDiscontinuo,
                     style: StrokeStyle(lineWidth: 1.5, dash: [7, 5])
                 )
+
+            if hasContent, prefersLight, !isImage, !SlotsPalette.isBrandGradient(backgroundHex) {
+                RoundedRectangle(cornerRadius: radius, style: .continuous)
+                    .strokeBorder(SlotsColor.bordeCardOscura, lineWidth: 1)
+            }
         }
         .frame(width: NotchShelfMetrics.tileWidth, height: NotchShelfMetrics.tileHeight)
         .clipShape(RoundedRectangle(cornerRadius: radius, style: .continuous))

@@ -61,7 +61,7 @@ struct LicenseLockView: View {
             bodyText("Quitá uno para usar Slots en este iPhone.")
             ForEach(license.snapshot?.devices ?? []) { device in
                 HStack {
-                    Text(device.name).slotsText(16).foregroundStyle(SlotsColor.tinta)
+                    Text(device.name).slotsText(16).foregroundStyle(SlotsColor.textoPrincipal)
                     Spacer()
                     Button("Quitar") {
                         Task { busy = true; await license.check(removing: device.id); await license.check(); busy = false }
@@ -104,7 +104,7 @@ struct LicenseLockView: View {
     }
 
     private func title(_ text: String) -> some View {
-        Text(text).slotsText(32, tracking: -0.035, lineHeight: 1.05).foregroundStyle(SlotsColor.tinta)
+        Text(text).slotsText(32, tracking: -0.035, lineHeight: 1.05).foregroundStyle(SlotsColor.textoPrincipal)
             .fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
     }
 
@@ -115,16 +115,16 @@ struct LicenseLockView: View {
 
     private func primary(_ title: String, action: @escaping () async -> Void) -> some View {
         Button { Task { await action() } } label: {
-            Text(title).slotsText(16).foregroundStyle(.white)
+            Text(title).slotsText(16).foregroundStyle(SlotsColor.accionTexto)
                 .frame(maxWidth: .infinity).frame(height: 56)
-                .background(Capsule().fill(SlotsColor.tinta))
+                .background(Capsule().fill(SlotsColor.accionFondo))
         }
         .buttonStyle(.plain)
     }
 
     private func secondary(_ title: String, action: @escaping () async -> Void) -> some View {
         Button { Task { await action() } } label: {
-            Text(title).slotsText(16).foregroundStyle(SlotsColor.tinta)
+            Text(title).slotsText(16).foregroundStyle(SlotsColor.textoPrincipal)
                 .frame(maxWidth: .infinity).frame(height: 56)
                 .background(Capsule().fill(SlotsColor.botonSecundario))
         }

@@ -17,6 +17,7 @@ struct SettingsSheet: View {
     @Environment(SubscriptionService.self) private var subscription
     @AppStorage("slotsEnforceLicense") private var enforceLicense = false
     @State private var nameDraft = ""
+    @AppStorage(AppearanceMode.storageKey) private var appearance = AppearanceMode.system.rawValue
     @State private var accountError: String?
     @State private var showSignOut = false
     @State private var showDeleteAccount = false
@@ -50,7 +51,7 @@ struct SettingsSheet: View {
                 VStack(alignment: .leading, spacing: SlotsSpace.l) {
                     Text(tab.rawValue)
                         .slotsText(28, tracking: -0.03, lineHeight: 1.05)
-                        .foregroundStyle(SlotsColor.tinta)
+                        .foregroundStyle(SlotsColor.textoPrincipal)
                         .accessibilityAddTraits(.isHeader)
                     content(for: tab)
                 }
@@ -118,10 +119,10 @@ struct SettingsSheet: View {
                     Text(item.rawValue).slotsText(15)
                     .lineLimit(1)
                     .minimumScaleFactor(0.85)
-                    .foregroundStyle(isSelected ? .white : SlotsColor.tinta)
+                    .foregroundStyle(isSelected ? SlotsColor.pillActivaTexto : SlotsColor.textoPrincipal)
                     .padding(.horizontal, 12)
                     .frame(height: 44)
-                    .background(isSelected ? SlotsColor.tinta : .white, in: Capsule())
+                    .background(isSelected ? SlotsColor.pillActivaFondo : SlotsColor.pillInactiva, in: Capsule())
                 }
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(isSelected ? .isSelected : [])
@@ -135,6 +136,39 @@ struct SettingsSheet: View {
         case .account:
             accountContent
         case .general:
+            block("Apariencia") {
+                card {
+                    VStack(alignment: .leading, spacing: 12) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Tema").slotsText(15).foregroundStyle(SlotsColor.textoPrincipal)
+                            Text("Automático sigue al modo de tu iPhone.")
+                                .slotsText(13, medium: false, lineHeight: 1.3)
+                                .foregroundStyle(SlotsColor.textoSecundario)
+                        }
+                        HStack(spacing: 8) {
+                            ForEach(AppearanceMode.allCases) { mode in
+                                let isSelected = mode.rawValue == appearance
+                                Button {
+                                    appearance = mode.rawValue
+                                    AppearanceMode.apply(mode, animated: true)
+                                } label: {
+                                    Text(mode.title)
+                                        .slotsText(14)
+                                        .lineLimit(1)
+                                        .foregroundStyle(isSelected ? SlotsColor.pillActivaTexto : SlotsColor.textoPrincipal)
+                                        .frame(maxWidth: .infinity)
+                                        .frame(height: 36)
+                                        .background(isSelected ? SlotsColor.pillActivaFondo : SlotsColor.botonSecundario, in: Capsule())
+                                }
+                                .buttonStyle(.plain)
+                                .accessibilityAddTraits(isSelected ? .isSelected : [])
+                            }
+                        }
+                    }
+                    .padding(.horizontal, SlotsSpace.m)
+                    .padding(.vertical, 14)
+                }
+            }
             block("Bibliotecas") {
                 card {
                     row("Confirmar antes de eliminar una biblioteca") {
@@ -245,7 +279,7 @@ struct SettingsSheet: View {
                             .background(SlotsColor.naranja, in: Circle())
                         VStack(alignment: .leading, spacing: 2) {
                             Text(profile.displayName ?? profile.email ?? "Cuenta de Slots")
-                                .slotsText(16).foregroundStyle(SlotsColor.tinta).lineLimit(1)
+                                .slotsText(16).foregroundStyle(SlotsColor.textoPrincipal).lineLimit(1)
                             Text("Conectada con \(profile.provider.title)")
                                 .slotsText(13, medium: false).foregroundStyle(SlotsColor.textoSecundario)
                         }
@@ -399,7 +433,7 @@ struct SettingsSheet: View {
 
     private func card<Content: View>(@ViewBuilder content: () -> Content) -> some View {
         VStack(spacing: 0) { content() }
-            .background(.white, in: RoundedRectangle(cornerRadius: SlotsRadius.card, style: .continuous))
+            .background(SlotsColor.tarjeta, in: RoundedRectangle(cornerRadius: SlotsRadius.card, style: .continuous))
     }
 
     // MARK: - Piezas (mismo patrón que SettingsSection y SettingsRow del Mac)
@@ -411,7 +445,7 @@ struct SettingsSheet: View {
     private func row<Control: View>(_ title: String, detail: String? = nil, destructive: Bool = false, @ViewBuilder control: () -> Control) -> some View {
         HStack(alignment: .center, spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(title).slotsText(15).foregroundStyle(destructive ? SlotsColor.rosadoTexto : SlotsColor.tinta)
+                Text(title).slotsText(15).foregroundStyle(destructive ? SlotsColor.rosadoTexto : SlotsColor.textoPrincipal)
                 if let detail {
                     Text(detail).slotsText(13, medium: false, lineHeight: 1.3).foregroundStyle(SlotsColor.textoSecundario)
                 }
@@ -428,7 +462,7 @@ struct SettingsSheet: View {
         Button(action: action) {
             Text(title)
                 .slotsText(14)
-                .foregroundStyle(destructive ? SlotsColor.rosadoTexto : SlotsColor.tinta)
+                .foregroundStyle(destructive ? SlotsColor.rosadoTexto : SlotsColor.textoPrincipal)
                 .padding(.horizontal, 14)
                 .frame(height: 34)
                 .background(destructive ? SlotsColor.rosado : SlotsColor.botonSecundario, in: Capsule())
@@ -452,16 +486,16 @@ struct SettingsSheet: View {
             HStack(spacing: 12) {
                 Image(systemName: icon)
                     .font(.system(size: 16, weight: .medium))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(SlotsColor.accionTexto)
                     .frame(width: 36, height: 36)
-                    .background(SlotsColor.tinta, in: Circle())
-                Text(title).slotsText(17).foregroundStyle(SlotsColor.tinta)
+                    .background(SlotsColor.accionFondo, in: Circle())
+                Text(title).slotsText(17).foregroundStyle(SlotsColor.textoPrincipal)
             }
             ForEach(Array(steps.enumerated()), id: \.offset) { index, step in
                 HStack(alignment: .top, spacing: 10) {
                     Text("\(index + 1)")
                         .slotsText(12)
-                        .foregroundStyle(SlotsColor.tinta)
+                        .foregroundStyle(SlotsColor.textoPrincipal)
                         .frame(width: 22, height: 22)
                         .background(SlotsColor.botonSecundario, in: Circle())
                     Text(step)
@@ -473,6 +507,6 @@ struct SettingsSheet: View {
         }
         .padding(SlotsSpace.m)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(.white, in: RoundedRectangle(cornerRadius: SlotsRadius.card, style: .continuous))
+        .background(SlotsColor.tarjeta, in: RoundedRectangle(cornerRadius: SlotsRadius.card, style: .continuous))
     }
 }

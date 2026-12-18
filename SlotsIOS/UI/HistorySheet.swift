@@ -78,26 +78,26 @@ struct HistorySheet: View {
             Spacer(minLength: 0)
             Text("Todavía no guardaste nada")
                 .slotsText(28, tracking: -0.03, lineHeight: 1.05)
-                .foregroundStyle(SlotsColor.tinta)
+                .foregroundStyle(SlotsColor.textoPrincipal)
             Text("iOS no deja a una app mirar el portapapeles en segundo plano. Armá un atajo con «Obtener portapapeles» y «Guardar en el historial», y asignalo a Tocar atrás, al Botón de Acción o al Centro de Control. Así guardás lo que copiás sin abrir Slots.")
                 .slotsText(15, medium: false, lineHeight: 1.4)
                 .foregroundStyle(SlotsColor.textoTerciario)
             Button { UIApplication.shared.open(HistoryShortcut.url) } label: {
                 Text("Agregar el atajo")
                     .slotsText(15)
-                    .foregroundStyle(.white)
+                    .foregroundStyle(SlotsColor.accionTexto)
                     .padding(.horizontal, 18)
                     .frame(height: 44)
-                    .background(SlotsColor.tinta, in: Capsule())
+                    .background(SlotsColor.accionFondo, in: Capsule())
             }
             .buttonStyle(.plain)
             Button { showGuide = true } label: {
                 Text("Ver cómo configurarlo")
                     .slotsText(15)
-                    .foregroundStyle(SlotsColor.tinta)
+                    .foregroundStyle(SlotsColor.textoPrincipal)
                     .padding(.horizontal, 18)
                     .frame(height: 44)
-                    .background(.white, in: Capsule())
+                    .background(SlotsColor.tarjeta, in: Capsule())
             }
             .buttonStyle(.plain)
             Spacer(minLength: 0)
@@ -125,7 +125,7 @@ struct HistorySheet: View {
             }
             .padding(SlotsSpace.m)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(.white, in: RoundedRectangle(cornerRadius: SlotsRadius.card, style: .continuous))
+            .background(SlotsColor.tarjeta, in: RoundedRectangle(cornerRadius: SlotsRadius.card, style: .continuous))
             .contentShape(RoundedRectangle(cornerRadius: SlotsRadius.card, style: .continuous))
         }
         .buttonStyle(.plain)
@@ -148,7 +148,7 @@ struct HistorySheet: View {
         case .text:
             Text(entry.text ?? "")
                 .slotsText(16, medium: false, lineHeight: 1.3)
-                .foregroundStyle(SlotsColor.tinta)
+                .foregroundStyle(SlotsColor.textoPrincipal)
                 .lineLimit(3)
                 .multilineTextAlignment(.leading)
         case .image:

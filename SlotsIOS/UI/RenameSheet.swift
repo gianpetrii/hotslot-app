@@ -85,7 +85,7 @@ struct ConfirmDeleteSheet: View {
         VStack(alignment: .leading, spacing: SlotsSpace.m) {
             Text(title)
                 .slotsText(30, tracking: -0.03, lineHeight: 1.05)
-                .foregroundStyle(SlotsColor.tinta)
+                .foregroundStyle(SlotsColor.textoPrincipal)
             Text(message)
                 .slotsText(15, medium: false, lineHeight: 1.4)
                 .foregroundStyle(SlotsColor.textoTerciario)
@@ -105,7 +105,7 @@ struct ConfirmDeleteSheet: View {
             Button { dismiss() } label: {
                 Text("Cancelar")
                     .slotsText(17)
-                    .foregroundStyle(SlotsColor.tinta)
+                    .foregroundStyle(SlotsColor.textoPrincipal)
                     .frame(maxWidth: .infinity)
                     .frame(height: 56)
                     .background(SlotsColor.botonSecundario, in: Capsule())

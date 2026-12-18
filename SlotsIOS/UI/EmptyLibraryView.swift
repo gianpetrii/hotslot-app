@@ -18,7 +18,7 @@ struct EmptyLibraryView: View {
                 VStack(alignment: .leading, spacing: 10) {
                     Text(libraryName.map { "\($0) está vacía" } ?? "Tu primer\nslot")
                         .slotsText(32, tracking: -0.035, lineHeight: 0.95)
-                        .foregroundStyle(SlotsColor.tinta)
+                        .foregroundStyle(SlotsColor.textoPrincipal)
                     Text("Guardá acá lo que mandás todos los días: un link, una respuesta, una imagen.")
                         .slotsText(15, medium: false, lineHeight: 1.4)
                         .foregroundStyle(SlotsColor.textoTerciario)

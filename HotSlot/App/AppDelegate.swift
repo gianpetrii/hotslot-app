@@ -35,7 +35,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         AppSupportDirectory.migrateFromSandboxContainerIfNeeded()
         migrateHotkeysIfNeeded()
-        NSApp.appearance = NSAppearance(named: .aqua)
+        AppAppearance.apply()
         let state = AppState()
         state.account.start()
         state.license.start(account: state.account)
@@ -81,6 +81,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 )
             }
         }
+        state.closeSettings = { [weak self] in self?.settingsWindowController.close() }
         state.openTutorial = { [weak self] in
             self?.presentTutorial()
         }
@@ -309,7 +310,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             guard let self else { return }
             NSApp.setActivationPolicy(.accessory)
             self.statusBarController?.refreshVisibility()
-            guard self.shouldReopenPanelAfterUtility, !self.settingsWindowController.closedByFocusLoss else { return }
+            guard self.shouldReopenPanelAfterUtility, !self.settingsWindowController.closedByFocusLoss,
+                  self.panelController?.isVisible != true else { return }
             self.appState?.focusTracker.capture()
             self.panelController?.show()
             self.appState?.isPanelVisible = true

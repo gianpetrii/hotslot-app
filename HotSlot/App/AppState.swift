@@ -58,6 +58,7 @@ final class AppState {
     var isPanelVisible = false
     var panelBodyRevealed = false
     var openSettings: (() -> Void)?
+    var closeSettings: (() -> Void)?
     /// Tutorial de primera vez (también desde Ajustes › Ayuda).
     var openTutorial: (() -> Void)?
     /// Cuenta de Slots (Firebase Auth) y la pantalla para iniciar sesión.

@@ -6,6 +6,7 @@ Cualquier chat/sesión puede editar esta carpeta. Para que nadie se pise:
 | Ruta | Qué es |
 |------|--------|
 | `design/tokens.json` | Colores y valores de marca |
+| `design/dark-theme.md` | Especificación del tema oscuro (comportamiento, roles, plan, guía por plataforma) |
 | `api/license.md` | Contrato del backend de licencia |
 | `product/decisions.md` | Precio, trial, idioma, reglas de producto |
 | `CHANGELOG.md` | Registro de cambios de esta carpeta |

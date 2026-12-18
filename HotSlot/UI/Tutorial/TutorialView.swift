@@ -84,7 +84,7 @@ struct TutorialView: View {
                     Text("Slots")
                         .font(.custom("InterTight-Medium", size: 96))
                         .tracking(-4.8)
-                        .foregroundStyle(SlotsColor.tinta)
+                        .foregroundStyle(SlotsColor.textoPrincipal)
                 }
                 Text(tr("Bienvenido"))
                     .font(SettingsStyle.medium(28))
@@ -121,7 +121,7 @@ struct TutorialView: View {
             Text(tr("¿Te mostramos cómo funciona?"))
                 .font(SettingsStyle.medium(30))
                 .tracking(-1.05)
-                .foregroundStyle(SlotsColor.tinta)
+                .foregroundStyle(SlotsColor.textoPrincipal)
                 .fixedSize(horizontal: false, vertical: true)
             Text(trf("Un recorrido de %lld pasos con slots de ejemplo. Al terminar los sacamos y tu panel queda vacío para empezar.", model.stepCount))
                 .font(SettingsStyle.regular(15))
@@ -134,19 +134,19 @@ struct TutorialView: View {
                     HStack(spacing: 8) {
                         Text(tr("Recorrido rápido"))
                             .font(SettingsStyle.medium(16))
-                            .foregroundStyle(.white)
+                            .foregroundStyle(SlotsColor.accionTexto)
                         Spacer()
                         keyBadge("↩", dark: true)
                         Text("›")
                             .font(.system(size: 18, weight: .medium))
-                            .foregroundStyle(.white)
+                            .foregroundStyle(SlotsColor.accionTexto)
                             .frame(width: 38, height: 38)
                             .background(Circle().fill(SlotsColor.naranja))
                     }
                     .padding(.leading, 20)
                     .padding(.trailing, 7)
                     .frame(height: 52)
-                    .background(Capsule(style: .continuous).fill(SlotsColor.tinta))
+                    .background(Capsule(style: .continuous).fill(SlotsColor.accionFondo))
                     .contentShape(Capsule())
                 }
                 .buttonStyle(TutorialPressStyle(scale: 0.97))
@@ -155,7 +155,7 @@ struct TutorialView: View {
                     HStack {
                         Text(tr("Manos a la obra"))
                             .font(SettingsStyle.medium(16))
-                            .foregroundStyle(SlotsColor.tinta)
+                            .foregroundStyle(SlotsColor.textoPrincipal)
                         Spacer()
                         keyBadge("Esc", dark: false)
                     }
@@ -178,8 +178,8 @@ struct TutorialView: View {
         .frame(width: 440)
         .background(
             RoundedRectangle(cornerRadius: 28, style: .continuous)
-                .fill(Color.white)
-                .shadow(color: Color(slotsHex: 0x28190A, opacity: 0.28), radius: 40, y: 30)
+                .fill(SlotsColor.tarjeta)
+                .shadow(color: SlotsColor.sombra, radius: 40, y: 30)
         )
     }
 
@@ -195,16 +195,16 @@ struct TutorialView: View {
         VStack(alignment: .leading, spacing: 12) {
             Image(systemName: icon)
                 .font(.system(size: 20, weight: .semibold))
-                .foregroundStyle(.white)
+                .foregroundStyle(SlotsColor.accionTexto)
                 .frame(width: 48, height: 48)
-                .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(SlotsColor.tinta))
+                .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(SlotsColor.accionFondo))
             Text(eyebrow)
                 .font(SettingsStyle.medium(12))
                 .foregroundStyle(SlotsColor.textoSecundario)
             Text(title)
                 .font(SettingsStyle.medium(30))
                 .tracking(-1.05)
-                .foregroundStyle(SlotsColor.tinta)
+                .foregroundStyle(SlotsColor.textoPrincipal)
                 .fixedSize(horizontal: false, vertical: true)
             Text(text)
                 .font(SettingsStyle.regular(15))
@@ -217,8 +217,8 @@ struct TutorialView: View {
         .frame(width: 440)
         .background(
             RoundedRectangle(cornerRadius: 28, style: .continuous)
-                .fill(Color.white)
-                .shadow(color: Color(slotsHex: 0x28190A, opacity: 0.28), radius: 40, y: 30)
+                .fill(SlotsColor.tarjeta)
+                .shadow(color: SlotsColor.sombra, radius: 40, y: 30)
         )
     }
 
@@ -227,13 +227,13 @@ struct TutorialView: View {
             HStack(spacing: 8) {
                 Text(title)
                     .font(SettingsStyle.medium(16))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(SlotsColor.accionTexto)
                 Spacer()
                 if let key { keyBadge(key, dark: true) }
                 if arrow {
                     Text("›")
                         .font(.system(size: 18, weight: .medium))
-                        .foregroundStyle(.white)
+                        .foregroundStyle(SlotsColor.accionTexto)
                         .frame(width: 38, height: 38)
                         .background(Circle().fill(SlotsColor.naranja))
                 }
@@ -241,7 +241,7 @@ struct TutorialView: View {
             .padding(.leading, 20)
             .padding(.trailing, arrow ? 7 : 14)
             .frame(height: 52)
-            .background(Capsule(style: .continuous).fill(SlotsColor.tinta))
+            .background(Capsule(style: .continuous).fill(SlotsColor.accionFondo))
             .contentShape(Capsule())
         }
         .buttonStyle(TutorialPressStyle(scale: 0.97))
@@ -252,7 +252,7 @@ struct TutorialView: View {
             HStack {
                 Text(title)
                     .font(SettingsStyle.medium(16))
-                    .foregroundStyle(SlotsColor.tinta)
+                    .foregroundStyle(SlotsColor.textoPrincipal)
                 Spacer()
                 if let key { keyBadge(key, dark: false) }
             }
@@ -279,7 +279,7 @@ struct TutorialView: View {
                         Circle().fill(SlotsColor.naranja).frame(width: 8, height: 8)
                         Text(tr("Permiso concedido"))
                             .font(SettingsStyle.medium(14))
-                            .foregroundStyle(SlotsColor.tinta)
+                            .foregroundStyle(SlotsColor.textoPrincipal)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.bottom, 2)
@@ -309,7 +309,7 @@ struct TutorialView: View {
             HStack {
                 Text(tr("Compartir uso anónimo"))
                     .font(SettingsStyle.medium(15))
-                    .foregroundStyle(SlotsColor.tinta)
+                    .foregroundStyle(SlotsColor.textoPrincipal)
                 Spacer()
                 SettingsSwitch(isOn: $model.shareUsage)
             }
@@ -332,12 +332,12 @@ struct TutorialView: View {
     private func keyBadge(_ text: String, dark: Bool) -> some View {
         Text(text)
             .font(SettingsStyle.medium(12))
-            .foregroundStyle(dark ? Color.white : SlotsColor.textoSecundario)
+            .foregroundStyle(dark ? SlotsColor.accionTexto : SlotsColor.textoSecundario)
             .padding(.horizontal, 8)
             .frame(minWidth: 30, minHeight: 24)
             .background(
                 RoundedRectangle(cornerRadius: 7, style: .continuous)
-                    .fill(dark ? Color.white.opacity(0.14) : Color.black.opacity(0.07))
+                    .fill(dark ? SlotsColor.accionTexto.opacity(0.14) : SlotsColor.separador)
             )
     }
 
@@ -492,11 +492,11 @@ struct TutorialView: View {
             Circle().fill(SlotsColor.naranja).frame(width: 8, height: 8)
             Text(tr("Slots de ejemplo · se borran al terminar"))
                 .font(SettingsStyle.medium(13))
-                .foregroundStyle(.white)
+                .foregroundStyle(SlotsColor.accionTexto)
         }
         .padding(.horizontal, 12)
         .frame(height: 30)
-        .background(Capsule(style: .continuous).fill(SlotsColor.tinta))
+        .background(Capsule(style: .continuous).fill(SlotsColor.accionFondo))
         .fixedSize()
         .offset(x: title.maxX + 24, y: title.midY - 15)
         .allowsHitTesting(false)
@@ -540,7 +540,7 @@ struct TutorialView: View {
     }
 
     private func arrow(side: TutorialBalloonSide, hole: CGRect, x: CGFloat, y: CGFloat, size: CGSize) -> some View {
-        let square = RoundedRectangle(cornerRadius: 2, style: .continuous).fill(Color.white).frame(width: 14, height: 14).rotationEffect(.degrees(45))
+        let square = RoundedRectangle(cornerRadius: 2, style: .continuous).fill(SlotsColor.tarjeta).frame(width: 14, height: 14).rotationEffect(.degrees(45))
         let horizontalCenter = min(max(hole.midX - x, 28), size.width - 28)
         let verticalCenter = min(max(hole.midY - y, 28), size.height - 28)
         return ZStack(alignment: .topLeading) {
@@ -564,7 +564,7 @@ struct TutorialView: View {
                 HStack(spacing: 5) {
                     ForEach(0..<model.stepCount, id: \.self) { dot in
                         Capsule(style: .continuous)
-                            .fill(dot == index ? SlotsColor.naranja : Color(slotsHex: 0xE2DED8))
+                            .fill(dot == index ? SlotsColor.naranja : Color.slotsDynamic(light: 0xE2DED8, dark: 0x4A4743))
                             .frame(width: dot == index ? 18 : 6, height: 6)
                     }
                 }
@@ -572,7 +572,7 @@ struct TutorialView: View {
             Text(step.title)
                 .font(SettingsStyle.medium(20))
                 .tracking(-0.4)
-                .foregroundStyle(SlotsColor.tinta)
+                .foregroundStyle(SlotsColor.textoPrincipal)
             TutorialRichText(tokens: step.text)
             HStack {
                 Button(tr("Saltar tutorial")) { model.close() }
@@ -583,10 +583,10 @@ struct TutorialView: View {
                 Button { model.next() } label: {
                     Text(tr("Siguiente"))
                         .font(SettingsStyle.medium(14))
-                        .foregroundStyle(.white)
+                        .foregroundStyle(SlotsColor.accionTexto)
                         .padding(.horizontal, 18)
                         .frame(height: 40)
-                        .background(Capsule(style: .continuous).fill(SlotsColor.tinta))
+                        .background(Capsule(style: .continuous).fill(SlotsColor.accionFondo))
                         .contentShape(Capsule())
                 }
                 .buttonStyle(TutorialPressStyle(scale: 0.93))
@@ -597,8 +597,8 @@ struct TutorialView: View {
         .frame(width: 320)
         .background(
             RoundedRectangle(cornerRadius: 20, style: .continuous)
-                .fill(Color.white)
-                .shadow(color: Color(slotsHex: 0x28190A, opacity: 0.28), radius: 30, y: 24)
+                .fill(SlotsColor.tarjeta)
+                .shadow(color: SlotsColor.sombra, radius: 30, y: 24)
         )
     }
 
@@ -613,13 +613,13 @@ struct TutorialView: View {
         VStack(alignment: .leading, spacing: 12) {
             Image(systemName: "checkmark")
                 .font(.system(size: 20, weight: .semibold))
-                .foregroundStyle(.white)
+                .foregroundStyle(SlotsColor.accionTexto)
                 .frame(width: 48, height: 48)
-                .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(SlotsColor.tinta))
+                .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(SlotsColor.accionFondo))
             Text(tr("Todo listo"))
                 .font(SettingsStyle.medium(26))
                 .tracking(-0.9)
-                .foregroundStyle(SlotsColor.tinta)
+                .foregroundStyle(SlotsColor.textoPrincipal)
             TutorialRichText(tokens: [
                 .text(tr("Sacamos los slots de ejemplo: tu panel queda vacío y listo para llenar. Cuando guardes o pegues algo, te avisamos arriba, junto al notch. Abrí el panel cuando quieras con ")),
                 .keys(model.togglePanelKeys),
@@ -628,10 +628,10 @@ struct TutorialView: View {
             Button { model.close() } label: {
                 Text(tr("Empezar a usar Slots"))
                     .font(SettingsStyle.medium(16))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(SlotsColor.accionTexto)
                     .frame(maxWidth: .infinity)
                     .frame(height: 48)
-                    .background(Capsule(style: .continuous).fill(SlotsColor.tinta))
+                    .background(Capsule(style: .continuous).fill(SlotsColor.accionFondo))
                     .contentShape(Capsule())
             }
             .buttonStyle(TutorialPressStyle(scale: 0.97))
@@ -641,8 +641,8 @@ struct TutorialView: View {
         .frame(width: 380)
         .background(
             RoundedRectangle(cornerRadius: 24, style: .continuous)
-                .fill(Color.white)
-                .shadow(color: Color(slotsHex: 0x28190A, opacity: 0.30), radius: 35, y: 30)
+                .fill(SlotsColor.tarjeta)
+                .shadow(color: SlotsColor.sombra, radius: 35, y: 30)
         )
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }

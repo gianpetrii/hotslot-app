@@ -154,7 +154,7 @@ struct SlotsScreen: View {
         HStack(spacing: SlotsSpace.s) {
             Text(isEditing ? "Editar" : (activeLibrary?.name ?? "Slots"))
                 .slotsText(44, tracking: -0.04, lineHeight: 1)
-                .foregroundStyle(SlotsColor.tinta)
+                .foregroundStyle(SlotsColor.textoPrincipal)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
                 .accessibilityAddTraits(.isHeader)
@@ -167,7 +167,7 @@ struct SlotsScreen: View {
                 Button { showHistory = true } label: {
                     Image(systemName: "clock.arrow.circlepath")
                         .font(.system(size: 17, weight: .medium))
-                        .foregroundStyle(SlotsColor.tinta)
+                        .foregroundStyle(SlotsColor.textoPrincipal)
                         .frame(width: 48, height: 48)
                         .background(SlotsColor.botonSecundario, in: Circle())
                 }
@@ -177,7 +177,7 @@ struct SlotsScreen: View {
                 Button { showSettings = true } label: {
                     Image(systemName: "gearshape")
                         .font(.system(size: 17, weight: .medium))
-                        .foregroundStyle(SlotsColor.tinta)
+                        .foregroundStyle(SlotsColor.textoPrincipal)
                         .frame(width: 48, height: 48)
                         .background(SlotsColor.botonSecundario, in: Circle())
                 }
@@ -186,25 +186,25 @@ struct SlotsScreen: View {
             Button { newSlot = .init() } label: {
                 Image(systemName: "plus")
                     .font(.system(size: 16, weight: .medium))
-                    .foregroundStyle(isEditing ? SlotsColor.tinta : .white)
+                    .foregroundStyle(isEditing ? SlotsColor.textoPrincipal : SlotsColor.accionTexto)
                     .frame(width: 48, height: 48)
-                    .background(isEditing ? SlotsColor.botonSecundario : SlotsColor.tinta, in: Circle())
+                    .background(isEditing ? SlotsColor.botonSecundario : SlotsColor.accionFondo, in: Circle())
             }
             .accessibilityLabel("Nuevo slot")
             if isEditing {
                 Button { withAnimation(.spring(response: 0.25, dampingFraction: 0.8)) { isEditing = false } } label: {
                     Text("Listo")
                         .slotsText(15)
-                        .foregroundStyle(.white)
+                        .foregroundStyle(SlotsColor.accionTexto)
                         .padding(.horizontal, 20)
                         .frame(height: 48)
-                        .background(SlotsColor.tinta, in: Capsule())
+                        .background(SlotsColor.accionFondo, in: Capsule())
                 }
             } else {
                 Button { withAnimation(.spring(response: 0.25, dampingFraction: 0.8)) { isEditing = true } } label: {
                     Image(systemName: "pencil")
                         .font(.system(size: 17, weight: .medium))
-                        .foregroundStyle(SlotsColor.tinta)
+                        .foregroundStyle(SlotsColor.textoPrincipal)
                         .frame(width: 48, height: 48)
                         .background(SlotsColor.botonSecundario, in: Circle())
                 }
@@ -693,7 +693,7 @@ struct SlotsScreen: View {
         .padding(.leading, 20)
         .padding(.trailing, 8)
         .frame(height: 56)
-        .background(SlotsColor.tinta, in: Capsule())
+        .background(SlotsColor.accionFondo, in: Capsule())
         .padding(.horizontal, SlotsSpace.m)
         .padding(.bottom, isEditing ? SlotsSpace.s : 0)
         .transition(.move(edge: .bottom).combined(with: .opacity))

@@ -15,6 +15,6 @@ extension ClipContent {
 
 extension SlotsColor {
     /// Colores que usa el iPhone y que el tema compartido ya no trae.
-    static let linea = Color(slotsHex: 0xE6E3DF)
-    static let textoSobreOscuro = Color(slotsHex: 0xB9B4AE)
+    static let linea = Color.slotsDynamic(light: 0xE6E3DF, dark: 0xFFFFFF, darkOpacity: 0.12)
+    static let textoSobreOscuro = Color.slotsDynamic(light: 0xB9B4AE, dark: 0x5E5A56)
 }

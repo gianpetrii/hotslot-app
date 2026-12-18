@@ -154,7 +154,7 @@ struct SlotsWidget: Widget {
     var body: some WidgetConfiguration {
         AppIntentConfiguration(kind: Self.kind, intent: SelectLibraryIntent.self, provider: SlotsProvider()) { entry in
             SlotsWidgetView(entry: entry)
-                .containerBackground(for: .widget) { Color(slotsHex: 0xF2F2F0) }
+                .containerBackground(for: .widget) { SlotsColor.papel }
         }
         .configurationDisplayName("Slots")
         .description("Los slots de una biblioteca. Tocá uno para copiarlo.")
@@ -221,7 +221,7 @@ struct SlotsWidgetView: View {
             HStack(spacing: 6) {
                 Text(entry.libraryName)
                     .font(.custom("InterTight-Medium", fixedSize: 15))
-                    .foregroundStyle(Color(slotsHex: 0x5E5A56))
+                    .foregroundStyle(SlotsColor.textoSecundario)
                     .lineLimit(1)
                 Spacer(minLength: 0)
                 if pageCount > 1 {
@@ -230,7 +230,7 @@ struct SlotsWidgetView: View {
                     if family != .systemSmall {
                         Text("\(page + 1)/\(pageCount)")
                             .font(.custom("InterTight-Medium", fixedSize: 12))
-                            .foregroundStyle(Color(slotsHex: 0x5E5A56))
+                            .foregroundStyle(SlotsColor.textoSecundario)
                             .contentTransition(.numericText())
                     }
                     pageButton("chevron.left", target: page - 1, enabled: page > 0)
@@ -242,7 +242,7 @@ struct SlotsWidgetView: View {
                 Spacer()
                 Text("Guardá tu primer slot en Slots")
                     .font(.custom("InterTight-Medium", fixedSize: 15))
-                    .foregroundStyle(Color(slotsHex: 0x111111))
+                    .foregroundStyle(SlotsColor.textoPrincipal)
                 Spacer()
             } else {
                 let columns = columnCount == 2
@@ -251,6 +251,7 @@ struct SlotsWidgetView: View {
                 LazyVGrid(columns: columns, spacing: 8) {
                     ForEach(visibleSlots) { slot in
                         let light = SlotsPalette.prefersLightContent(hexString: slot.backgroundHex)
+                        let onDefault = !SlotsPalette.isBrandGradient(slot.backgroundHex) && SlotsPalette.color(hexString: slot.backgroundHex) == nil
                         Button(intent: CopySlotFromWidgetIntent(slot: slot.entity)) {
                             let isCopied = entry.copiedId == slot.id
                             HStack(spacing: 6) {
@@ -258,7 +259,7 @@ struct SlotsWidgetView: View {
                                 Text(isCopied ? "Copiado" : slot.title)
                             }
                                 .font(.custom("InterTight-Medium", fixedSize: 15))
-                                .foregroundStyle(light ? Color.white : Color(slotsHex: 0x111111))
+                                .foregroundStyle(light ? Color.white : (onDefault ? SlotsColor.textoPrincipal : SlotsColor.tinta))
                                 .lineLimit(2)
                                 .minimumScaleFactor(0.8)
                                 .frame(maxWidth: .infinity, alignment: .bottomLeading)
@@ -282,9 +283,9 @@ struct SlotsWidgetView: View {
     private func pageButton(_ symbol: String, target: Int, enabled: Bool) -> some View {
         let label = Image(systemName: symbol)
             .font(.system(size: 11, weight: .bold))
-            .foregroundStyle(Color(slotsHex: 0x111111).opacity(enabled ? 1 : 0.25))
+            .foregroundStyle(SlotsColor.textoPrincipal.opacity(enabled ? 1 : 0.25))
             .frame(width: 26, height: 22)
-            .background(.white, in: Capsule())
+            .background(Color.slotsDynamic(light: 0xFFFFFF, dark: 0xFFFFFF, darkOpacity: 0.12), in: Capsule())
         if enabled {
             Button(intent: WidgetPageIntent(key: pageKey, page: target)) { label }
                 .buttonStyle(.plain)
@@ -303,7 +304,7 @@ struct SlotsWidgetView: View {
         } else if let color = SlotsPalette.color(hexString: hex) {
             shape.fill(color)
         } else {
-            shape.fill(.white)
+            shape.fill(Color.slotsDynamic(light: 0xFFFFFF, dark: 0x4A453F))
         }
     }
 

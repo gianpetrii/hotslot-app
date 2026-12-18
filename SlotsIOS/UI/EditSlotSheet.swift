@@ -82,8 +82,7 @@ struct EditSlotSheet: View {
         .onAppear(perform: setUp)
         .photosPicker(isPresented: $showPhotos, selection: $photoItem, matching: .images)
         .onChange(of: photoItem) { _, item in loadPhoto(item) }
-        .preferredColorScheme(.light)
-    }
+            }
 
     private var header: some View {
         HStack {
@@ -92,7 +91,7 @@ struct EditSlotSheet: View {
             } label: {
                 Text("Cancelar")
                     .slotsText(15)
-                    .foregroundStyle(SlotsColor.tinta)
+                    .foregroundStyle(SlotsColor.textoPrincipal)
                     .padding(.horizontal, 16)
                     .frame(height: 48)
                     .background(SlotsColor.botonSecundario, in: Capsule())
@@ -103,10 +102,10 @@ struct EditSlotSheet: View {
             Button(action: save) {
                 Text("Guardar")
                     .slotsText(15)
-                    .foregroundStyle(.white)
+                    .foregroundStyle(SlotsColor.accionTexto)
                     .padding(.horizontal, 18)
                     .frame(height: 48)
-                    .background(SlotsColor.tinta, in: Capsule())
+                    .background(SlotsColor.accionFondo, in: Capsule())
             }
         }
         .buttonStyle(.plain)
@@ -118,7 +117,7 @@ struct EditSlotSheet: View {
             TextField("Título", text: $title)
                 .font(SlotsFont.medium(32))
                 .tracking(-0.035 * 32)
-                .foregroundStyle(SlotsColor.tinta)
+                .foregroundStyle(SlotsColor.textoPrincipal)
                 .focused($focus, equals: .title)
                 .submitLabel(.done)
             Rectangle()
@@ -151,12 +150,12 @@ struct EditSlotSheet: View {
                 if isTextDraft { Text("Tocá para editar") }
             }
             .slotsText(12)
-            .foregroundStyle(Color(slotsHex: 0x4A4744))
+            .foregroundStyle(SlotsColor.textoSecundario)
 
             if isTextDraft {
                 TextEditor(text: $text)
                     .font(SlotsFont.regular(17))
-                    .foregroundStyle(Color(slotsHex: 0x1A1A1A))
+                    .foregroundStyle(SlotsColor.textoPrincipal)
                     .scrollContentBackground(.hidden)
                     .focused($focus, equals: .content)
                     .padding(.horizontal, -5)
@@ -170,7 +169,7 @@ struct EditSlotSheet: View {
                 .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
             } else if let draft {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(draft.fileName).slotsText(22, tracking: -0.02, lineHeight: 1.1).foregroundStyle(SlotsColor.tinta)
+                    Text(draft.fileName).slotsText(22, tracking: -0.02, lineHeight: 1.1).foregroundStyle(SlotsColor.textoPrincipal)
                     Text(draft.fileDetail).slotsText(15, medium: false).foregroundStyle(SlotsColor.textoSecundario)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -178,16 +177,10 @@ struct EditSlotSheet: View {
         }
         .padding(SlotsSpace.m)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .background(
-            LinearGradient(
-                colors: [.white.opacity(0.85), Color(slotsHex: 0xE5E5E2, opacity: 0.7)],
-                startPoint: .top, endPoint: .bottom
-            ),
-            in: RoundedRectangle(cornerRadius: SlotsRadius.card, style: .continuous)
-        )
+        .background(SlotsColor.tarjeta, in: RoundedRectangle(cornerRadius: SlotsRadius.card, style: .continuous))
         .overlay {
             RoundedRectangle(cornerRadius: SlotsRadius.card, style: .continuous)
-                .strokeBorder(.white.opacity(0.9), lineWidth: 1)
+                .strokeBorder(SlotsColor.campoBorde, lineWidth: 1)
         }
     }
 
@@ -222,27 +215,27 @@ struct EditSlotSheet: View {
             Image(systemName: icon).font(.system(size: 14, weight: .medium))
             Text(title).slotsText(13, lineHeight: 1.15).multilineTextAlignment(.center)
         }
-        .foregroundStyle(SlotsColor.tinta)
+        .foregroundStyle(SlotsColor.textoPrincipal)
         .frame(maxWidth: .infinity)
         .frame(height: 76)
-        .background(.white.opacity(0.5), in: RoundedRectangle(cornerRadius: SlotsRadius.card, style: .continuous))
+        .background(SlotsColor.campo, in: RoundedRectangle(cornerRadius: SlotsRadius.card, style: .continuous))
         .overlay {
             RoundedRectangle(cornerRadius: SlotsRadius.card, style: .continuous)
-                .strokeBorder(.white.opacity(0.7), lineWidth: 1)
+                .strokeBorder(SlotsColor.campoBorde, lineWidth: 1)
         }
     }
 
     /// Hoja chica «¿Descartar los cambios?» sobre la de edición.
     private var discardLayer: some View {
         ZStack(alignment: .bottom) {
-            SlotsColor.tinta.opacity(0.32)
+            Color.black.opacity(0.32)
                 .ignoresSafeArea()
                 .onTapGesture { showDiscard = false }
             VStack(spacing: SlotsSpace.m) {
                 VStack(alignment: .leading, spacing: 6) {
                     Text("¿Descartar los cambios?")
                         .slotsText(24, tracking: -0.02, lineHeight: 1.1)
-                        .foregroundStyle(SlotsColor.tinta)
+                        .foregroundStyle(SlotsColor.textoPrincipal)
                     Text("Lo que cambiaste en este slot no se va a guardar.")
                         .slotsText(15, medium: false)
                         .foregroundStyle(SlotsColor.textoTerciario)
@@ -260,10 +253,10 @@ struct EditSlotSheet: View {
                 Button { showDiscard = false } label: {
                     Text("Seguir editando")
                         .slotsText(16)
-                        .foregroundStyle(.white)
+                        .foregroundStyle(SlotsColor.accionTexto)
                         .frame(maxWidth: .infinity)
                         .frame(height: 56)
-                        .background(SlotsColor.tinta, in: Capsule())
+                        .background(SlotsColor.accionFondo, in: Capsule())
                 }
             }
             .buttonStyle(.plain)

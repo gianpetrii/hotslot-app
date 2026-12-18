@@ -126,7 +126,7 @@ struct AccountGateView: View {
                     Button { flow.back() } label: {
                         Image(systemName: "chevron.left")
                             .font(.system(size: 15, weight: .semibold))
-                            .foregroundStyle(SlotsColor.tinta)
+                            .foregroundStyle(SlotsColor.textoPrincipal)
                             .frame(width: 44, height: 44)
                             .background(Circle().fill(SlotsColor.botonSecundario))
                     }
@@ -152,21 +152,21 @@ struct AccountGateView: View {
                         Image(systemName: "applelogo").font(.system(size: 18, weight: .medium)).offset(y: -1)
                         Text("Continuar con Apple").slotsText(16)
                     }
-                    .foregroundStyle(.white)
+                    .foregroundStyle(SlotsColor.accionTexto)
                     .frame(maxWidth: .infinity).frame(height: 56)
-                    .background(Capsule().fill(Color.black))
+                    .background(Capsule().fill(SlotsColor.accionFondo))
                 }
                 Button { flow.signInWithGoogle() } label: {
                     HStack(spacing: 10) {
                         Image("GoogleG").resizable().frame(width: 18, height: 18)
-                        Text("Continuar con Google").slotsText(16).foregroundStyle(SlotsColor.tinta)
+                        Text("Continuar con Google").slotsText(16).foregroundStyle(SlotsColor.textoPrincipal)
                     }
                     .frame(maxWidth: .infinity).frame(height: 56)
-                    .background(Capsule().fill(Color.white))
+                    .background(Capsule().fill(SlotsColor.tarjeta))
                     .overlay(Capsule().strokeBorder(SlotsColor.linea, lineWidth: 1))
                 }
                 Button { flow.go(.email) } label: {
-                    Text("Continuar con email").slotsText(16).foregroundStyle(SlotsColor.tinta)
+                    Text("Continuar con email").slotsText(16).foregroundStyle(SlotsColor.textoPrincipal)
                         .frame(maxWidth: .infinity).frame(height: 56)
                         .background(Capsule().fill(SlotsColor.botonSecundario))
                 }
@@ -245,7 +245,7 @@ struct AccountGateView: View {
     private func title(_ text: String) -> some View {
         Text(text)
             .slotsText(32, tracking: -0.035, lineHeight: 1.05)
-            .foregroundStyle(SlotsColor.tinta)
+            .foregroundStyle(SlotsColor.textoPrincipal)
             .fixedSize(horizontal: false, vertical: true)
             .accessibilityAddTraits(.isHeader)
     }
@@ -268,9 +268,9 @@ struct AccountGateView: View {
 
     private func primaryButton(_ title: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Text(title).slotsText(16).foregroundStyle(.white)
+            Text(title).slotsText(16).foregroundStyle(SlotsColor.accionTexto)
                 .frame(maxWidth: .infinity).frame(height: 56)
-                .background(Capsule().fill(SlotsColor.tinta))
+                .background(Capsule().fill(SlotsColor.accionFondo))
         }
         .buttonStyle(.plain)
     }
@@ -289,7 +289,7 @@ struct AccountGateView: View {
             }
         }
         .slotsText(16, medium: false)
-        .foregroundStyle(SlotsColor.tinta)
+        .foregroundStyle(SlotsColor.textoPrincipal)
         .focused($focus, equals: target)
         .submitLabel(target == .email && flow.screen == .email ? .next : .go)
         .onSubmit {
@@ -311,7 +311,7 @@ struct AccountGateView: View {
                 .accessibilityLabel(flow.showPassword ? "Ocultar contraseña" : "Mostrar contraseña")
             }
         }
-        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Color.white))
+        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(SlotsColor.tarjeta))
         .overlay(
             RoundedRectangle(cornerRadius: 16, style: .continuous)
                 .strokeBorder(focus == target ? SlotsColor.naranja : SlotsColor.linea, lineWidth: focus == target ? 2 : 1)

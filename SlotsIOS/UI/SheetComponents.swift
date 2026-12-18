@@ -1,9 +1,9 @@
 import SwiftUI
 
 extension SlotsColor {
-    static let rosado = Color(slotsHex: 0xFFE3D7)
-    static let rosadoTexto = Color(slotsHex: 0xA3330A)
-    static let naranjaClaro = Color(slotsHex: 0xF2804F)
+    static let rosado = Color.slotsDynamic(light: 0xFFE3D7, dark: 0x3D1F14)
+    static let rosadoTexto = Color.slotsDynamic(light: 0xA3330A, dark: 0xFF9B7A)
+    static let naranjaClaro = Color.slotsDynamic(light: 0xF2804F, dark: 0xA8431A)
 }
 
 /// Etiqueta chica sobre un campo («Tipo», «Nombre de la tarjeta»…).
@@ -28,7 +28,7 @@ struct SheetHeader: View {
         HStack {
             Text(title)
                 .slotsText(size, tracking: -0.04, lineHeight: 1)
-                .foregroundStyle(SlotsColor.tinta)
+                .foregroundStyle(SlotsColor.textoPrincipal)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
                 .accessibilityAddTraits(.isHeader)
@@ -36,7 +36,7 @@ struct SheetHeader: View {
             Button(action: onClose) {
                 Image(systemName: "xmark")
                     .font(.system(size: 14, weight: .medium))
-                    .foregroundStyle(SlotsColor.tinta)
+                    .foregroundStyle(SlotsColor.textoPrincipal)
                     .frame(width: 48, height: 48)
                     .background(SlotsColor.botonSecundario, in: Circle())
             }
@@ -58,15 +58,15 @@ struct SheetPrimaryButton: View {
                 Spacer()
                 Image(systemName: "chevron.right")
                     .font(.system(size: 15, weight: .semibold))
-                    .foregroundStyle(SlotsColor.tinta)
+                    .foregroundStyle(SlotsColor.textoPrincipal)
                     .frame(width: 48, height: 48)
-                    .background(.white, in: Circle())
+                    .background(SlotsColor.tarjeta, in: Circle())
             }
-            .foregroundStyle(.white)
+            .foregroundStyle(SlotsColor.accionTexto)
             .padding(.leading, 24)
             .padding(.trailing, 8)
             .frame(height: 64)
-            .background(SlotsColor.tinta, in: Capsule())
+            .background(SlotsColor.accionFondo, in: Capsule())
             .opacity(isEnabled ? 1 : 0.35)
         }
         .buttonStyle(.plain)
@@ -83,14 +83,14 @@ struct SheetTextField: View {
     var body: some View {
         TextField(placeholder, text: $text)
             .font(SlotsFont.medium(18))
-            .foregroundStyle(SlotsColor.tinta)
+            .foregroundStyle(SlotsColor.textoPrincipal)
             .keyboardType(keyboard)
             .padding(.horizontal, 18)
             .frame(height: 56)
-            .background(.white, in: RoundedRectangle(cornerRadius: SlotsRadius.card, style: .continuous))
+            .background(SlotsColor.tarjeta, in: RoundedRectangle(cornerRadius: SlotsRadius.card, style: .continuous))
             .overlay {
                 RoundedRectangle(cornerRadius: SlotsRadius.card, style: .continuous)
-                    .strokeBorder(SlotsColor.tinta, lineWidth: 2)
+                    .strokeBorder(SlotsColor.textoPrincipal, lineWidth: 2)
                     .opacity(isFocused ? 1 : 0)
             }
     }
@@ -112,11 +112,11 @@ struct ClipboardCard: View {
                 .slotsText(13)
                 Text("Tenés algo copiado")
                     .slotsText(22, tracking: -0.02, lineHeight: 1.1)
-                    .foregroundStyle(.white)
+                    .foregroundStyle(SlotsColor.accionTexto)
             }
             .padding(SlotsSpace.m)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(SlotsColor.tinta, in: RoundedRectangle(cornerRadius: SlotsRadius.card, style: .continuous))
+            .background(SlotsColor.accionFondo, in: RoundedRectangle(cornerRadius: SlotsRadius.card, style: .continuous))
         }
         .buttonStyle(.plain)
         .accessibilityLabel("En tu portapapeles: tenés algo copiado. \(actionTitle)")
@@ -137,10 +137,10 @@ struct LibraryPicker: View {
                     Button { selection = library.id } label: {
                         Text(library.name)
                             .slotsText(14)
-                            .foregroundStyle(isSelected ? .white : SlotsColor.tinta)
+                            .foregroundStyle(isSelected ? SlotsColor.pillActivaTexto : SlotsColor.textoPrincipal)
                             .padding(.horizontal, 16)
                             .frame(height: 40)
-                            .background(isSelected ? SlotsColor.tinta : .white, in: Capsule())
+                            .background(isSelected ? SlotsColor.pillActivaFondo : SlotsColor.pillInactiva, in: Capsule())
                     }
                     .buttonStyle(.plain)
                     .accessibilityAddTraits(isSelected ? .isSelected : [])
@@ -167,6 +167,5 @@ extension View {
             .presentationDragIndicator(.visible)
             .presentationBackground(SlotsColor.papel)
             .presentationCornerRadius(34)
-            .preferredColorScheme(.light)
-    }
+                }
 }
