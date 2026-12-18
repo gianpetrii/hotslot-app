@@ -208,7 +208,7 @@ struct NewSlotSheet: View {
     }
 
     private var changeLabel: some View {
-        Text("Cambiar")
+        Text(tr("Cambiar"))
             .slotsText(13)
             .foregroundStyle(SlotsColor.textoPrincipal)
             .padding(.horizontal, 14)
@@ -246,7 +246,7 @@ struct NewSlotSheet: View {
         } label: {
             VStack(spacing: SlotsSpace.s) {
                 Image(systemName: option.icon).font(.system(size: 16, weight: .medium))
-                Text(option.rawValue).slotsText(13)
+                Text(tr(option.rawValue)).slotsText(13)
             }
             .foregroundStyle(isSelected ? .white : SlotsColor.textoPrincipal)
             .frame(maxWidth: .infinity)

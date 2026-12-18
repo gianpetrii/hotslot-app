@@ -681,7 +681,7 @@ struct SlotsScreen: View {
                     undo = nil
                 }
             } label: {
-                Text("Deshacer")
+                Text(tr("Deshacer"))
                     .slotsText(14)
                     .foregroundStyle(.white)
                     .padding(.horizontal, 16)

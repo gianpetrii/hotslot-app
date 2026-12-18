@@ -234,7 +234,7 @@ private struct OnboardingSlotsDemo: View {
 
     private let items: [(title: String, detail: String, background: Color?, dark: Bool)] = [
         ("Mi portfolio", "Link\nbehance.net", nil, false),
-        (tr("Gracias por escribir"), "Texto\n8 palabras", SlotsColor.cardOscura, true),
+        ("Gracias por escribir", "Texto\n8 palabras", SlotsColor.cardOscura, true),
         ("Naranja de marca", "Color\n#E2501D", SlotsColor.naranja, true),
         ("Contrato.pdf", "Archivo\nPDF · 212 KB", nil, false),
     ]
@@ -246,7 +246,7 @@ private struct OnboardingSlotsDemo: View {
                 let isCopied = copied == index
                 VStack(alignment: .leading, spacing: 0) {
                     HStack(alignment: .top) {
-                        Text(item.detail)
+                        Text(tr(item.detail))
                             .slotsText(11, lineHeight: 1.2)
                             .foregroundStyle(item.dark ? .white.opacity(0.72) : SlotsColor.textoSecundario)
                         Spacer(minLength: 4)
@@ -259,7 +259,7 @@ private struct OnboardingSlotsDemo: View {
                         }
                     }
                     Spacer(minLength: 4)
-                    Text(isCopied ? tr("Copiado") : item.title)
+                    Text(isCopied ? tr("Copiado") : tr(item.title))
                         .slotsText(20, tracking: -0.03, lineHeight: 0.95)
                         .foregroundStyle(item.dark ? .white : SlotsColor.textoPrincipal)
                         .lineLimit(2)

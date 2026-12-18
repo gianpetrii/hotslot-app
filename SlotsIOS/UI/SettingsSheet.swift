@@ -9,7 +9,7 @@ struct SettingsSheet: View {
     @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding = true
     @AppStorage(ClipboardHistory.limitKey, store: ClipboardHistory.defaults) private var historyLimit = ClipboardHistory.defaultLimit
     @AppStorage(ClipboardHistory.skipSensitiveKey, store: ClipboardHistory.defaults) private var skipSensitive = false
-    @State private var iCloudStatus = tr("Comprobando…")
+    @State private var iCloudStatus = "Comprobando…"
     @State private var showClearHistory = false
     @State private var historyCount = ClipboardHistory.load().count
     @Environment(AccountService.self) private var account
@@ -227,7 +227,7 @@ struct SettingsSheet: View {
                     row(tr("Versión")) { Text(version).slotsText(15, medium: false).foregroundStyle(SlotsColor.textoSecundario) }
                     divider
                     row("iCloud", detail: tr("Tus slots se sincronizan por iCloud con tus otros dispositivos.")) {
-                        Text(iCloudStatus).slotsText(15, medium: false).foregroundStyle(SlotsColor.textoSecundario)
+                        Text(tr(iCloudStatus)).slotsText(15, medium: false).foregroundStyle(SlotsColor.textoSecundario)
                     }
                 }
             }
@@ -235,7 +235,7 @@ struct SettingsSheet: View {
             block(tr("Guardar en el historial"), caption: tr("iPhone no permite gestos propios, pero podés usar los de iOS.")) {
                 card {
                     row(tr("Guardar en Slots"), detail: tr("Guarda lo que copiaste en el historial, sin abrir la app. Con Siri: «Oye Siri, guardar en Slots».")) {
-                        pill("Agregar") { UIApplication.shared.open(HistoryShortcut.url) }
+                        pill(tr("Agregar")) { UIApplication.shared.open(HistoryShortcut.url) }
                     }
                 }
                 guide(
@@ -510,7 +510,7 @@ struct SettingsSheet: View {
         case .noAccount: iCloudStatus = "Sin cuenta de iCloud"
         case .restricted: iCloudStatus = "Restringido"
         case .temporarilyUnavailable: iCloudStatus = "No disponible por ahora"
-        default: iCloudStatus = tr("No se pudo comprobar")
+        default: iCloudStatus = "No se pudo comprobar"
         }
     }
 

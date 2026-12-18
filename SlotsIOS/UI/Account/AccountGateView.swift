@@ -133,7 +133,7 @@ struct AccountGateView: View {
                     .buttonStyle(.plain)
                     .padding(.leading, SlotsSpace.m)
                     .padding(.top, 8)
-                    .accessibilityLabel("Volver")
+                    .accessibilityLabel(tr("Volver"))
                 }
             }
         }

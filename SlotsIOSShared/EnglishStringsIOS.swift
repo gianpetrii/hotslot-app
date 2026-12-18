@@ -5,6 +5,18 @@ import Foundation
 enum EnglishStringsIOS {
     static let table: [String: String] = [
         // Cabecera y grilla
+        "Activo": "Active",
+        "Restringido": "Restricted",
+        "Mi portfolio": "My portfolio",
+        "Link\nbehance.net": "Link\nbehance.net",
+        "Texto\n8 palabras": "Text\n8 words",
+        "Archivo\nPDF · 212 KB": "File\nPDF · 212 KB",
+        "Naranja de marca": "Brand orange",
+        "Contrato.pdf": "Contract.pdf",
+        "Cambiar": "Change",
+        "Agregar": "Add",
+        "Deshacer": "Undo",
+        "Volver": "Back",
         "Historial": "History",
         "Ajustes": "Settings",
         "Nuevo slot": "New slot",
