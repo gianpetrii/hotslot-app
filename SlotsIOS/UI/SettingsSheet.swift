@@ -9,7 +9,7 @@ struct SettingsSheet: View {
     @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding = true
     @AppStorage(ClipboardHistory.limitKey, store: ClipboardHistory.defaults) private var historyLimit = ClipboardHistory.defaultLimit
     @AppStorage(ClipboardHistory.skipSensitiveKey, store: ClipboardHistory.defaults) private var skipSensitive = false
-    @State private var iCloudStatus = "Comprobando…"
+    @State private var iCloudStatus = tr("Comprobando…")
     @State private var showClearHistory = false
     @State private var historyCount = ClipboardHistory.load().count
     @Environment(AccountService.self) private var account
@@ -45,11 +45,11 @@ struct SettingsSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: SlotsSpace.m) {
-            SheetHeader(title: "Ajustes") { dismiss() }
+            SheetHeader(title: tr("Ajustes")) { dismiss() }
             tabBar
             ScrollView {
                 VStack(alignment: .leading, spacing: SlotsSpace.l) {
-                    Text(tab.rawValue)
+                    Text(tr(tab.rawValue))
                         .slotsText(28, tracking: -0.03, lineHeight: 1.05)
                         .foregroundStyle(SlotsColor.textoPrincipal)
                         .accessibilityAddTraits(.isHeader)
@@ -72,9 +72,9 @@ struct SettingsSheet: View {
         .onAppear { nameDraft = account.profile?.displayName ?? "" }
         .sheet(isPresented: $showSignOut) {
             ConfirmDeleteSheet(
-                title: "¿Cerrar sesión?",
-                message: "Tus slots y tu historial se quedan en este iPhone. Para volver a usar Slots vas a tener que iniciar sesión.",
-                confirmTitle: "Cerrar sesión"
+                title: tr("¿Cerrar sesión?"),
+                message: tr("Tus slots y tu historial se quedan en este iPhone. Para volver a usar Slots vas a tener que iniciar sesión."),
+                confirmTitle: tr("Cerrar sesión")
             ) {
                 account.signOut()
                 dismiss()
@@ -82,28 +82,28 @@ struct SettingsSheet: View {
         }
         .sheet(isPresented: $showDeleteAccount) {
             ConfirmDeleteSheet(
-                title: "¿Eliminar tu cuenta?",
-                message: "Se borra tu cuenta de Slots. No se puede deshacer. Tus slots en este iPhone no se tocan.",
-                confirmTitle: "Eliminar cuenta"
+                title: tr("¿Eliminar tu cuenta?"),
+                message: tr("Se borra tu cuenta de Slots. No se puede deshacer. Tus slots en este iPhone no se tocan."),
+                confirmTitle: tr("Eliminar cuenta")
             ) {
                 if account.profile?.provider == .email { showDeletePassword = true } else { deleteAccount(password: nil) }
             }
         }
-        .alert("Confirmá tu contraseña", isPresented: $showDeletePassword) {
-            SecureField("Contraseña", text: $deletePassword)
-            Button("Eliminar cuenta", role: .destructive) {
+        .alert(tr("Confirmá tu contraseña"), isPresented: $showDeletePassword) {
+            SecureField(tr("Contraseña"), text: $deletePassword)
+            Button(tr("Eliminar cuenta"), role: .destructive) {
                 deleteAccount(password: deletePassword)
                 deletePassword = ""
             }
-            Button("Cancelar", role: .cancel) { deletePassword = "" }
+            Button(tr("Cancelar"), role: .cancel) { deletePassword = "" }
         } message: {
-            Text("Por seguridad, escribí tu contraseña para eliminar tu cuenta.")
+            Text(tr("Por seguridad, escribí tu contraseña para eliminar tu cuenta."))
         }
         .sheet(isPresented: $showClearHistory) {
             ConfirmDeleteSheet(
-                title: "¿Vaciar el historial?",
-                message: "Se borran todos los ítems guardados en este iPhone. No afecta a tus slots ni al historial del Mac.",
-                confirmTitle: "Vaciar historial"
+                title: tr("¿Vaciar el historial?"),
+                message: tr("Se borran todos los ítems guardados en este iPhone. No afecta a tus slots ni al historial del Mac."),
+                confirmTitle: tr("Vaciar historial")
             ) {
                 ClipboardHistory.clear()
                 historyCount = 0
@@ -116,7 +116,7 @@ struct SettingsSheet: View {
             ForEach(Tab.allCases) { item in
                 let isSelected = item == tab
                 Button { withAnimation(.easeOut(duration: 0.22)) { tab = item } } label: {
-                    Text(item.rawValue).slotsText(15)
+                    Text(tr(item.rawValue)).slotsText(15)
                     .lineLimit(1)
                     .minimumScaleFactor(0.85)
                     .foregroundStyle(isSelected ? SlotsColor.pillActivaTexto : SlotsColor.textoPrincipal)
@@ -136,12 +136,12 @@ struct SettingsSheet: View {
         case .account:
             accountContent
         case .general:
-            block("Apariencia") {
+            block(tr("Apariencia")) {
                 card {
                     VStack(alignment: .leading, spacing: 12) {
                         VStack(alignment: .leading, spacing: 2) {
-                            Text("Tema").slotsText(15).foregroundStyle(SlotsColor.textoPrincipal)
-                            Text("Automático sigue al modo de tu iPhone.")
+                            Text(tr("Tema")).slotsText(15).foregroundStyle(SlotsColor.textoPrincipal)
+                            Text(tr("Automático sigue al modo de tu iPhone."))
                                 .slotsText(13, medium: false, lineHeight: 1.3)
                                 .foregroundStyle(SlotsColor.textoSecundario)
                         }
@@ -152,7 +152,7 @@ struct SettingsSheet: View {
                                     appearance = mode.rawValue
                                     AppearanceMode.apply(mode, animated: true)
                                 } label: {
-                                    Text(mode.title)
+                                    Text(tr(mode.title))
                                         .slotsText(14)
                                         .lineLimit(1)
                                         .foregroundStyle(isSelected ? SlotsColor.pillActivaTexto : SlotsColor.textoPrincipal)
@@ -169,94 +169,109 @@ struct SettingsSheet: View {
                     .padding(.vertical, 14)
                 }
             }
-            block("Bibliotecas") {
+            block(tr("Idioma")) {
                 card {
-                    row("Confirmar antes de eliminar una biblioteca") {
+                    VStack(alignment: .leading, spacing: 12) {
+                        Text(tr("Automático usa el idioma de tu iPhone."))
+                            .slotsText(13, medium: false, lineHeight: 1.3)
+                            .foregroundStyle(SlotsColor.textoSecundario)
+                        HStack(spacing: 8) {
+                            languageOption(nil)
+                            ForEach(AppLanguage.allCases) { languageOption($0) }
+                        }
+                    }
+                    .padding(.horizontal, SlotsSpace.m)
+                    .padding(.vertical, 14)
+                }
+            }
+            block(tr("Bibliotecas")) {
+                card {
+                    row(tr("Confirmar antes de eliminar una biblioteca")) {
                         Toggle("", isOn: $confirmLibraryDelete).labelsHidden().tint(SlotsColor.naranja)
                     }
                 }
             }
-            block("Historial") {
+            block(tr("Historial")) {
                 card {
-                    row("Límite: \(historyLimit) ítems") {
+                    row(trf("Límite: %lld ítems", historyLimit)) {
                         Stepper("", value: $historyLimit, in: 10...200, step: 10).labelsHidden()
                     }
                     divider
-                    row("Ignorar contenido sensible", detail: "No guarda lo que un administrador de contraseñas marca como oculto.") {
+                    row(tr("Ignorar contenido sensible"), detail: tr("No guarda lo que un administrador de contraseñas marca como oculto.")) {
                         Toggle("", isOn: $skipSensitive).labelsHidden().tint(SlotsColor.naranja)
                     }
                     divider
-                    row("Vaciar historial", destructive: true) {
-                        pill("Vaciar", destructive: true) { showClearHistory = true }
+                    row(tr("Vaciar historial"), destructive: true) {
+                        pill(tr("Vaciar"), destructive: true) { showClearHistory = true }
                             .disabled(historyCount == 0)
                             .opacity(historyCount == 0 ? 0.4 : 1)
                     }
                 }
             }
-            block("Ayuda") {
+            block(tr("Ayuda")) {
                 card {
-                    row("Ver la bienvenida otra vez") {
-                        pill("Ver") {
+                    row(tr("Ver la bienvenida otra vez")) {
+                        pill(tr("Ver")) {
                             hasCompletedOnboarding = false
                             dismiss()
                         }
                     }
                     divider
-                    row("Política de privacidad") { pill("Abrir") { UIApplication.shared.open(Self.privacyURL) } }
+                    row(tr("Política de privacidad")) { pill(tr("Abrir")) { UIApplication.shared.open(Self.privacyURL) } }
                     divider
-                    row("Sitio web") { pill("Abrir") { UIApplication.shared.open(Self.websiteURL) } }
+                    row(tr("Sitio web")) { pill(tr("Abrir")) { UIApplication.shared.open(Self.websiteURL) } }
                 }
             }
-            block("Acerca de") {
+            block(tr("Acerca de")) {
                 card {
-                    row("Versión") { Text(version).slotsText(15, medium: false).foregroundStyle(SlotsColor.textoSecundario) }
+                    row(tr("Versión")) { Text(version).slotsText(15, medium: false).foregroundStyle(SlotsColor.textoSecundario) }
                     divider
-                    row("iCloud", detail: "Tus slots se sincronizan por iCloud con tus otros dispositivos.") {
+                    row("iCloud", detail: tr("Tus slots se sincronizan por iCloud con tus otros dispositivos.")) {
                         Text(iCloudStatus).slotsText(15, medium: false).foregroundStyle(SlotsColor.textoSecundario)
                     }
                 }
             }
         case .shortcuts:
-            block("Guardar en el historial", caption: "iPhone no permite gestos propios, pero podés usar los de iOS.") {
+            block(tr("Guardar en el historial"), caption: tr("iPhone no permite gestos propios, pero podés usar los de iOS.")) {
                 card {
-                    row("Guardar en Slots", detail: "Guarda lo que copiaste en el historial, sin abrir la app. Con Siri: «Oye Siri, guardar en Slots».") {
+                    row(tr("Guardar en Slots"), detail: tr("Guarda lo que copiaste en el historial, sin abrir la app. Con Siri: «Oye Siri, guardar en Slots».")) {
                         pill("Agregar") { UIApplication.shared.open(HistoryShortcut.url) }
                     }
                 }
                 guide(
                     icon: "hand.tap",
-                    title: "Tocar atrás o Botón de Acción",
+                    title: tr("Tocar atrás o Botón de Acción"),
                     steps: [
-                        "Agregá el atajo «Guardar en Slots» con el botón de arriba.",
-                        "Tocar atrás: Ajustes › Accesibilidad › Tocar › Tocar atrás, elegí «Doble toque» o «Triple toque» y, en la lista de Atajos, «Guardar en Slots».",
-                        "Botón de Acción: Ajustes › Botón de acción › Atajo, y elegí «Guardar en Slots».",
+                        tr("Agregá el atajo «Guardar en Slots» con el botón de arriba."),
+                        tr("Tocar atrás: Ajustes › Accesibilidad › Tocar › Tocar atrás, elegí «Doble toque» o «Triple toque» y, en la lista de Atajos, «Guardar en Slots»."),
+                        tr("Botón de Acción: Ajustes › Botón de acción › Atajo, y elegí «Guardar en Slots»."),
                     ]
                 )
                 guide(
                     icon: "switch.2",
-                    title: "Centro de Control",
+                    title: tr("Centro de Control"),
                     steps: [
-                        "Agregá el atajo «Guardar en Slots» con el botón de arriba.",
-                        "Mantené presionado un lugar libre del Centro de Control y tocá «Agregar un control».",
-                        "Elegí el control «Atajos» de iOS y, en él, «Guardar en Slots».",
+                        tr("Agregá el atajo «Guardar en Slots» con el botón de arriba."),
+                        tr("Mantené presionado un lugar libre del Centro de Control y tocá «Agregar un control»."),
+                        tr("Elegí el control «Atajos» de iOS y, en él, «Guardar en Slots»."),
                     ]
                 )
             }
             block("Widgets") {
                 guide(
                     icon: "square.grid.2x2",
-                    title: "Slots en la pantalla de inicio",
+                    title: tr("Slots en la pantalla de inicio"),
                     steps: [
-                        "Mantené presionada la pantalla de inicio › «+» › Slots.",
-                        "Tocá un slot para copiarlo sin abrir la app. Las flechas pasan de página.",
+                        tr("Mantené presionada la pantalla de inicio › «+» › Slots."),
+                        tr("Tocá un slot para copiarlo sin abrir la app. Las flechas pasan de página."),
                     ]
                 )
             }
         case .permissions:
-            block("Pegar", caption: "Cuando pegás algo copiado en otra app, iOS pregunta si lo permitís. Elegí «Permitir» una vez y no vuelve a preguntar.") {
+            block(tr("Pegar"), caption: tr("Cuando pegás algo copiado en otra app, iOS pregunta si lo permitís. Elegí «Permitir» una vez y no vuelve a preguntar.")) {
                 card {
-                    row("Pegar desde otras apps", detail: "En Ajustes de Slots, elegí «Permitir». Si no ves la opción, usá antes un botón para pegar en Slots.") {
-                        pill("Abrir Ajustes") {
+                    row(tr("Pegar desde otras apps"), detail: tr("En Ajustes de Slots, elegí «Permitir». Si no ves la opción, usá antes un botón para pegar en Slots.")) {
+                        pill(tr("Abrir Ajustes")) {
                             if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
                         }
                     }
@@ -269,7 +284,7 @@ struct SettingsSheet: View {
 
     @ViewBuilder private var accountContent: some View {
         if let profile = account.profile {
-            block("Tu cuenta") {
+            block(tr("Tu cuenta")) {
                 card {
                     HStack(spacing: 14) {
                         Text(profile.initial)
@@ -278,9 +293,9 @@ struct SettingsSheet: View {
                             .frame(width: 48, height: 48)
                             .background(SlotsColor.naranja, in: Circle())
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(profile.displayName ?? profile.email ?? "Cuenta de Slots")
+                            Text(profile.displayName ?? profile.email ?? tr("Cuenta de Slots"))
                                 .slotsText(16).foregroundStyle(SlotsColor.textoPrincipal).lineLimit(1)
-                            Text("Conectada con \(profile.provider.title)")
+                            Text(trf("Conectada con %@", profile.provider.title))
                                 .slotsText(13, medium: false).foregroundStyle(SlotsColor.textoSecundario)
                         }
                         Spacer(minLength: 0)
@@ -288,20 +303,20 @@ struct SettingsSheet: View {
                     .padding(SlotsSpace.m)
                     if let email = profile.email {
                         divider
-                        row("Email") {
+                        row(tr("Email")) {
                             Text(email).slotsText(14, medium: false).foregroundStyle(SlotsColor.textoSecundario).lineLimit(1)
                         }
                     }
                     divider
-                    row("Nombre y apellido") {
+                    row(tr("Nombre y apellido")) {
                         HStack(spacing: 8) {
-                            TextField("Tu nombre", text: $nameDraft)
+                            TextField(tr("Tu nombre"), text: $nameDraft)
                                 .slotsText(15, medium: false)
                                 .multilineTextAlignment(.trailing)
                                 .submitLabel(.done)
                                 .onSubmit(saveName)
                             if nameDraft.trimmingCharacters(in: .whitespacesAndNewlines) != (profile.displayName ?? "") {
-                                pill("Guardar", action: saveName)
+                                pill(tr("Guardar"), action: saveName)
                             }
                         }
                     }
@@ -310,32 +325,32 @@ struct SettingsSheet: View {
             if let accountError {
                 Text(accountError).slotsText(14, medium: false).foregroundStyle(SlotsColor.rosadoTexto)
             }
-            block("Licencia") {
+            block(tr("Licencia")) {
                 card {
                     row(licenseTitle, detail: licenseDetail) { EmptyView() }
                     divider
                     if subscription.hasEntitlement {
-                        row("Suscripción del App Store", detail: subscription.expiresAt.map { "Se renueva el \($0.formatted(date: .long, time: .omitted))." }) {
-                            pill("Gestionar") { subscription.manage() }
+                        row(tr("Suscripción del App Store"), detail: subscription.expiresAt.map { trf("Se renueva el %@.", $0.formatted(.dateTime.day().month(.wide).year().locale(LanguageStore.shared.language.locale))) }) {
+                            pill(tr("Gestionar")) { subscription.manage() }
                         }
                     } else if license.status != .active && license.status != .free {
-                        row("Suscripción anual", detail: "\(subscription.priceText) por año. Se renueva sola hasta que la canceles. Vale en iPhone y Mac.") {
-                            pill(subscription.isPurchasing ? "…" : "Suscribirme") {
+                        row(tr("Suscripción anual"), detail: trf("%@ por año. Se renueva sola hasta que la canceles. Vale en iPhone y Mac.", subscription.priceText)) {
+                            pill(subscription.isPurchasing ? "…" : tr("Suscribirme")) {
                                 guard let uid = account.profile?.uid else { return }
                                 Task { await subscription.purchase(uid: uid); accountError = subscription.errorMessage }
                             }
                         }
                     }
                     divider
-                    row("Restaurar compras") {
-                        pill(subscription.isRestoring ? "…" : "Restaurar") {
+                    row(tr("Restaurar compras")) {
+                        pill(subscription.isRestoring ? "…" : tr("Restaurar")) {
                             Task { await subscription.restore(); accountError = subscription.errorMessage }
                         }
                     }
                     #if DEBUG
                     if !ProcessInfo.processInfo.arguments.contains("-slotsFakeAccount") {
                     divider
-                    row("Probar bloqueo (solo desarrollo)") {
+                    row(tr("Probar bloqueo (solo desarrollo)")) {
                         Toggle("", isOn: $enforceLicense).labelsHidden().tint(SlotsColor.naranja)
                             .onChange(of: enforceLicense) { _, _ in license.refreshIfNeeded(force: true) }
                     }
@@ -344,25 +359,25 @@ struct SettingsSheet: View {
                 }
             }
             if let devices = license.snapshot?.devices, !devices.isEmpty {
-                block("Dispositivos", caption: "Podés usar Slots en hasta 3 dispositivos.") {
+                block(tr("Dispositivos"), caption: tr("Podés usar Slots en hasta 3 dispositivos.")) {
                     card {
                         ForEach(Array(devices.enumerated()), id: \.element.id) { index, device in
                             if index > 0 { divider }
-                            row(device.name, detail: device.current ? "Este iPhone" : nil) {
+                            row(device.name, detail: device.current ? tr("Este iPhone") : nil) {
                                 if !device.current {
-                                    pill("Quitar", destructive: true) { Task { await license.check(removing: device.id) } }
+                                    pill(tr("Quitar"), destructive: true) { Task { await license.check(removing: device.id) } }
                                 }
                             }
                         }
                     }
                 }
             }
-            block("Sesión") {
+            block(tr("Sesión")) {
                 card {
-                    row("Cerrar sesión") { pill("Cerrar") { showSignOut = true } }
+                    row(tr("Cerrar sesión")) { pill(tr("Cerrar")) { showSignOut = true } }
                     divider
-                    row("Eliminar cuenta", detail: "Borra tu cuenta de Slots. Tus slots no se tocan.", destructive: true) {
-                        pill("Eliminar", destructive: true) { showDeleteAccount = true }
+                    row(tr("Eliminar cuenta"), detail: tr("Borra tu cuenta de Slots. Tus slots no se tocan."), destructive: true) {
+                        pill(tr("Eliminar"), destructive: true) { showDeleteAccount = true }
                     }
                 }
             }
@@ -372,24 +387,24 @@ struct SettingsSheet: View {
 
     private var licenseTitle: String {
         switch license.status {
-        case .trial?: "Prueba gratis"
-        case .active?: "Suscripción activa"
-        case .grace?: "Pago pendiente"
-        case .free?: "Acceso gratis"
-        case .expired?: "Prueba terminada"
-        case .deviceLimit?: "Límite de dispositivos"
-        case .needsVerification?: "Falta confirmar el email"
-        case nil: "Comprobando…"
+        case .trial?: tr("Prueba gratis")
+        case .active?: tr("Suscripción activa")
+        case .grace?: tr("Pago pendiente")
+        case .free?: tr("Acceso gratis")
+        case .expired?: tr("Prueba terminada")
+        case .deviceLimit?: tr("Límite de dispositivos")
+        case .needsVerification?: tr("Falta confirmar el email")
+        case nil: tr("Comprobando…")
         }
     }
 
     private var licenseDetail: String? {
         guard let until = license.snapshot?.until else { return nil }
-        let date = Date(timeIntervalSince1970: until / (until > 1e11 ? 1000 : 1)).formatted(date: .long, time: .omitted)
+        let date = Date(timeIntervalSince1970: until / (until > 1e11 ? 1000 : 1)).formatted(.dateTime.day().month(.wide).year().locale(LanguageStore.shared.language.locale))
         switch license.status {
-        case .trial?: return "Termina el \(date)."
-        case .active?: return "Se renueva el \(date)."
-        case .grace?: return "Actualizá el pago antes del \(date)."
+        case .trial?: return trf("Termina el %@.", date)
+        case .active?: return trf("Se renueva el %@.", date)
+        case .grace?: return trf("Actualizá el pago antes del %@.", date)
         default: return nil
         }
     }
@@ -401,7 +416,7 @@ struct SettingsSheet: View {
         Task {
             do { try await account.updateDisplayName(name) }
             catch let failure as AccountService.Failure { accountError = failure.message.isEmpty ? nil : failure.message }
-            catch { accountError = "No se pudo completar. Probá de nuevo." }
+            catch { accountError = tr("No se pudo completar. Probá de nuevo.") }
         }
     }
 
@@ -412,7 +427,7 @@ struct SettingsSheet: View {
             defer { isWorking = false }
             do { try await account.deleteAccount(password: password) }
             catch let failure as AccountService.Failure { accountError = failure.message.isEmpty ? nil : failure.message }
-            catch { accountError = "No se pudo completar. Probá de nuevo." }
+            catch { accountError = tr("No se pudo completar. Probá de nuevo.") }
         }
     }
 
@@ -429,6 +444,24 @@ struct SettingsSheet: View {
             }
             content()
         }
+    }
+
+    /// Opción del selector de idioma: `nil` es Automático (el del iPhone).
+    private func languageOption(_ language: AppLanguage?) -> some View {
+        let isSelected = LanguageStore.shared.preference == language
+        return Button {
+            LanguageStore.shared.choose(language)
+        } label: {
+            Text(language?.title ?? tr("Automático"))
+                .slotsText(14)
+                .lineLimit(1)
+                .foregroundStyle(isSelected ? SlotsColor.pillActivaTexto : SlotsColor.textoPrincipal)
+                .frame(maxWidth: .infinity)
+                .frame(height: 36)
+                .background(isSelected ? SlotsColor.pillActivaFondo : SlotsColor.botonSecundario, in: Capsule())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
     private func card<Content: View>(@ViewBuilder content: () -> Content) -> some View {
@@ -477,7 +510,7 @@ struct SettingsSheet: View {
         case .noAccount: iCloudStatus = "Sin cuenta de iCloud"
         case .restricted: iCloudStatus = "Restringido"
         case .temporarilyUnavailable: iCloudStatus = "No disponible por ahora"
-        default: iCloudStatus = "No se pudo comprobar"
+        default: iCloudStatus = tr("No se pudo comprobar")
         }
     }
 

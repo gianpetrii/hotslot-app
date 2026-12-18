@@ -64,7 +64,7 @@ struct EditSlotSheet: View {
                 dismiss()
                 onDelete(request.slotId)
             } label: {
-                Label("Vaciar slot", systemImage: "trash")
+                Label(tr("Vaciar slot"), systemImage: "trash")
                     .font(SlotsFont.medium(16))
                     .foregroundStyle(SlotsColor.rosadoTexto)
                     .frame(maxWidth: .infinity)
@@ -89,7 +89,7 @@ struct EditSlotSheet: View {
             Button {
                 if hasChanges { focus = nil; showDiscard = true } else { dismiss() }
             } label: {
-                Text("Cancelar")
+                Text(tr("Cancelar"))
                     .slotsText(15)
                     .foregroundStyle(SlotsColor.textoPrincipal)
                     .padding(.horizontal, 16)
@@ -100,7 +100,7 @@ struct EditSlotSheet: View {
             Text(libraryName).slotsText(15).foregroundStyle(SlotsColor.textoSecundario).lineLimit(1)
             Spacer()
             Button(action: save) {
-                Text("Guardar")
+                Text(tr("Guardar"))
                     .slotsText(15)
                     .foregroundStyle(SlotsColor.accionTexto)
                     .padding(.horizontal, 18)
@@ -113,8 +113,8 @@ struct EditSlotSheet: View {
 
     private var titleField: some View {
         VStack(alignment: .leading, spacing: SlotsSpace.s) {
-            FieldLabel(text: "Título de la tarjeta")
-            TextField("Título", text: $title)
+            FieldLabel(text: tr("Título de la tarjeta"))
+            TextField(tr("Título"), text: $title)
                 .font(SlotsFont.medium(32))
                 .tracking(-0.035 * 32)
                 .foregroundStyle(SlotsColor.textoPrincipal)
@@ -127,18 +127,18 @@ struct EditSlotSheet: View {
     }
 
     private var contentSummary: String {
-        guard let content = effectiveContent else { return "Vacío" }
+        guard let content = effectiveContent else { return tr("Vacío") }
         switch content {
         case .text(let string):
-            if SlotCardText.hexColor(string) != nil { return "Color" }
+            if SlotCardText.hexColor(string) != nil { return tr("Color") }
             let words = string.split { $0.isWhitespace || $0.isNewline }.count
-            let kind = string.lowercased().hasPrefix("http") ? "Link" : "Texto"
-            return "\(kind) · \(words == 1 ? "1 palabra" : "\(words) palabras")"
+            let kind = string.lowercased().hasPrefix("http") ? tr("Link") : tr("Texto")
+            return "\(kind) · \(words == 1 ? tr("1 palabra") : trf("%lld palabras", words))"
         case .image(let fileName):
-            guard let size = SlotImageLoader.pixelSize(fileName: fileName) else { return "Imagen" }
-            return "Imagen · \(Int(size.width)) × \(Int(size.height))"
+            guard let size = SlotImageLoader.pixelSize(fileName: fileName) else { return tr("Imagen") }
+            return trf("Imagen · %lld × %lld", Int(size.width), Int(size.height))
         case .file:
-            return "Archivo · \(content.fileDetail)"
+            return trf("Archivo · %@", content.fileDetail)
         }
     }
 
@@ -147,7 +147,7 @@ struct EditSlotSheet: View {
             HStack {
                 Text(contentSummary)
                 Spacer()
-                if isTextDraft { Text("Tocá para editar") }
+                if isTextDraft { Text(tr("Tocá para editar")) }
             }
             .slotsText(12)
             .foregroundStyle(SlotsColor.textoSecundario)
@@ -186,8 +186,8 @@ struct EditSlotSheet: View {
 
     private var actions: some View {
         HStack(spacing: SlotsSpace.s) {
-            actionButton("Pegar\nportapapeles", icon: "doc.on.clipboard", action: pasteClipboard)
-            actionButton("Cambiar\na imagen", icon: "photo") { showPhotos = true }
+            actionButton(tr("Pegar\nportapapeles"), icon: "doc.on.clipboard", action: pasteClipboard)
+            actionButton(tr("Cambiar\na imagen"), icon: "photo") { showPhotos = true }
             Menu {
                 ForEach(model.libraries) { library in
                     Button {
@@ -201,7 +201,7 @@ struct EditSlotSheet: View {
                     }
                 }
             } label: {
-                actionLabel("Mover de\nbiblioteca", icon: "arrow.right")
+                actionLabel(tr("Mover de\nbiblioteca"), icon: "arrow.right")
             }
         }
     }
@@ -233,17 +233,17 @@ struct EditSlotSheet: View {
                 .onTapGesture { showDiscard = false }
             VStack(spacing: SlotsSpace.m) {
                 VStack(alignment: .leading, spacing: 6) {
-                    Text("¿Descartar los cambios?")
+                    Text(tr("¿Descartar los cambios?"))
                         .slotsText(24, tracking: -0.02, lineHeight: 1.1)
                         .foregroundStyle(SlotsColor.textoPrincipal)
-                    Text("Lo que cambiaste en este slot no se va a guardar.")
+                    Text(tr("Lo que cambiaste en este slot no se va a guardar."))
                         .slotsText(15, medium: false)
                         .foregroundStyle(SlotsColor.textoTerciario)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, SlotsSpace.s)
                 Button { dismiss() } label: {
-                    Text("Descartar")
+                    Text(tr("Descartar"))
                         .slotsText(16)
                         .foregroundStyle(SlotsColor.rosadoTexto)
                         .frame(maxWidth: .infinity)
@@ -251,7 +251,7 @@ struct EditSlotSheet: View {
                         .background(SlotsColor.rosado, in: Capsule())
                 }
                 Button { showDiscard = false } label: {
-                    Text("Seguir editando")
+                    Text(tr("Seguir editando"))
                         .slotsText(16)
                         .foregroundStyle(SlotsColor.accionTexto)
                         .frame(maxWidth: .infinity)

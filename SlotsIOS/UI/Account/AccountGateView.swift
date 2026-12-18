@@ -143,14 +143,14 @@ struct AccountGateView: View {
 
     private var options: some View {
         Group {
-            eyebrow("30 días gratis")
-            title("Iniciá sesión para usar Slots")
-            bodyText("Tu prueba gratis de 30 días empieza con tu cuenta. Después, US$ 9,99 por año para Mac y iPhone.")
+            eyebrow(tr("30 días gratis"))
+            title(tr("Iniciá sesión para usar Slots"))
+            bodyText(tr("Tu prueba gratis de 30 días empieza con tu cuenta. Después, US$ 9,99 por año para Mac y iPhone."))
             VStack(spacing: 10) {
                 Button { flow.signInWithApple() } label: {
                     HStack(spacing: 10) {
                         Image(systemName: "applelogo").font(.system(size: 18, weight: .medium)).offset(y: -1)
-                        Text("Continuar con Apple").slotsText(16)
+                        Text(tr("Continuar con Apple")).slotsText(16)
                     }
                     .foregroundStyle(SlotsColor.accionTexto)
                     .frame(maxWidth: .infinity).frame(height: 56)
@@ -159,14 +159,14 @@ struct AccountGateView: View {
                 Button { flow.signInWithGoogle() } label: {
                     HStack(spacing: 10) {
                         Image("GoogleG").resizable().frame(width: 18, height: 18)
-                        Text("Continuar con Google").slotsText(16).foregroundStyle(SlotsColor.textoPrincipal)
+                        Text(tr("Continuar con Google")).slotsText(16).foregroundStyle(SlotsColor.textoPrincipal)
                     }
                     .frame(maxWidth: .infinity).frame(height: 56)
                     .background(Capsule().fill(SlotsColor.tarjeta))
                     .overlay(Capsule().strokeBorder(SlotsColor.linea, lineWidth: 1))
                 }
                 Button { flow.go(.email) } label: {
-                    Text("Continuar con email").slotsText(16).foregroundStyle(SlotsColor.textoPrincipal)
+                    Text(tr("Continuar con email")).slotsText(16).foregroundStyle(SlotsColor.textoPrincipal)
                         .frame(maxWidth: .infinity).frame(height: 56)
                         .background(Capsule().fill(SlotsColor.botonSecundario))
                 }
@@ -174,7 +174,7 @@ struct AccountGateView: View {
             .buttonStyle(.plain)
             .padding(.top, 8)
             errorLine
-            Text("Al continuar aceptás los [Términos](\(Self.termsURL)) y la [Política de privacidad](\(Self.privacyURL)).")
+            Text(LocalizedStringKey(trf("Al continuar aceptás los [Términos](%@) y la [Política de privacidad](%@).", Self.termsURL, Self.privacyURL)))
                 .slotsText(12, medium: false)
                 .foregroundStyle(SlotsColor.textoSecundario)
                 .tint(SlotsColor.textoSecundario)
@@ -188,24 +188,24 @@ struct AccountGateView: View {
 
     private var emailForm: some View {
         Group {
-            eyebrow("Continuar con email")
-            title(flow.mode == .signUp ? "Creá tu cuenta" : "Entrá a tu cuenta")
+            eyebrow(tr("Continuar con email"))
+            title(flow.mode == .signUp ? tr("Creá tu cuenta") : tr("Entrá a tu cuenta"))
             bodyText(flow.mode == .signUp
-                ? "Elegí una contraseña de al menos 6 caracteres."
-                : "Escribí el email y la contraseña con los que te registraste.")
-            field("Email", text: $flow.email, secure: false, target: .email)
+                ? tr("Elegí una contraseña de al menos 6 caracteres.")
+                : tr("Escribí el email y la contraseña con los que te registraste."))
+            field(tr("Email"), text: $flow.email, secure: false, target: .email)
                 .padding(.top, 4)
-            field("Contraseña", text: $flow.password, secure: true, target: .password)
+            field(tr("Contraseña"), text: $flow.password, secure: true, target: .password)
             errorLine
-            primaryButton(flow.mode == .signUp ? "Crear cuenta" : "Entrar") { flow.submitEmail() }
+            primaryButton(flow.mode == .signUp ? tr("Crear cuenta") : tr("Entrar")) { flow.submitEmail() }
             HStack {
-                Button(flow.mode == .signUp ? "¿Ya tenés cuenta? Entrá" : "¿No tenés cuenta? Creá una") {
+                Button(flow.mode == .signUp ? tr("¿Ya tenés cuenta? Entrá") : tr("¿No tenés cuenta? Creá una")) {
                     flow.mode = flow.mode == .signUp ? .signIn : .signUp
                     flow.errorMessage = nil
                 }
                 Spacer()
                 if flow.mode == .signIn {
-                    Button("Olvidé mi contraseña") { flow.go(.reset) }
+                    Button(tr("Olvidé mi contraseña")) { flow.go(.reset) }
                 }
             }
             .buttonStyle(.plain)
@@ -218,21 +218,21 @@ struct AccountGateView: View {
 
     private var resetForm: some View {
         Group {
-            eyebrow("Restablecer contraseña")
-            title("¿Cuál es tu email?")
-            bodyText("Te mandamos un mail para que elijas una contraseña nueva.")
-            field("Email", text: $flow.email, secure: false, target: .email).padding(.top, 4)
+            eyebrow(tr("Restablecer contraseña"))
+            title(tr("¿Cuál es tu email?"))
+            bodyText(tr("Te mandamos un mail para que elijas una contraseña nueva."))
+            field(tr("Email"), text: $flow.email, secure: false, target: .email).padding(.top, 4)
             errorLine
-            primaryButton("Enviarme el mail") { flow.sendReset() }
+            primaryButton(tr("Enviarme el mail")) { flow.sendReset() }
         }
         .onAppear { focus = .email }
     }
 
     private var resetSent: some View {
         Group {
-            title("Revisá tu mail")
-            bodyText("Mandamos un mail a \(flow.email.trimmingCharacters(in: .whitespacesAndNewlines)). Abrí el link para elegir una contraseña nueva. Si no te llega, fijate en spam.")
-            primaryButton("Volver a entrar") { flow.mode = .signIn; flow.go(.email) }.padding(.top, 4)
+            title(tr("Revisá tu mail"))
+            bodyText(trf("Mandamos un mail a %@. Abrí el link para elegir una contraseña nueva. Si no te llega, fijate en spam.", flow.email.trimmingCharacters(in: .whitespacesAndNewlines)))
+            primaryButton(tr("Volver a entrar")) { flow.mode = .signIn; flow.go(.email) }.padding(.top, 4)
         }
     }
 
@@ -308,7 +308,7 @@ struct AccountGateView: View {
                         .frame(width: 44, height: 44)
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(flow.showPassword ? "Ocultar contraseña" : "Mostrar contraseña")
+                .accessibilityLabel(flow.showPassword ? tr("Ocultar contraseña") : tr("Mostrar contraseña"))
             }
         }
         .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(SlotsColor.tarjeta))

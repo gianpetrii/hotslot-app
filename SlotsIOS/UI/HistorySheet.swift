@@ -14,7 +14,7 @@ struct HistorySheet: View {
 
     var body: some View {
         VStack(spacing: SlotsSpace.m) {
-            SheetHeader(title: "Historial") { dismiss() }
+            SheetHeader(title: tr("Historial")) { dismiss() }
 
             if entries.isEmpty {
                 emptyState
@@ -36,10 +36,10 @@ struct HistorySheet: View {
             }
 
             VStack(spacing: SlotsSpace.s) {
-                SheetPrimaryButton(title: "Guardar lo que tengo copiado") { saveNow() }
+                SheetPrimaryButton(title: tr("Guardar lo que tengo copiado")) { saveNow() }
                 if !entries.isEmpty {
                     Button { confirmClear = true } label: {
-                        Text("Vaciar historial")
+                        Text(tr("Vaciar historial"))
                             .slotsText(15)
                             .foregroundStyle(SlotsColor.rosadoTexto)
                             .frame(maxWidth: .infinity)
@@ -59,9 +59,9 @@ struct HistorySheet: View {
         }
         .sheet(isPresented: $confirmClear) {
             ConfirmDeleteSheet(
-                title: "¿Vaciar el historial?",
-                message: "Se borran todos los ítems guardados en este iPhone. No afecta a tus slots ni al historial del Mac.",
-                confirmTitle: "Vaciar historial"
+                title: tr("¿Vaciar el historial?"),
+                message: tr("Se borran todos los ítems guardados en este iPhone. No afecta a tus slots ni al historial del Mac."),
+                confirmTitle: tr("Vaciar historial")
             ) {
                 ClipboardHistory.clear()
                 reload()
@@ -76,14 +76,14 @@ struct HistorySheet: View {
     private var emptyState: some View {
         VStack(alignment: .leading, spacing: SlotsSpace.m) {
             Spacer(minLength: 0)
-            Text("Todavía no guardaste nada")
+            Text(tr("Todavía no guardaste nada"))
                 .slotsText(28, tracking: -0.03, lineHeight: 1.05)
                 .foregroundStyle(SlotsColor.textoPrincipal)
-            Text("iOS no deja a una app mirar el portapapeles en segundo plano. Armá un atajo con «Obtener portapapeles» y «Guardar en el historial», y asignalo a Tocar atrás, al Botón de Acción o al Centro de Control. Así guardás lo que copiás sin abrir Slots.")
+            Text(tr("iOS no deja a una app mirar el portapapeles en segundo plano. Armá un atajo con «Obtener portapapeles» y «Guardar en el historial», y asignalo a Tocar atrás, al Botón de Acción o al Centro de Control. Así guardás lo que copiás sin abrir Slots."))
                 .slotsText(15, medium: false, lineHeight: 1.4)
                 .foregroundStyle(SlotsColor.textoTerciario)
             Button { UIApplication.shared.open(HistoryShortcut.url) } label: {
-                Text("Agregar el atajo")
+                Text(tr("Agregar el atajo"))
                     .slotsText(15)
                     .foregroundStyle(SlotsColor.accionTexto)
                     .padding(.horizontal, 18)
@@ -92,7 +92,7 @@ struct HistorySheet: View {
             }
             .buttonStyle(.plain)
             Button { showGuide = true } label: {
-                Text("Ver cómo configurarlo")
+                Text(tr("Ver cómo configurarlo"))
                     .slotsText(15)
                     .foregroundStyle(SlotsColor.textoPrincipal)
                     .padding(.horizontal, 18)
@@ -118,7 +118,7 @@ struct HistorySheet: View {
                         .frame(width: 24, height: 24)
                         .background(SlotsColor.naranja, in: Circle())
                 } else {
-                    Text(entry.createdAt.formatted(.relative(presentation: .named)))
+                    Text(entry.createdAt.formatted(.relative(presentation: .named).locale(LanguageStore.shared.language.locale)))
                         .slotsText(12, medium: false)
                         .foregroundStyle(SlotsColor.textoSecundario)
                 }
@@ -130,17 +130,17 @@ struct HistorySheet: View {
         }
         .buttonStyle(.plain)
         .contextMenu {
-            Button("Guardar como slot", systemImage: "square.grid.2x2") { saveAsSlot(entry) }
-            Button("Eliminar", systemImage: "trash", role: .destructive) {
+            Button(tr("Guardar como slot"), systemImage: "square.grid.2x2") { saveAsSlot(entry) }
+            Button(tr("Eliminar"), systemImage: "trash", role: .destructive) {
                 withAnimation(.easeOut(duration: 0.2)) {
                     ClipboardHistory.delete(id: entry.id)
                     reload()
                 }
             }
         }
-        .accessibilityAction(named: "Guardar como slot") { saveAsSlot(entry) }
-        .accessibilityLabel(entry.kind == .image ? "Imagen" : (entry.text ?? ""))
-        .accessibilityHint("Toca dos veces para copiar")
+        .accessibilityAction(named: tr("Guardar como slot")) { saveAsSlot(entry) }
+        .accessibilityLabel(entry.kind == .image ? tr("Imagen") : (entry.text ?? ""))
+        .accessibilityHint(tr("Toca dos veces para copiar"))
     }
 
     @ViewBuilder private func content(of entry: ClipboardEntry) -> some View {
@@ -189,10 +189,10 @@ struct HistorySheet: View {
         reload()
         withAnimation(.easeOut(duration: 0.2)) {
             switch result {
-            case .saved: notice = "Guardado en el historial."
-            case .duplicate: notice = "Eso ya estaba guardado."
-            case .empty: notice = "No hay nada copiado para guardar."
-            case .sensitive: notice = "No se guardó: es contenido sensible."
+            case .saved: notice = tr("Guardado en el historial.")
+            case .duplicate: notice = tr("Eso ya estaba guardado.")
+            case .empty: notice = tr("No hay nada copiado para guardar.")
+            case .sensitive: notice = tr("No se guardó: es contenido sensible.")
             }
         }
     }

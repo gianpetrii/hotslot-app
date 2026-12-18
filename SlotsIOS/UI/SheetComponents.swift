@@ -40,7 +40,7 @@ struct SheetHeader: View {
                     .frame(width: 48, height: 48)
                     .background(SlotsColor.botonSecundario, in: Circle())
             }
-            .accessibilityLabel("Cerrar")
+            .accessibilityLabel(tr("Cerrar"))
         }
     }
 }
@@ -105,12 +105,12 @@ struct ClipboardCard: View {
         Button(action: action) {
             VStack(alignment: .leading, spacing: 14) {
                 HStack {
-                    Text("En tu portapapeles").foregroundStyle(SlotsColor.textoSobreOscuro)
+                    Text(tr("En tu portapapeles")).foregroundStyle(SlotsColor.textoSobreOscuro)
                     Spacer()
                     Text(actionTitle).foregroundStyle(SlotsColor.naranjaClaro)
                 }
                 .slotsText(13)
-                Text("Tenés algo copiado")
+                Text(tr("Tenés algo copiado"))
                     .slotsText(22, tracking: -0.02, lineHeight: 1.1)
                     .foregroundStyle(SlotsColor.accionTexto)
             }
@@ -119,7 +119,7 @@ struct ClipboardCard: View {
             .background(SlotsColor.accionFondo, in: RoundedRectangle(cornerRadius: SlotsRadius.card, style: .continuous))
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("En tu portapapeles: tenés algo copiado. \(actionTitle)")
+        .accessibilityLabel(trf("En tu portapapeles: tenés algo copiado. %@", actionTitle))
     }
 }
 
@@ -154,7 +154,7 @@ struct LibraryPicker: View {
                             Circle().strokeBorder(SlotsColor.bordePunteado, style: StrokeStyle(lineWidth: 1.5, dash: [4, 3]))
                         }
                 }
-                .accessibilityLabel("Nueva biblioteca")
+                .accessibilityLabel(tr("Nueva biblioteca"))
             }
         }
     }

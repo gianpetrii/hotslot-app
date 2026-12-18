@@ -11,15 +11,15 @@ struct EmptyLibraryView: View {
     var body: some View {
         VStack(spacing: SlotsSpace.s) {
             VStack(alignment: .leading, spacing: 0) {
-                Text("Slot 1\nVacío")
+                Text(tr("Slot 1\nVacío"))
                     .slotsText(12, lineHeight: 1.2)
                     .foregroundStyle(SlotsColor.textoSecundario)
                 Spacer(minLength: SlotsSpace.s)
                 VStack(alignment: .leading, spacing: 10) {
-                    Text(libraryName.map { "\($0) está vacía" } ?? "Tu primer\nslot")
+                    Text(libraryName.map { trf("%@ está vacía", $0) } ?? tr("Tu primer\nslot"))
                         .slotsText(32, tracking: -0.035, lineHeight: 0.95)
                         .foregroundStyle(SlotsColor.textoPrincipal)
-                    Text("Guardá acá lo que mandás todos los días: un link, una respuesta, una imagen.")
+                    Text(tr("Guardá acá lo que mandás todos los días: un link, una respuesta, una imagen."))
                         .slotsText(15, medium: false, lineHeight: 1.4)
                         .foregroundStyle(SlotsColor.textoTerciario)
                 }
@@ -32,10 +32,10 @@ struct EmptyLibraryView: View {
             }
 
             if clipboardAvailable {
-                ClipboardCard(actionTitle: "Guardar como slot", action: onUseClipboard)
+                ClipboardCard(actionTitle: tr("Guardar como slot"), action: onUseClipboard)
             }
 
-            Text("O tocá + para crear uno desde cero")
+            Text(tr("O tocá + para crear uno desde cero"))
                 .slotsText(13, medium: false)
                 .foregroundStyle(SlotsColor.textoSecundario)
                 .padding(.top, SlotsSpace.s)

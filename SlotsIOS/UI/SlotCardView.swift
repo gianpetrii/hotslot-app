@@ -90,7 +90,7 @@ struct SlotCardView: View {
                 }
             }
             Spacer(minLength: SlotsSpace.s)
-            Text(isCopied ? "Copiado" : isEmpty ? (SlotCardText.customTitle(slot) ?? "Vacío") : SlotCardText.title(slot))
+            Text(isCopied ? tr("Copiado") : isEmpty ? (SlotCardText.customTitle(slot) ?? tr("Vacío")) : SlotCardText.title(slot))
                 .slotsText(26, tracking: -0.035, lineHeight: 0.95)
                 .foregroundStyle(isEmpty ? SlotsColor.textoSecundario : primary)
                 .lineLimit(3)
@@ -123,7 +123,7 @@ struct SlotCardView: View {
         .contentShape(RoundedRectangle(cornerRadius: SlotsRadius.card, style: .continuous))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(accessibilityLabel)
-        .accessibilityHint(isCopied || isEmpty ? "" : "Toca dos veces para copiar")
+        .accessibilityHint(isCopied || isEmpty ? "" : tr("Toca dos veces para copiar"))
         .accessibilityAddTraits(.isButton)
     }
 
@@ -163,9 +163,9 @@ struct SlotCardView: View {
     }
 
     private var accessibilityLabel: String {
-        if isCopied { return "\(SlotCardText.title(slot)), copiado" }
-        if isEmpty { return "\(SlotCardText.title(slot)), vacío" }
-        return "Copiar \(SlotCardText.title(slot)), \(SlotCardText.kindLabel(slot))"
+        if isCopied { return trf("%@, copiado", SlotCardText.title(slot)) }
+        if isEmpty { return trf("%@, vacío", SlotCardText.title(slot)) }
+        return trf("Copiar %@, %@", SlotCardText.title(slot), SlotCardText.kindLabel(slot))
     }
 }
 

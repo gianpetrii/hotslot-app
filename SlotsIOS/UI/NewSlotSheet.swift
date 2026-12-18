@@ -72,7 +72,7 @@ struct NewSlotSheet: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 14) {
-                SheetHeader(title: "Nuevo slot") { dismiss() }
+                SheetHeader(title: tr("Nuevo slot")) { dismiss() }
 
                 if clipboardAvailable, content == nil {
                     ClipboardCard(actionTitle: "Usar", action: useClipboard)
@@ -81,25 +81,25 @@ struct NewSlotSheet: View {
                 contentField
 
                 VStack(spacing: SlotsSpace.s) {
-                    FieldLabel(text: "Tipo")
+                    FieldLabel(text: tr("Tipo"))
                     HStack(spacing: SlotsSpace.s) {
                         ForEach(Kind.allCases) { option in kindButton(option) }
                     }
                 }
 
                 VStack(spacing: SlotsSpace.s) {
-                    FieldLabel(text: "Nombre de la tarjeta")
+                    FieldLabel(text: tr("Nombre de la tarjeta"))
                     SheetTextField(placeholder: suggestedName, text: $name, isFocused: focus == .name)
                         .focused($focus, equals: .name)
                         .onChange(of: name) { _, _ in if focus == .name { nameEdited = true } }
                 }
 
                 VStack(spacing: SlotsSpace.s) {
-                    FieldLabel(text: "Biblioteca")
+                    FieldLabel(text: tr("Biblioteca"))
                     LibraryPicker(libraries: model.libraries, selection: $libraryId) { showNewLibrary = true }
                 }
 
-                SheetPrimaryButton(title: "Guardar slot", action: save)
+                SheetPrimaryButton(title: tr("Guardar slot"), action: save)
                     .disabled(content == nil)
                     .padding(.top, SlotsSpace.s)
             }
@@ -137,7 +137,7 @@ struct NewSlotSheet: View {
     @ViewBuilder private var contentField: some View {
         switch kind {
         case .text:
-            TextField("Escribí o pegá el texto", text: $text, axis: .vertical)
+            TextField(tr("Escribí o pegá el texto"), text: $text, axis: .vertical)
                 .font(SlotsFont.regular(17))
                 .foregroundStyle(SlotsColor.textoPrincipal)
                 .lineLimit(3...8)
@@ -150,11 +150,11 @@ struct NewSlotSheet: View {
             } else {
                 VStack(spacing: SlotsSpace.s) {
                     if cameraAvailable {
-                        pickButton("Tomar foto", icon: "camera") { showCamera = true }
+                        pickButton(tr("Tomar foto"), icon: "camera") { showCamera = true }
                     }
                     HStack(spacing: SlotsSpace.s) {
-                        pickButton("Elegir de Fotos", icon: "photo.on.rectangle") { showPhotos = true }
-                        pickButton("Archivos", icon: "folder") { showFiles = true }
+                        pickButton(tr("Elegir de Fotos"), icon: "photo.on.rectangle") { showPhotos = true }
+                        pickButton(tr("Archivos"), icon: "folder") { showFiles = true }
                     }
                 }
             }
@@ -171,7 +171,7 @@ struct NewSlotSheet: View {
                 .padding(SlotsSpace.m)
                 .background(SlotsColor.tarjeta, in: RoundedRectangle(cornerRadius: SlotsRadius.card, style: .continuous))
             } else {
-                pickButton("Elegir archivo", icon: "folder") { showFiles = true }
+                pickButton(tr("Elegir archivo"), icon: "folder") { showFiles = true }
             }
         }
     }
@@ -188,9 +188,9 @@ struct NewSlotSheet: View {
         .clipShape(RoundedRectangle(cornerRadius: SlotsRadius.card, style: .continuous))
         .overlay(alignment: .topTrailing) {
             Menu {
-                if cameraAvailable { Button("Tomar foto", systemImage: "camera") { showCamera = true } }
-                Button("Elegir de Fotos", systemImage: "photo.on.rectangle") { showPhotos = true }
-                Button("Archivos", systemImage: "folder") { showFiles = true }
+                if cameraAvailable { Button(tr("Tomar foto"), systemImage: "camera") { showCamera = true } }
+                Button(tr("Elegir de Fotos"), systemImage: "photo.on.rectangle") { showPhotos = true }
+                Button(tr("Archivos"), systemImage: "folder") { showFiles = true }
             } label: {
                 changeLabel.background(.white.opacity(0.85), in: Capsule())
             }
@@ -198,7 +198,7 @@ struct NewSlotSheet: View {
         }
         .overlay(alignment: .bottomLeading) {
             if let size = SlotImageLoader.pixelSize(fileName: fileName) {
-                Text("Imagen · \(Int(size.width)) × \(Int(size.height))")
+                Text(trf("Imagen · %lld × %lld", Int(size.width), Int(size.height)))
                     .slotsText(13)
                     .foregroundStyle(.white)
                     .shadow(color: .black.opacity(0.4), radius: 3)
@@ -271,7 +271,7 @@ struct NewSlotSheet: View {
             let words = string.split(whereSeparator: \.isWhitespace)
             let name = words.prefix(4).joined(separator: " ")
             return words.count > 4 || name.count > 28 ? String(name.prefix(28)).trimmingCharacters(in: .whitespaces) + "…" : name
-        case .image: return "Imagen"
+        case .image: return tr("Imagen")
         case .file: return content.fileName
         }
     }

@@ -51,7 +51,7 @@ struct RenameSheet: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
             Spacer(minLength: 0)
-            SheetPrimaryButton(title: "Guardar", action: save)
+            SheetPrimaryButton(title: tr("Guardar"), action: save)
                 .disabled(!canSave)
         }
         .padding(.horizontal, SlotsSpace.m)
@@ -103,7 +103,7 @@ struct ConfirmDeleteSheet: View {
             }
             .buttonStyle(.plain)
             Button { dismiss() } label: {
-                Text("Cancelar")
+                Text(tr("Cancelar"))
                     .slotsText(17)
                     .foregroundStyle(SlotsColor.textoPrincipal)
                     .frame(maxWidth: .infinity)

@@ -41,7 +41,7 @@ enum ClipContent: Codable, Equatable, Sendable {
         case .image(let fileName):
             let ext = (fileName as NSString).pathExtension.uppercased()
             if ext.isEmpty { return tr("Imagen") }
-            return "Imagen.\(ext.lowercased())"
+            return tr("Imagen") + ".\(ext.lowercased())"
         case .file:
             return fileName
         }

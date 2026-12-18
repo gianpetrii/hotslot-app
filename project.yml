@@ -103,6 +103,7 @@ targets:
       - path: SlotsIOS
       - path: SlotsIOSShared
       - path: SlotsCore
+      - path: HotSlot/Localization/EnglishStrings.swift
       - path: HotSlot/Resources/Fonts
         buildPhase: resources
       # Mismo proyecto de Firebase y mismo bundle que el Mac: sirve el mismo plist.
@@ -187,6 +188,7 @@ targets:
       - path: SlotsWidgets
       - path: SlotsIOSShared
       - path: SlotsCore
+      - path: HotSlot/Localization/EnglishStrings.swift
       - path: HotSlot/Resources/Fonts
         buildPhase: resources
     settings:

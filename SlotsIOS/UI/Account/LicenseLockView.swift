@@ -19,7 +19,7 @@ struct LicenseLockView: View {
                         Text(message).slotsText(14, medium: false).foregroundStyle(SlotsColor.textoSecundario)
                             .fixedSize(horizontal: false, vertical: true)
                     }
-                    Button("Cerrar sesión") { account.signOut() }
+                    Button(tr("Cerrar sesión")) { account.signOut() }
                         .buttonStyle(.plain)
                         .slotsText(14)
                         .foregroundStyle(SlotsColor.textoSecundario)
@@ -38,32 +38,32 @@ struct LicenseLockView: View {
     @ViewBuilder private var content: some View {
         switch license.status {
         case .expired?:
-            title("Tu prueba terminó")
-            bodyText("Suscribite para seguir usando Slots en tu iPhone y en tu Mac. Tus slots siguen acá, no se borra nada.")
-            primary("Suscribirme · \(subscription.priceText) por año") {
+            title(tr("Tu prueba terminó"))
+            bodyText(tr("Suscribite para seguir usando Slots en tu iPhone y en tu Mac. Tus slots siguen acá, no se borra nada."))
+            primary(trf("Suscribirme · %@ por año", subscription.priceText)) {
                 guard let uid = account.profile?.uid else { return }
                 await subscription.purchase(uid: uid)
                 message = subscription.errorMessage
             }
-            secondary("Restaurar compras") {
+            secondary(tr("Restaurar compras")) {
                 await subscription.restore()
                 await refresh()
                 if !license.hasAccess { message = subscription.errorMessage ?? message }
             }
-            secondary("Ya pagué, actualizar") { await refresh() }
+            secondary(tr("Ya pagué, actualizar")) { await refresh() }
             Text("Suscripción anual de \(subscription.priceText). Se renueva sola cada año hasta que la canceles desde los ajustes de tu Apple ID, al menos 24 horas antes de la renovación. El pago se cobra a tu cuenta de Apple. [Términos](https://getslots.app/terms.html) · [Privacidad](https://getslots.app/privacy.html)")
                 .slotsText(12, medium: false, lineHeight: 1.35)
                 .foregroundStyle(SlotsColor.textoSecundario)
                 .tint(SlotsColor.textoSecundario)
                 .padding(.top, 4)
         case .deviceLimit?:
-            title("Ya usás 3 dispositivos")
-            bodyText("Quitá uno para usar Slots en este iPhone.")
+            title(tr("Ya usás 3 dispositivos"))
+            bodyText(tr("Quitá uno para usar Slots en este iPhone."))
             ForEach(license.snapshot?.devices ?? []) { device in
                 HStack {
                     Text(device.name).slotsText(16).foregroundStyle(SlotsColor.textoPrincipal)
                     Spacer()
-                    Button("Quitar") {
+                    Button(tr("Quitar")) {
                         Task { busy = true; await license.check(removing: device.id); await license.check(); busy = false }
                     }
                     .buttonStyle(.plain)
@@ -73,22 +73,22 @@ struct LicenseLockView: View {
                 .padding(.vertical, 8)
             }
         case .needsVerification?:
-            title("Confirmá tu email")
-            bodyText("Te mandamos un mail con un enlace. Abrilo y después volvé acá.")
-            primary("Ya lo confirmé") {
+            title(tr("Confirmá tu email"))
+            bodyText(tr("Te mandamos un mail con un enlace. Abrilo y después volvé acá."))
+            primary(tr("Ya lo confirmé")) {
                 await account.reloadUser()
                 await refresh()
             }
-            secondary("Reenviar email") {
-                do { try await account.resendVerification(); message = "Listo, te lo mandamos de nuevo." }
-                catch { message = "No se pudo enviar. Probá en un rato." }
+            secondary(tr("Reenviar email")) {
+                do { try await account.resendVerification(); message = tr("Listo, te lo mandamos de nuevo.") }
+                catch { message = tr("No se pudo enviar. Probá en un rato.") }
             }
         default:
-            title("No pudimos verificar tu cuenta")
+            title(tr("No pudimos verificar tu cuenta"))
             bodyText(license.offlineExpired
-                ? "Hace mucho que no nos conectamos. Conectate a internet para seguir."
-                : "Revisá tu conexión y probá de nuevo.")
-            primary("Reintentar") { await refresh() }
+                ? tr("Hace mucho que no nos conectamos. Conectate a internet para seguir.")
+                : tr("Revisá tu conexión y probá de nuevo."))
+            primary(tr("Reintentar")) { await refresh() }
         }
     }
 
@@ -98,7 +98,7 @@ struct LicenseLockView: View {
         await license.check()
         busy = false
         if !license.hasAccess {
-            if license.status == .expired { message = "Todavía no vemos el pago. Puede tardar un minuto." }
+            if license.status == .expired { message = tr("Todavía no vemos el pago. Puede tardar un minuto.") }
             else if let error = license.lastError { message = error }
         }
     }

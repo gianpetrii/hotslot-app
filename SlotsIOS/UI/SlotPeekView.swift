@@ -29,7 +29,7 @@ struct SlotPeekPreview: View {
                         .frame(maxHeight: 420)
                         .background(SlotsColor.tarjeta)
                 } else {
-                    placeholder("Imagen")
+                    placeholder(tr("Imagen"))
                 }
             case .file:
                 VStack(alignment: .leading, spacing: 6) {
@@ -43,7 +43,7 @@ struct SlotPeekPreview: View {
                 .frame(width: width, alignment: .leading)
                 .background(SlotsColor.tarjeta)
             case .none:
-                placeholder("Vacío")
+                placeholder(tr("Vacío"))
             }
         }
     }
@@ -81,7 +81,7 @@ struct SlotContentSheet: View {
                     .padding(SlotsSpace.m)
             }
             .background(SlotsColor.tarjeta, in: RoundedRectangle(cornerRadius: SlotsRadius.card, style: .continuous))
-            SheetPrimaryButton(title: "Copiar") {
+            SheetPrimaryButton(title: tr("Copiar")) {
                 onCopy()
                 dismiss()
             }

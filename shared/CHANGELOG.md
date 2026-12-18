@@ -4,6 +4,7 @@ Una línea por cambio, lo más nuevo arriba. Formato: `AAAA-MM-DD · qué cambi�
 Si afecta a otra plataforma, agregá además una tarea en el `BACKLOG.md` (sección «Pendientes por plataforma»).
 
 - 2026-12-08 · `license`: campo opcional `appleTransaction` en el body y suscripción de App Store como fuente de acceso (compatible; no cambia la respuesta) · afecta a: mac (informativo), ios
+- 2026-12-17 · iOS incorpora español/inglés con selector en Ajustes › General; reutiliza `HotSlot/Localization/EnglishStrings.swift` del Mac (solo lectura) y suma su propia tabla; sin cambios de contrato · afecta a: ios (informativo para mac)
 - 2026-12-17 · iOS incorpora el tema oscuro (selector Automático/Claro/Oscuro en Ajustes › General); `SlotsCore/Design/SlotsTheme.swift` ahora arma el color dinámico también con UIKit y `Appearance.swift` queda solo para macOS (`#if os(macOS)`); sin cambios de valores · afecta a: ios (informativo para mac)
 - 2026-12-16 · Tema oscuro: `piedra` (tarjeta de slot por defecto) pasa a `#4A453F` en oscuro porque con `#2C2A27` se confundía con Tinta; el resto de superficies no cambia · afecta a: mac, ios, windows, android (informativo)
 - 2026-12-15 · Tema oscuro: `superficie` pasa a `#2C2A27` (las tarjetas se confundían con el fondo), `teclaFondo` a `#3A3734` y el `acento` de texto a `#F26A3A` (contraste 4,7:1); valores `oscuro` aún sin apps publicadas que los usen · afecta a: mac, ios, windows, android (informativo)

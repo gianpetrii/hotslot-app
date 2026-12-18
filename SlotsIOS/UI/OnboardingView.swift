@@ -40,7 +40,7 @@ struct OnboardingView: View {
     private var header: some View {
         HStack {
             Button { onFinished() } label: {
-                Text("Saltar")
+                Text(tr("Saltar"))
                     .slotsText(15)
                     .foregroundStyle(SlotsColor.textoSecundario)
                     .padding(.horizontal, 16)
@@ -67,7 +67,7 @@ struct OnboardingView: View {
             HStack(spacing: SlotsSpace.s) {
                 if page > 0 {
                     Button { go(page - 1) } label: {
-                        Text("Atrás")
+                        Text(tr("Atrás"))
                             .slotsText(17)
                             .foregroundStyle(SlotsColor.textoPrincipal)
                             .padding(.horizontal, 24)
@@ -76,7 +76,7 @@ struct OnboardingView: View {
                     }
                     .buttonStyle(.plain)
                 }
-                SheetPrimaryButton(title: page == pageCount - 1 ? "Empezar" : "Siguiente") {
+                SheetPrimaryButton(title: page == pageCount - 1 ? tr("Empezar") : tr("Siguiente")) {
                     if page == pageCount - 1 { onFinished() } else { go(page + 1) }
                 }
             }
@@ -108,8 +108,8 @@ struct OnboardingView: View {
             Spacer(minLength: 0)
             OnboardingSlotsDemo()
             pageText(
-                title: "Tus slots",
-                caption: "Guardá links, textos, imágenes o archivos en un slot y copialos con un toque, sin escribirlos de nuevo."
+                title: tr("Tus slots"),
+                caption: tr("Guardá links, textos, imágenes o archivos en un slot y copialos con un toque, sin escribirlos de nuevo.")
             )
             Spacer(minLength: 0)
         }
@@ -119,18 +119,18 @@ struct OnboardingView: View {
         VStack(alignment: .leading, spacing: SlotsSpace.m) {
             Spacer(minLength: 0)
             pageText(
-                title: "Un permiso y listo",
-                caption: "Cuando pegás algo que copiaste en otra app, iOS pregunta si lo permitís. Elegí «Permitir» una vez en Ajustes y no vuelve a preguntar."
+                title: tr("Un permiso y listo"),
+                caption: tr("Cuando pegás algo que copiaste en otra app, iOS pregunta si lo permitís. Elegí «Permitir» una vez en Ajustes y no vuelve a preguntar.")
             )
             VStack(alignment: .leading, spacing: SlotsSpace.s) {
-                step(1, "Copiá cualquier texto y tocá «Probar pegado». iOS muestra su aviso.") {
-                    actionPill(pasteTried ? "Listo, ya probé" : "Probar pegado", icon: "doc.on.clipboard") { tryPaste() }
+                step(1, tr("Copiá cualquier texto y tocá «Probar pegado». iOS muestra su aviso.")) {
+                    actionPill(pasteTried ? tr("Listo, ya probé") : tr("Probar pegado"), icon: "doc.on.clipboard") { tryPaste() }
                 }
-                step(2, "Abrí Ajustes de Slots, tocá «Pegar desde otras apps» y elegí «Permitir».") {
-                    actionPill("Abrir Ajustes", icon: "gearshape") { openSettings() }
+                step(2, tr("Abrí Ajustes de Slots, tocá «Pegar desde otras apps» y elegí «Permitir».")) {
+                    actionPill(tr("Abrir Ajustes"), icon: "gearshape") { openSettings() }
                 }
             }
-            Text("Slots solo lee el portapapeles cuando vos tocás un botón para pegar.")
+            Text(tr("Slots solo lee el portapapeles cuando vos tocás un botón para pegar."))
                 .slotsText(13, medium: false)
                 .foregroundStyle(SlotsColor.textoSecundario)
             Spacer(minLength: 0)
@@ -141,21 +141,21 @@ struct OnboardingView: View {
         VStack(alignment: .leading, spacing: SlotsSpace.m) {
             Spacer(minLength: 0)
             pageText(
-                title: "Abrí Slots más rápido",
-                caption: "iPhone no permite gestos propios, pero podés usar los de iOS para copiar un slot sin abrir la app."
+                title: tr("Abrí Slots más rápido"),
+                caption: tr("iPhone no permite gestos propios, pero podés usar los de iOS para copiar un slot sin abrir la app.")
             )
             VStack(spacing: SlotsSpace.s) {
-                quickRow("hand.tap", "Tocar atrás", "Doble o triple toque en la tapa")
-                quickRow("button.horizontal.top.press", "Botón de Acción", "En los iPhone que lo tienen")
-                quickRow("switch.2", "Centro de Control", "Y botones de la pantalla de bloqueo")
-                quickRow("square.grid.2x2", "Widgets", "Tocá un slot para copiarlo")
-                quickRow("clock.arrow.circlepath", "Historial", "Un atajo guarda lo que copiás")
+                quickRow("hand.tap", tr("Tocar atrás"), tr("Doble o triple toque en la tapa"))
+                quickRow("button.horizontal.top.press", tr("Botón de Acción"), tr("En los iPhone que lo tienen"))
+                quickRow("switch.2", tr("Centro de Control"), tr("Y botones de la pantalla de bloqueo"))
+                quickRow("square.grid.2x2", "Widgets", tr("Tocá un slot para copiarlo"))
+                quickRow("clock.arrow.circlepath", tr("Historial"), tr("Un atajo guarda lo que copiás"))
             }
             HStack(spacing: SlotsSpace.s) {
-                actionPill("Agregar el atajo", icon: "plus.circle") { UIApplication.shared.open(HistoryShortcut.url) }
-                actionPill("Ver cómo configurarlo", icon: "questionmark.circle") { showGuide = true }
+                actionPill(tr("Agregar el atajo"), icon: "plus.circle") { UIApplication.shared.open(HistoryShortcut.url) }
+                actionPill(tr("Ver cómo configurarlo"), icon: "questionmark.circle") { showGuide = true }
             }
-            Label("Todo esto está en Ajustes: el engranaje de arriba.", systemImage: "gearshape")
+            Label(tr("Todo esto está en Ajustes: el engranaje de arriba."), systemImage: "gearshape")
                 .slotsText(13, medium: false)
                 .foregroundStyle(SlotsColor.textoSecundario)
             Spacer(minLength: 0)
@@ -234,7 +234,7 @@ private struct OnboardingSlotsDemo: View {
 
     private let items: [(title: String, detail: String, background: Color?, dark: Bool)] = [
         ("Mi portfolio", "Link\nbehance.net", nil, false),
-        ("Gracias por escribir", "Texto\n8 palabras", SlotsColor.cardOscura, true),
+        (tr("Gracias por escribir"), "Texto\n8 palabras", SlotsColor.cardOscura, true),
         ("Naranja de marca", "Color\n#E2501D", SlotsColor.naranja, true),
         ("Contrato.pdf", "Archivo\nPDF · 212 KB", nil, false),
     ]
@@ -259,7 +259,7 @@ private struct OnboardingSlotsDemo: View {
                         }
                     }
                     Spacer(minLength: 4)
-                    Text(isCopied ? "Copiado" : item.title)
+                    Text(isCopied ? tr("Copiado") : item.title)
                         .slotsText(20, tracking: -0.03, lineHeight: 0.95)
                         .foregroundStyle(item.dark ? .white : SlotsColor.textoPrincipal)
                         .lineLimit(2)

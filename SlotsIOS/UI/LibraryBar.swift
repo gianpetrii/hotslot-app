@@ -36,7 +36,7 @@ struct LibraryBar: View {
                                 Circle().strokeBorder(SlotsColor.bordePunteado, style: StrokeStyle(lineWidth: 1.5, dash: [4, 3]))
                             }
                     }
-                    .accessibilityLabel("Nueva biblioteca")
+                    .accessibilityLabel(tr("Nueva biblioteca"))
                 }
                 .padding(.horizontal, SlotsSpace.m)
             }
@@ -106,10 +106,10 @@ struct LibraryBar: View {
         .contextMenu {
             Button("Renombrar", systemImage: "pencil") { onRename(library) }
             if libraries.count > 1 {
-                Button("Eliminar biblioteca", systemImage: "trash", role: .destructive) { onDelete(library) }
+                Button(tr("Eliminar biblioteca"), systemImage: "trash", role: .destructive) { onDelete(library) }
             }
         }
-        .accessibilityLabel(isActive ? "\(library.name), \(count(library.id)) slots, seleccionada" : library.name)
+        .accessibilityLabel(isActive ? trf("%@, %lld slots, seleccionada", library.name, count(library.id)) : library.name)
     }
 }
 

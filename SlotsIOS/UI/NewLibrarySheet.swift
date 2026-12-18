@@ -15,20 +15,20 @@ struct NewLibrarySheet: View {
 
     var body: some View {
         VStack(spacing: SlotsSpace.m) {
-            SheetHeader(title: "Nueva biblioteca", size: 36) { dismiss() }
+            SheetHeader(title: tr("Nueva biblioteca"), size: 36) { dismiss() }
             VStack(spacing: SlotsSpace.s) {
-                FieldLabel(text: "Nombre")
+                FieldLabel(text: tr("Nombre"))
                 SheetTextField(placeholder: "", text: $name, isFocused: focused)
                     .focused($focused)
                     .submitLabel(.done)
                     .onSubmit(create)
             }
-            Text(isTaken ? "Ya tenés una biblioteca con ese nombre." : "Ejemplos: Música, Facturación, Redes, Cliente Acme.")
+            Text(isTaken ? tr("Ya tenés una biblioteca con ese nombre.") : "Ejemplos: Música, Facturación, Redes, Cliente Acme.")
                 .slotsText(13, medium: false)
                 .foregroundStyle(isTaken ? SlotsColor.rosadoTexto : SlotsColor.textoSecundario)
                 .frame(maxWidth: .infinity, alignment: .leading)
             Spacer(minLength: 0)
-            SheetPrimaryButton(title: "Crear biblioteca", action: create)
+            SheetPrimaryButton(title: tr("Crear biblioteca"), action: create)
                 .disabled(!canCreate)
         }
         .padding(.horizontal, SlotsSpace.m)

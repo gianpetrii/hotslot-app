@@ -8,15 +8,15 @@ enum SlotCardText {
         switch content {
         case .text(let string):
             if hexColor(string) != nil { return "Color" }
-            return slot.kind == .link ? "Link" : "Texto"
-        case .image: return "Imagen"
-        case .file: return content.isFolder ? "Carpeta" : "Archivo"
+            return slot.kind == .link ? "Link" : tr("Texto")
+        case .image: return tr("Imagen")
+        case .file: return content.isFolder ? tr("Carpeta") : tr("Archivo")
         }
     }
 
     /// Segunda línea: dominio, cantidad de palabras, medidas, etc.
     static func detail(_ slot: SlotRecord) -> String {
-        guard let content = slot.clipContent() else { return "Vacío" }
+        guard let content = slot.clipContent() else { return tr("Vacío") }
         switch content {
         case .text(let string):
             let trimmed = string.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -25,7 +25,7 @@ enum SlotCardText {
                 return host.hasPrefix("www.") ? String(host.dropFirst(4)) : host
             }
             let words = trimmed.split { $0.isWhitespace || $0.isNewline }.count
-            return words == 1 ? "1 palabra" : "\(words) palabras"
+            return words == 1 ? tr("1 palabra") : trf("%lld palabras", words)
         case .image(let fileName):
             guard let size = SlotImageLoader.pixelSize(fileName: fileName) else { return "" }
             return "\(Int(size.width)) × \(Int(size.height))"

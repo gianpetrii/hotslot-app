@@ -85,7 +85,7 @@ struct SlotsScreen: View {
                         )
                     }
                     if isEditing {
-                        Text("Arrastrá para reordenar o llevar un slot a otra biblioteca · Tocá una tarjeta para editarla · ✕ vacía el slot")
+                        Text(tr("Arrastrá para reordenar o llevar un slot a otra biblioteca · Tocá una tarjeta para editarla · ✕ vacía el slot"))
                             .slotsText(13, medium: false)
                             .foregroundStyle(SlotsColor.textoSecundario)
                             .multilineTextAlignment(.center)
@@ -127,9 +127,9 @@ struct SlotsScreen: View {
         }
         .sheet(item: $deleting) { library in
             ConfirmDeleteSheet(
-                title: "¿Eliminar «\(library.name)»?",
-                message: "Se borran también todos sus slots, en todos tus dispositivos.",
-                confirmTitle: "Eliminar biblioteca"
+                title: trf("¿Eliminar «%@»?", library.name),
+                message: tr("Se borran también todos sus slots, en todos tus dispositivos."),
+                confirmTitle: tr("Eliminar biblioteca")
             ) {
                 withAnimation(.easeInOut(duration: 0.15)) { _ = store.deleteLibrary(id: library.id) }
             }
@@ -152,7 +152,7 @@ struct SlotsScreen: View {
 
     private var header: some View {
         HStack(spacing: SlotsSpace.s) {
-            Text(isEditing ? "Editar" : (activeLibrary?.name ?? "Slots"))
+            Text(isEditing ? tr("Editar") : (activeLibrary?.name ?? "Slots"))
                 .slotsText(44, tracking: -0.04, lineHeight: 1)
                 .foregroundStyle(SlotsColor.textoPrincipal)
                 .lineLimit(1)
@@ -161,7 +161,7 @@ struct SlotsScreen: View {
                 .contentShape(Rectangle())
                 // Tocar el título renombra la biblioteca.
                 .onTapGesture { if !isEditing, let library = activeLibrary { renameRequest = .library(library) } }
-                .accessibilityAction(named: "Renombrar biblioteca") { if let library = activeLibrary { renameRequest = .library(library) } }
+                .accessibilityAction(named: tr("Renombrar biblioteca")) { if let library = activeLibrary { renameRequest = .library(library) } }
             Spacer(minLength: SlotsSpace.s)
             if !isEditing {
                 Button { showHistory = true } label: {
@@ -171,7 +171,7 @@ struct SlotsScreen: View {
                         .frame(width: 48, height: 48)
                         .background(SlotsColor.botonSecundario, in: Circle())
                 }
-                .accessibilityLabel("Historial")
+                .accessibilityLabel(tr("Historial"))
             }
             do {
                 Button { showSettings = true } label: {
@@ -181,7 +181,7 @@ struct SlotsScreen: View {
                         .frame(width: 48, height: 48)
                         .background(SlotsColor.botonSecundario, in: Circle())
                 }
-                .accessibilityLabel("Ajustes")
+                .accessibilityLabel(tr("Ajustes"))
             }
             Button { newSlot = .init() } label: {
                 Image(systemName: "plus")
@@ -190,10 +190,10 @@ struct SlotsScreen: View {
                     .frame(width: 48, height: 48)
                     .background(isEditing ? SlotsColor.botonSecundario : SlotsColor.accionFondo, in: Circle())
             }
-            .accessibilityLabel("Nuevo slot")
+            .accessibilityLabel(tr("Nuevo slot"))
             if isEditing {
                 Button { withAnimation(.spring(response: 0.25, dampingFraction: 0.8)) { isEditing = false } } label: {
-                    Text("Listo")
+                    Text(tr("Listo"))
                         .slotsText(15)
                         .foregroundStyle(SlotsColor.accionTexto)
                         .padding(.horizontal, 20)
@@ -208,7 +208,7 @@ struct SlotsScreen: View {
                         .frame(width: 48, height: 48)
                         .background(SlotsColor.botonSecundario, in: Circle())
                 }
-                .accessibilityLabel("Editar slots")
+                .accessibilityLabel(tr("Editar slots"))
             }
         }
         .buttonStyle(.plain)
@@ -295,7 +295,7 @@ struct SlotsScreen: View {
                     Color.clear.frame(width: 48, height: 48).contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(hasContent ? "Vaciar slot" : "Eliminar slot")
+                .accessibilityLabel(hasContent ? tr("Vaciar slot") : tr("Eliminar slot"))
             }
         }
         .contextMenu {
@@ -304,8 +304,8 @@ struct SlotsScreen: View {
             // Al mantener presionado se ve el contenido, como el «peek» del Mac.
             if hasContent && !isEditing { SlotPeekPreview(slot: slot) }
         }
-        .accessibilityAction(named: "Editar") { if hasContent { editSlot = .init(slotId: slot.id) } }
-        .accessibilityAction(named: hasContent ? "Vaciar" : "Eliminar") { delete(slot.id) }
+        .accessibilityAction(named: tr("Editar")) { if hasContent { editSlot = .init(slotId: slot.id) } }
+        .accessibilityAction(named: hasContent ? tr("Vaciar") : tr("Eliminar")) { delete(slot.id) }
         .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(Self.gridSpace)) } action: { cardFrames[slot.id] = $0 }
         .onDrag {
             draggingId = slot.id
@@ -340,7 +340,7 @@ struct SlotsScreen: View {
             VStack(spacing: SlotsSpace.s) {
                 Image(systemName: "plus")
                     .font(.system(size: 18, weight: .medium))
-                Text(isTarget ? "Soltá para mover al final" : "Nuevo slot")
+                Text(isTarget ? tr("Soltá para mover al final") : tr("Nuevo slot"))
                     .slotsText(15)
                     .multilineTextAlignment(.center)
             }
@@ -354,7 +354,7 @@ struct SlotsScreen: View {
             .contentShape(RoundedRectangle(cornerRadius: SlotsRadius.card, style: .continuous))
         }
         .buttonStyle(SlotCardButtonStyle())
-        .accessibilityLabel("Nuevo slot")
+        .accessibilityLabel(tr("Nuevo slot"))
         .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(Self.gridSpace)) } action: { cardFrames[Self.newTileId] = $0 }
     }
 
@@ -500,44 +500,44 @@ struct SlotsScreen: View {
 
     @ViewBuilder private func menu(for slot: SlotRecord) -> some View {
         if slot.clipContent() != nil {
-            Button("Editar", systemImage: "pencil") {
+            Button(tr("Editar"), systemImage: "pencil") {
                 editSlot = .init(slotId: slot.id)
             }
             if case .text(let string) = slot.clipContent(), string.count > 120 || string.contains("\n") {
-                Button("Ver contenido", systemImage: "text.alignleft") { viewingSlot = slot }
+                Button(tr("Ver contenido"), systemImage: "text.alignleft") { viewingSlot = slot }
             }
             Button("Renombrar", systemImage: "textformat") { beginRename(slot) }
-            Menu("Color de fondo", systemImage: "paintpalette") {
-                backgroundButton("Predeterminado (Piedra)", hex: nil, slot: slot)
-                backgroundButton("Degradé naranja (marca)", hex: SlotsPalette.brandGradientAsset, slot: slot)
+            Menu(tr("Color de fondo"), systemImage: "paintpalette") {
+                backgroundButton(tr("Predeterminado (Piedra)"), hex: nil, slot: slot)
+                backgroundButton(tr("Degradé naranja (marca)"), hex: SlotsPalette.brandGradientAsset, slot: slot)
                 ForEach(SlotsPalette.slotBackgrounds, id: \.hex) { entry in
                     backgroundButton(entry.name, hex: SlotsPalette.normalizedHex(entry.hex), slot: slot)
                 }
             }
             if clipboardAvailable {
-                Button("Reemplazar con el portapapeles", systemImage: "arrow.left.arrow.right") { replace(slot) }
+                Button(tr("Reemplazar con el portapapeles"), systemImage: "arrow.left.arrow.right") { replace(slot) }
             }
             let others = model.libraries.filter { $0.id != slot.libraryId }
             if others.count == 1, let other = others.first {
-                Button("Mover a \(other.name)", systemImage: "arrow.right") { move(slot, to: other.id) }
+                Button(trf("Mover a %@", other.name), systemImage: "arrow.right") { move(slot, to: other.id) }
             } else if !others.isEmpty {
-                Menu("Mover a…", systemImage: "arrow.right") {
+                Menu(tr("Mover a…"), systemImage: "arrow.right") {
                     ForEach(others) { library in
                         Button(library.name) { move(slot, to: library.id) }
                     }
                 }
             }
             Divider()
-            Button("Vaciar slot", systemImage: "trash", role: .destructive) { delete(slot.id) }
+            Button(tr("Vaciar slot"), systemImage: "trash", role: .destructive) { delete(slot.id) }
         } else {
-            Button("Agregar contenido", systemImage: "plus") { newSlot = .init(slotId: slot.id) }
+            Button(tr("Agregar contenido"), systemImage: "plus") { newSlot = .init(slotId: slot.id) }
             Button("Renombrar", systemImage: "textformat") { beginRename(slot) }
             if clipboardAvailable {
-                Button("Pegar portapapeles", systemImage: "doc.on.clipboard") { replace(slot) }
+                Button(tr("Pegar portapapeles"), systemImage: "doc.on.clipboard") { replace(slot) }
             }
             if model.canRemove(slot) {
                 Divider()
-                Button("Eliminar slot", systemImage: "trash", role: .destructive) { delete(slot.id) }
+                Button(tr("Eliminar slot"), systemImage: "trash", role: .destructive) { delete(slot.id) }
             }
         }
     }
@@ -548,16 +548,16 @@ struct SlotsScreen: View {
         switch request {
         case .library(let library):
             RenameSheet(
-                title: "Renombrar biblioteca",
-                label: "Nombre",
+                title: tr("Renombrar biblioteca"),
+                label: tr("Nombre"),
                 initialName: library.name,
-                error: { model.isLibraryNameTaken($0, excluding: library.id) ? "Ya tenés una biblioteca con ese nombre." : nil },
+                error: { model.isLibraryNameTaken($0, excluding: library.id) ? tr("Ya tenés una biblioteca con ese nombre.") : nil },
                 onSave: { store.renameLibrary(id: library.id, name: $0) }
             )
         case .slot(let slot, let isNew):
             RenameSheet(
-                title: isNew ? "Nuevo slot" : "Renombrar slot",
-                label: "Nombre del slot",
+                title: isNew ? tr("Nuevo slot") : tr("Renombrar slot"),
+                label: tr("Nombre del slot"),
                 initialName: isNew ? "" : (SlotCardText.customTitle(slot) ?? (slot.clipContent() == nil ? "" : SlotCardText.title(slot))),
                 onSave: { name in store.updateSlot(id: slot.id) { $0.title = name } },
                 onCancel: {
@@ -620,10 +620,10 @@ struct SlotsScreen: View {
 
         guard model.copy(slot) else {
             UINotificationFeedbackGenerator().notificationOccurred(.warning)
-            let detail = content.isRemoteOnlyFile ? "Solo en otro dispositivo" : title
+            let detail = content.isRemoteOnlyFile ? tr("Solo en otro dispositivo") : title
             withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
                 copiedSlotId = nil
-                toast = .init(label: "No se pudo copiar", detail: detail, isError: true)
+                toast = .init(label: tr("No se pudo copiar"), detail: detail, isError: true)
             }
             scheduleReset()
             return
@@ -632,7 +632,7 @@ struct SlotsScreen: View {
         UIImpactFeedbackGenerator(style: .light).impactOccurred()
         withAnimation(.easeOut(duration: 0.2)) { copiedSlotId = slot.id }
         withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
-            toast = .init(label: "Copiado", detail: title)
+            toast = .init(label: tr("Copiado"), detail: title)
         }
         scheduleReset()
     }
@@ -658,7 +658,7 @@ struct SlotsScreen: View {
         let title = SlotCardText.title(removed)
         undoTask?.cancel()
         withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
-            undo = UndoNotice(slot: removed, message: wasEmpty ? "Quitaste “\(title)”" : "Borraste “\(title)”")
+            undo = UndoNotice(slot: removed, message: wasEmpty ? trf("Quitaste “%@”", title) : trf("Borraste “%@”", title))
         }
         undoTask = Task {
             try? await Task.sleep(for: .seconds(4))
