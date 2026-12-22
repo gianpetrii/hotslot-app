@@ -54,7 +54,7 @@ struct PanelHeaderBlock: View {
                 TextField("", text: $libraryNameDraft, prompt: Text(tr("Nombre")))
                     .textFieldStyle(.plain)
                     .font(SlotsFont.tituloPantalla(false))
-                    .foregroundStyle(SlotsColor.tinta)
+                    .foregroundStyle(SlotsColor.textoPrincipal)
                     .focused($isLibraryNameFocused)
                     .padding(.vertical, 2)
                     .padding(.horizontal, 4)
@@ -67,7 +67,7 @@ struct PanelHeaderBlock: View {
             } else {
                 Text(libraryName)
                     .font(SlotsFont.tituloPantalla(false))
-                    .foregroundStyle(SlotsColor.tinta)
+                    .foregroundStyle(SlotsColor.textoPrincipal)
                     .lineLimit(1)
                     .minimumScaleFactor(0.55)
                     .transition(.opacity)
@@ -161,11 +161,11 @@ struct PanelHeaderBlock: View {
         HStack(spacing: SlotsSpace.s) {
             ZStack {
                 Circle()
-                    .fill(Color.white.opacity(0.9))
+                    .fill(SlotsColor.superficieAlta)
                     .frame(width: 32, height: 32)
                 Image(systemName: "magnifyingglass")
                     .font(.system(size: 14, weight: .medium))
-                    .foregroundStyle(SlotsColor.tinta)
+                    .foregroundStyle(SlotsColor.textoPrincipal)
             }
 
             TextField(tr("Buscar en slots e historial"), text: $searchText)
@@ -180,7 +180,7 @@ struct PanelHeaderBlock: View {
                 .padding(.vertical, SlotsSpace.xs)
                 .background {
                     Capsule(style: .continuous)
-                        .fill(Color.black.opacity(0.06))
+                        .fill(SlotsColor.chip)
                 }
         }
         .padding(.leading, SlotsSpace.s)
@@ -188,10 +188,10 @@ struct PanelHeaderBlock: View {
         .frame(width: HotSlotDesign.panelSearchFieldWidth, height: SlotsRadius.controlAlto)
         .background {
             Capsule(style: .continuous)
-                .fill(Color.white.opacity(0.6))
+                .fill(SlotsColor.campo)
                 .overlay {
                     Capsule(style: .continuous)
-                        .strokeBorder(Color.white.opacity(0.8), lineWidth: 1)
+                        .strokeBorder(SlotsColor.campoBorde, lineWidth: 1)
                 }
         }
     }
@@ -206,11 +206,11 @@ struct PanelHeaderBlock: View {
         Button(action: action) {
             Image(systemName: systemImage)
                 .font(.system(size: iconSize, weight: .medium))
-                .foregroundStyle(SlotsColor.tinta)
+                .foregroundStyle(SlotsColor.textoPrincipal)
                 .frame(width: size, height: size)
                 .background {
                     Circle()
-                        .fill(Color.black.opacity(0.07))
+                        .fill(SlotsColor.chip)
                 }
         }
         .buttonStyle(.plain)

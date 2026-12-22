@@ -21,7 +21,7 @@ struct SlotShortcutEditorPopover: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(trf("Atajos del slot %lld", slotIndex))
                         .font(SlotsFont.textoUI.weight(.semibold))
-                        .foregroundStyle(SlotsColor.tinta)
+                        .foregroundStyle(SlotsColor.textoPrincipal)
 
                     Text(tr("Al cerrar el panel vuelven los atajos globales."))
                         .font(SlotsFont.etiqueta)

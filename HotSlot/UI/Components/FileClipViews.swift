@@ -49,7 +49,7 @@ struct FileClipIconView: View {
 struct SlotFileBlock: View {
     let content: ClipContent
     var iconSize: CGFloat = 48
-    var ink: Color = SlotsColor.tinta
+    var ink: Color = SlotsColor.textoPrincipal
     var secondaryInk: Color = SlotsColor.textoSecundario
     var nameLines: Int = 1
     var nameFont: Font = SlotsFont.textoUI

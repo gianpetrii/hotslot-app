@@ -30,7 +30,7 @@ struct AccountCardView: View {
         .frame(width: 440)
         .background(
             RoundedRectangle(cornerRadius: 28, style: .continuous)
-                .fill(Color.white)
+                .fill(SlotsColor.tarjeta)
                 .shadow(color: Color(slotsHex: 0x28190A, opacity: 0.30), radius: 40, y: 30)
         )
         .overlay(alignment: .topLeading) {
@@ -64,15 +64,15 @@ struct AccountCardView: View {
                     HStack(spacing: 10) {
                         Image(systemName: "applelogo")
                             .font(.system(size: 18, weight: .medium))
-                            .foregroundStyle(.white)
+                            .foregroundStyle(SlotsColor.accionTexto)
                             .offset(y: -1)
                         Text(tr("Continuar con Apple"))
                             .font(SettingsStyle.medium(16))
-                            .foregroundStyle(.white)
+                            .foregroundStyle(SlotsColor.accionTexto)
                     }
                     .frame(maxWidth: .infinity)
                     .frame(height: 52)
-                    .background(Capsule(style: .continuous).fill(Color.black))
+                    .background(Capsule(style: .continuous).fill(SlotsColor.accionFondo))
                     .contentShape(Capsule())
                 }
                 .buttonStyle(TutorialPressStyle(scale: 0.95))
@@ -86,12 +86,12 @@ struct AccountCardView: View {
                             .frame(width: 18, height: 18)
                         Text(tr("Continuar con Google"))
                             .font(SettingsStyle.medium(16))
-                            .foregroundStyle(SlotsColor.tinta)
+                            .foregroundStyle(SlotsColor.textoPrincipal)
                     }
                     .frame(maxWidth: .infinity)
                     .frame(height: 52)
-                    .background(Capsule(style: .continuous).fill(Color.white))
-                    .overlay(Capsule(style: .continuous).strokeBorder(Color(slotsHex: 0xE0DAD3), lineWidth: 1))
+                    .background(Capsule(style: .continuous).fill(SlotsColor.tarjeta))
+                    .overlay(Capsule(style: .continuous).strokeBorder(SettingsStyle.borde, lineWidth: 1))
                     .contentShape(Capsule())
                 }
                 .buttonStyle(TutorialPressStyle(scale: 0.95))
@@ -100,7 +100,7 @@ struct AccountCardView: View {
                 Button { model.go(.email) } label: {
                     Text(tr("Continuar con email"))
                         .font(SettingsStyle.medium(16))
-                        .foregroundStyle(SlotsColor.tinta)
+                        .foregroundStyle(SlotsColor.textoPrincipal)
                         .frame(maxWidth: .infinity)
                         .frame(height: 52)
                         .background(Capsule(style: .continuous).fill(SlotsColor.teclaFondo))
@@ -121,7 +121,7 @@ struct AccountCardView: View {
             }
                 .buttonStyle(TextLinkPressStyle(forced: flashingDismiss))
                 .font(SettingsStyle.medium(14))
-                .foregroundStyle(SlotsColor.tinta)
+                .foregroundStyle(SlotsColor.textoPrincipal)
                 .modifier(TextHover())
                 .frame(maxWidth: .infinity)
                 .padding(.top, 4)
@@ -208,9 +208,9 @@ struct AccountCardView: View {
         Group {
             Image(systemName: "checkmark")
                 .font(.system(size: 20, weight: .semibold))
-                .foregroundStyle(.white)
+                .foregroundStyle(SlotsColor.accionTexto)
                 .frame(width: 48, height: 48)
-                .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(SlotsColor.tinta))
+                .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(SlotsColor.accionFondo))
             title(model.mode == .signUp && model.account.profile?.provider == .email ? tr("Listo, ya tenés cuenta") : tr("Listo, ya estás adentro"))
 
             if let profile = model.account.profile {
@@ -219,7 +219,7 @@ struct AccountCardView: View {
                     VStack(alignment: .leading, spacing: 1) {
                         Text(profile.displayName ?? profile.email ?? tr("Cuenta de Slots"))
                             .font(SettingsStyle.medium(15))
-                            .foregroundStyle(SlotsColor.tinta)
+                            .foregroundStyle(SlotsColor.textoPrincipal)
                             .lineLimit(1)
                         Text(trf("Conectada con %@", profile.provider.title))
                             .font(SettingsStyle.regular(13))
@@ -291,7 +291,7 @@ struct AccountCardView: View {
                     Button { model.back() } label: {
                         Text(tr("Cancelar"))
                             .font(SettingsStyle.medium(16))
-                            .foregroundStyle(SlotsColor.tinta)
+                            .foregroundStyle(SlotsColor.textoPrincipal)
                             .frame(maxWidth: .infinity)
                             .frame(height: 52)
                             .background(Capsule(style: .continuous).fill(SlotsColor.teclaFondo))
@@ -311,7 +311,7 @@ struct AccountCardView: View {
         Button { model.back() } label: {
             Text("‹")
                 .font(.system(size: 18, weight: .medium))
-                .foregroundStyle(SlotsColor.tinta)
+                .foregroundStyle(SlotsColor.textoPrincipal)
                 .frame(width: 36, height: 36)
                 .background(Circle().fill(SlotsColor.teclaFondo))
         }
@@ -329,7 +329,7 @@ struct AccountCardView: View {
         Text(text)
             .font(SettingsStyle.medium(30))
             .tracking(-1.05)
-            .foregroundStyle(SlotsColor.tinta)
+            .foregroundStyle(SlotsColor.textoPrincipal)
             .fixedSize(horizontal: false, vertical: true)
     }
 
@@ -355,10 +355,10 @@ struct AccountCardView: View {
         Button(action: action) {
             Text(title)
                 .font(SettingsStyle.medium(16))
-                .foregroundStyle(.white)
+                .foregroundStyle(SlotsColor.accionTexto)
                 .frame(maxWidth: .infinity)
                 .frame(height: 52)
-                .background(Capsule(style: .continuous).fill(SlotsColor.tinta))
+                .background(Capsule(style: .continuous).fill(SlotsColor.accionFondo))
                 .contentShape(Capsule())
         }
         .buttonStyle(TutorialPressStyle(scale: 0.95))
@@ -375,7 +375,7 @@ struct AccountCardView: View {
         }
         .textFieldStyle(.plain)
         .font(SettingsStyle.regular(16))
-        .foregroundStyle(SlotsColor.tinta)
+        .foregroundStyle(SlotsColor.textoPrincipal)
         .focused($focus, equals: target)
         .onSubmit { target == .email && model.screen == .email ? (focus = .password) : submitFromKeyboard() }
         .padding(.leading, 16)
@@ -398,11 +398,11 @@ struct AccountCardView: View {
                 .help(model.showPassword ? tr("Ocultar contraseña") : tr("Mostrar contraseña"))
             }
         }
-        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(focus == target ? Color.white : SettingsStyle.campo))
+        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(focus == target ? SlotsColor.tarjeta : SettingsStyle.campo))
         .overlay(
             RoundedRectangle(cornerRadius: 14, style: .continuous)
                 .strokeBorder(
-                    focus == target ? SlotsColor.naranja : (hoveredField == target ? Color(slotsHex: 0xCFC8C0) : SettingsStyle.borde),
+                    focus == target ? SlotsColor.naranja : (hoveredField == target ? Color.slotsDynamic(light: 0xCFC8C0, dark: 0x6B665F) : SettingsStyle.borde),
                     lineWidth: focus == target ? 2 : 1
                 )
         )
@@ -429,7 +429,7 @@ private struct TextLinkPressStyle: ButtonStyle {
         return configuration.label
             .padding(.horizontal, 12)
             .padding(.vertical, 6)
-            .background(Capsule(style: .continuous).fill(SlotsColor.tinta.opacity(pressed ? 0.16 : 0)))
+            .background(Capsule(style: .continuous).fill(SlotsColor.textoPrincipal.opacity(pressed ? 0.16 : 0)))
             .scaleEffect(pressed ? 0.9 : 1)
             .animation(
                 pressed ? .easeOut(duration: 0.07) : .spring(response: 0.3, dampingFraction: 0.6),

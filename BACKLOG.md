@@ -19,6 +19,10 @@ Estado: `[ ]` pendiente · `[~]` en progreso · `[x]` hecho
 
 Cambios en `shared/` (o en otra plataforma) que le toca aplicar a cada una. Formato: `[ ] plataforma · qué · origen (fecha)`.
 
+- [x] mac · Tema oscuro (claro/oscuro/automático): fases 0 a 4 de `shared/design/dark-theme.md` §4, publicado en la 1.6.0 (2026-12-17) · Mac (2026-12-15)
+- [ ] ios · Tema oscuro con los roles de `shared/design/tokens.json`, selector Apariencia en Ajustes y cambio en caliente (ver `shared/design/dark-theme.md` §5) · Mac (2026-12-15)
+- [ ] windows · Tema oscuro desde el diseño: diccionarios Light/Dark con los roles, seguir el tema del sistema, selector Apariencia (ver `shared/design/dark-theme.md` §5) · Mac (2026-12-15)
+- [ ] android · Tema oscuro desde el diseño: esquema Material 3 claro/oscuro propio sin dynamic color, seguir el sistema, selector Apariencia (ver `shared/design/dark-theme.md` §5) · Mac (2026-12-15)
 - [ ] ios · Enviar `hardwareId` al chequear la licencia (ver `shared/api/license.md`) · Mac (2026-12-04)
 - [ ] ios · Aplicar el sistema de licencia (login obligatorio, 3 dispositivos, contrato en `shared/api/license.md`) · Mac (2026-11-30)
 - [ ] ios · Revisar reglas de Apple para cobrar la suscripción en iPhone antes de prometer «una suscripción para todo» · Mac (2026-11-30)

@@ -32,7 +32,7 @@ struct SaveClipboardSlotPickerSheet: View {
                                 .frame(width: 56, alignment: .leading)
                             Text(SlotCardCopy.displayTitle(for: slot))
                                 .font(SlotsFont.textoUI)
-                                .foregroundStyle(SlotsColor.tinta)
+                                .foregroundStyle(SlotsColor.textoPrincipal)
                                 .lineLimit(1)
                             Spacer()
                             if slot.content != nil {
@@ -55,7 +55,7 @@ struct SaveClipboardSlotPickerSheet: View {
                 VStack(alignment: .leading, spacing: SlotsSpace.xs) {
                     Text(trf("¿Reemplazar «%@»?", replaceTitle))
                         .font(SlotsFont.textoUI)
-                        .foregroundStyle(SlotsColor.tinta)
+                        .foregroundStyle(SlotsColor.textoPrincipal)
                     Text(tr("Lo que tenía el slot queda en el historial por si lo necesitás."))
                         .font(SlotsFont.etiqueta)
                         .foregroundStyle(SlotsColor.textoSecundario)

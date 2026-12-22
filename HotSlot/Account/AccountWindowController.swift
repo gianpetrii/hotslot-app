@@ -141,6 +141,5 @@ private struct AccountWindowContent: View {
             AccountCardView(model: model)
         }
         .ignoresSafeArea()
-        .environment(\.colorScheme, .light)
     }
 }
