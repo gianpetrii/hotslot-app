@@ -7,3 +7,4 @@
 - **Cuenta:** Firebase Auth (Apple, Google, email). Se guarda email, proveedor, nombre; la foto es local al dispositivo.
 - **Datos:** slots e historial nunca se borran por falta de pago.
 - **Distribución Mac:** DMG notarizado (Developer ID) + Sparkle. Sign in with Apple nativo no entra en el DMG.
+- **Apariencia:** claro / oscuro / automático (sigue al sistema; por defecto Automático, a confirmar por Gian). Preferencia local al dispositivo. Detalle en `shared/design/dark-theme.md`.

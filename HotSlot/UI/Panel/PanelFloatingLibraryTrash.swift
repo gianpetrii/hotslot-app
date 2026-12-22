@@ -15,11 +15,11 @@ struct PanelFloatingLibraryTrash: View {
             .frame(width: 44, height: 44)
             .background {
                 Circle()
-                    .fill(isTargeted ? SlotsColor.cardOscura : Color.white.opacity(0.85))
+                    .fill(isTargeted ? SlotsColor.cardOscura : SlotsColor.superficieAlta)
                     .overlay {
                         Circle()
                             .strokeBorder(
-                                isTargeted ? SlotsColor.naranja : Color.black.opacity(0.12),
+                                isTargeted ? SlotsColor.naranja : SlotsColor.separador,
                                 lineWidth: isTargeted ? 2 : 1
                             )
                     }

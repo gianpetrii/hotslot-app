@@ -2,6 +2,22 @@
 
 ## [Sin publicar]
 
+## [1.6.0] — 2026-12-17
+
+### Tema oscuro
+
+- Slots ahora tiene tema claro y oscuro. Por defecto sigue al sistema (Automático) y se cambia en Ajustes › General › Apariencia (Automático, Claro u Oscuro). El cambio se hace con una transición suave.
+- El panel, la barra del notch, Ajustes, el tutorial y las ventanas de cuenta tienen su versión oscura. Los colores que elegís para tus slots (Tinta, Naranja, Arena, degradé) se ven igual en los dos temas.
+
+### Ajustes
+
+- La ventana de Ajustes ya no se cierra sola al hacer clic afuera o al tomar una captura. Tiene un botón ✕ arriba a la derecha (también Esc o ⌘W) y se puede mover arrastrando la parte de arriba.
+
+### Panel y notch
+
+- Si con el panel abierto te pasás a otra app (⌘Tab, Dock…), el panel se cierra y te quedás en esa app, en vez de devolverte a la anterior.
+- En la barra del notch, un gesto del trackpad pasa una sola página; para seguir hay que volver a deslizar.
+
 ### Arreglos
 
 - Al renombrar una biblioteca o editar un slot, las flechas ↑↓ se quedan en el campo de texto y ya no saltan a la lista del historial.

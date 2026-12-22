@@ -50,7 +50,7 @@ struct TutorialKeyCap: View {
     var body: some View {
         Text(symbol)
             .font(SettingsStyle.medium(13))
-            .foregroundStyle(SlotsColor.tinta)
+            .foregroundStyle(SlotsColor.textoPrincipal)
             .padding(.horizontal, 7)
             .frame(minWidth: 26, minHeight: 26)
             .background(
@@ -210,7 +210,7 @@ struct TutorialMockPanel: View {
         HStack(alignment: .center, spacing: SlotsSpace.l) {
             Text("Trabajo")
                 .font(SlotsFont.tituloPantalla(false))
-                .foregroundStyle(SlotsColor.tinta)
+                .foregroundStyle(SlotsColor.textoPrincipal)
                 .lineLimit(1)
                 .tutorialTarget(.title)
                 .frame(maxWidth: .infinity, minHeight: SlotsRadius.controlAlto, alignment: .leading)
@@ -228,10 +228,10 @@ struct TutorialMockPanel: View {
     private var searchField: some View {
         HStack(spacing: SlotsSpace.s) {
             ZStack {
-                Circle().fill(Color.white.opacity(0.9)).frame(width: 32, height: 32)
+                Circle().fill(SlotsColor.superficieAlta).frame(width: 32, height: 32)
                 Image(systemName: "magnifyingglass")
                     .font(.system(size: 14, weight: .medium))
-                    .foregroundStyle(SlotsColor.tinta)
+                    .foregroundStyle(SlotsColor.textoPrincipal)
             }
             Text(tr("Buscar en slots e historial"))
                 .font(SlotsFont.textoUI)
@@ -242,23 +242,23 @@ struct TutorialMockPanel: View {
                 .foregroundStyle(SlotsColor.textoSecundario)
                 .padding(.horizontal, SlotsSpace.s)
                 .padding(.vertical, SlotsSpace.xs)
-                .background(Capsule(style: .continuous).fill(Color.black.opacity(0.06)))
+                .background(Capsule(style: .continuous).fill(SlotsColor.chip))
         }
         .padding(.horizontal, SlotsSpace.s)
         .frame(width: HotSlotDesign.panelSearchFieldWidth, height: SlotsRadius.controlAlto)
         .background(
             Capsule(style: .continuous)
-                .fill(Color.white.opacity(0.6))
-                .overlay(Capsule(style: .continuous).strokeBorder(Color.white.opacity(0.8), lineWidth: 1))
+                .fill(SlotsColor.superficieAlta)
+                .overlay(Capsule(style: .continuous).strokeBorder(SlotsColor.separador, lineWidth: 1))
         )
     }
 
     private func circleButton(_ symbol: String, iconSize: CGFloat) -> some View {
         Image(systemName: symbol)
             .font(.system(size: iconSize, weight: .medium))
-            .foregroundStyle(SlotsColor.tinta)
+            .foregroundStyle(SlotsColor.textoPrincipal)
             .frame(width: SlotsRadius.controlAlto, height: SlotsRadius.controlAlto)
-            .background(Circle().fill(Color.black.opacity(0.07)))
+            .background(Circle().fill(SlotsColor.chip))
     }
 
     // MARK: Grilla
@@ -296,7 +296,7 @@ struct TutorialMockPanel: View {
             HStack {
                 Text(tr("Historial"))
                     .font(SlotsFont.tituloHistorial)
-                    .foregroundStyle(SlotsColor.tinta)
+                    .foregroundStyle(SlotsColor.textoPrincipal)
                 Spacer()
                 Text(tr("Arrastrá a un slot"))
                     .font(SlotsFont.etiqueta)
@@ -307,7 +307,7 @@ struct TutorialMockPanel: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(row.title)
                         .font(SettingsStyle.medium(14))
-                        .foregroundStyle(SlotsColor.tinta)
+                        .foregroundStyle(SlotsColor.textoPrincipal)
                         .lineLimit(2)
                     Text(row.detail)
                         .font(SettingsStyle.regular(12))
@@ -316,7 +316,7 @@ struct TutorialMockPanel: View {
                 .padding(.horizontal, 14)
                 .padding(.vertical, 10)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(RoundedRectangle(cornerRadius: HotSlotDesign.cardCornerRadius, style: .continuous).fill(Color.white.opacity(0.75)))
+                .background(RoundedRectangle(cornerRadius: HotSlotDesign.cardCornerRadius, style: .continuous).fill(SlotsColor.filaReposo))
             }
             Spacer(minLength: 0)
         }
@@ -333,9 +333,9 @@ struct TutorialMockPanel: View {
                 LibraryPillLabel(name: "Personal", count: 3, isActive: false)
                 Image(systemName: "plus")
                     .font(.system(size: 16, weight: .medium))
-                    .foregroundStyle(SlotsColor.tinta)
+                    .foregroundStyle(SlotsColor.textoPrincipal)
                     .frame(width: SlotsRadius.controlAlto, height: SlotsRadius.controlAlto)
-                    .background(Circle().fill(Color.white.opacity(0.85)))
+                    .background(Circle().fill(SlotsColor.superficieAlta))
             }
             .tutorialTarget(.pills)
             Spacer(minLength: 0)
@@ -379,18 +379,18 @@ struct TutorialContextMenu: View {
                     if item.1 { Image(systemName: "chevron.right").font(.system(size: 10, weight: .semibold)) }
                 }
                 .font(SettingsStyle.regular(13))
-                .foregroundStyle(index == 0 ? Color.white : SlotsColor.tinta)
+                .foregroundStyle(index == 0 ? Color.white : SlotsColor.textoPrincipal)
                 .padding(.horizontal, 10)
                 .frame(height: 28)
                 .background(RoundedRectangle(cornerRadius: 7, style: .continuous).fill(index == 0 ? SlotsColor.naranja : Color.clear))
             }
-            Rectangle().fill(SlotsColor.tinta.opacity(0.1)).frame(height: 1).padding(.vertical, 4)
+            Rectangle().fill(SlotsColor.separador).frame(height: 1).padding(.vertical, 4)
             HStack {
                 Text(tr("Vaciar slot"))
                 Spacer()
             }
             .font(SettingsStyle.regular(13))
-            .foregroundStyle(SlotsColor.tinta)
+            .foregroundStyle(SlotsColor.textoPrincipal)
             .padding(.horizontal, 10)
             .frame(height: 28)
         }
@@ -398,9 +398,9 @@ struct TutorialContextMenu: View {
         .frame(width: 236)
         .background(
             RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .fill(Color(slotsHex: 0xFAF8F5, opacity: 0.96))
+                .fill(Color.slotsDynamic(light: 0xFAF8F5, lightOpacity: 0.96, dark: 0x1E1C1A, darkOpacity: 0.96))
                 .shadow(color: Color(slotsHex: 0x28190A, opacity: 0.26), radius: 18, y: 14)
-                .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(SlotsColor.tinta.opacity(0.18), lineWidth: 0.5))
+                .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(SlotsColor.separador, lineWidth: 0.5))
         )
     }
 }
@@ -424,10 +424,10 @@ struct MockSlotCard: View {
                     Spacer(minLength: 8)
                     Text(slot.shortcut)
                         .font(SettingsStyle.medium(11))
-                        .foregroundStyle(slot.look == .paper ? SlotsColor.tinta : SlotsColor.tinta)
+                        .foregroundStyle(slot.look == .paper ? SlotsColor.textoSecundario : SlotsColor.chipTintaSobreColor)
                         .padding(.horizontal, 8)
                         .frame(height: HotSlotDesign.slotHeaderChipHeight)
-                        .background(Capsule(style: .continuous).fill(slot.look == .paper ? SlotsColor.arena.opacity(0.7) : Color.white.opacity(0.9)))
+                        .background(Capsule(style: .continuous).fill(slot.look == .paper ? SlotsColor.teclaFondo : SlotsColor.chipSobreColor))
                 }
                 if slot.look == .flyer {
                     VStack(alignment: .leading, spacing: 4) {
@@ -459,13 +459,13 @@ struct MockSlotCard: View {
         .clipShape(RoundedRectangle(cornerRadius: HotSlotDesign.cardCornerRadius, style: .continuous))
     }
 
-    private var primary: Color { slot.look == .paper ? SlotsColor.tinta : .white }
+    private var primary: Color { slot.look == .paper ? SlotsColor.textoPrincipal : .white }
     private var secondary: Color { slot.look == .paper ? SlotsColor.textoSecundario : .white.opacity(0.85) }
 
     @ViewBuilder private var background: some View {
         switch slot.look {
         case .paper:
-            Color.white
+            SlotsColor.piedra
         case .dark:
             SlotsColor.cardOscura
         case .flyer:
@@ -508,7 +508,7 @@ struct TutorialNotchDemo: View {
                 .opacity(dropped ? 0 : 1)
 
             ZStack(alignment: .top) {
-                shape.fill(Color(slotsHex: 0xF6F3EF, opacity: 0.94))
+                shape.fill(Color.slotsDynamic(light: 0xF6F3EF, lightOpacity: 0.94, dark: 0x262422, darkOpacity: 0.94))
                 VStack(alignment: .leading, spacing: NotchShelfMetrics.sectionGap) {
                     HStack(spacing: NotchShelfMetrics.gap) {
                         ForEach([3, 2, 4, 5], id: \.self) { index in
@@ -516,18 +516,18 @@ struct TutorialNotchDemo: View {
                                 .frame(width: NotchShelfMetrics.tileWidth, height: NotchShelfMetrics.tileHeight)
                         }
                         RoundedRectangle(cornerRadius: NotchShelfMetrics.tileCorner, style: .continuous)
-                            .strokeBorder(SlotsColor.tinta.opacity(0.25), style: StrokeStyle(lineWidth: 1.5, dash: [5, 4]))
-                            .overlay(Image(systemName: "plus").font(.system(size: 18, weight: .medium)).foregroundStyle(SlotsColor.tinta.opacity(0.5)))
+                            .strokeBorder(SlotsColor.bordeDiscontinuo, style: StrokeStyle(lineWidth: 1.5, dash: [5, 4]))
+                            .overlay(Image(systemName: "plus").font(.system(size: 18, weight: .medium)).foregroundStyle(SlotsColor.textoSecundario))
                             .frame(width: NotchShelfMetrics.tileWidth, height: NotchShelfMetrics.tileHeight)
                     }
                     HStack(spacing: SlotsSpace.s) {
                         ForEach([tr("Trabajo"), tr("Personal"), tr("Ideas")].indices, id: \.self) { i in
                             Text([tr("Trabajo"), tr("Personal"), tr("Ideas")][i])
                                 .font(SettingsStyle.medium(13))
-                                .foregroundStyle(i == 0 ? Color.white : SlotsColor.tinta)
+                                .foregroundStyle(i == 0 ? SlotsColor.accionTexto : SlotsColor.textoPrincipal)
                                 .padding(.horizontal, 14)
                                 .frame(height: SlotsRadius.controlAlto)
-                                .background(Capsule(style: .continuous).fill(i == 0 ? SlotsColor.tinta : Color.white))
+                                .background(Capsule(style: .continuous).fill(i == 0 ? SlotsColor.accionFondo : SlotsColor.superficieAlta))
                         }
                     }
                 }

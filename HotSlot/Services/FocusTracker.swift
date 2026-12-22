@@ -100,6 +100,11 @@ final class FocusTracker {
         guard let app else { return }
         if app.bundleIdentifier == Bundle.main.bundleIdentifier { return }
         lastFrontmostApp = app
+        // Con el panel abierto, si el usuario se mueve a otra app es una decisión explícita:
+        // al cerrar el panel nos quedamos ahí en vez de devolverlo a la app de antes.
+        if frozenPasteTarget != nil {
+            frozenPasteTarget = Self.isPasteable(app, excluding: Bundle.main.bundleIdentifier) ? app : nil
+        }
     }
 
     private static func isPasteable(_ app: NSRunningApplication, excluding ownBundle: String?) -> Bool {

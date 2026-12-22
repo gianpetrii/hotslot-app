@@ -3,12 +3,12 @@ import SwiftUI
 /// Componentes de la ventana de Ajustes (handoff de Dante, `05-flujos/ajustes`).
 /// Todas las pestañas se arman con estas piezas: no se inventan estilos por pestaña.
 enum SettingsStyle {
-    static let separador = Color(slotsHex: 0xEEEAE5)
-    static let borde = Color(slotsHex: 0xE6E1DB)
-    static let campo = Color(slotsHex: 0xF6F3EF)
-    static let apagado = Color(slotsHex: 0xDCD6CF)
+    static let separador = Color.slotsDynamic(light: 0xEEEAE5, dark: 0xFFFFFF, darkOpacity: 0.08)
+    static let borde = Color.slotsDynamic(light: 0xE6E1DB, dark: 0xFFFFFF, darkOpacity: 0.12)
+    static let campo = Color.slotsDynamic(light: 0xF6F3EF, dark: 0x201E1C)
+    static let apagado = Color.slotsDynamic(light: 0xDCD6CF, dark: 0x57534E)
     static let chevron = Color(slotsHex: 0x8C8781)
-    static let opciones = Color(slotsHex: 0xF1EDE8)
+    static let opciones = Color.slotsDynamic(light: 0xF1EDE8, dark: 0x3A3734)
 
     static func medium(_ size: CGFloat) -> Font { .custom("InterTight-Medium", size: size) }
     static func regular(_ size: CGFloat) -> Font { .custom("InterTight-Regular", size: size) }
@@ -23,7 +23,7 @@ struct SettingsTabTitle: View {
         Text(text)
             .font(SettingsStyle.medium(64))
             .tracking(-2.56)
-            .foregroundStyle(SlotsColor.tinta)
+            .foregroundStyle(SlotsColor.textoPrincipal)
             .lineLimit(1)
             // Alto de línea 0,92: el texto se queda en 64 pt y sobresale un poco, sin achicarse.
             .fixedSize()
@@ -77,7 +77,7 @@ struct SettingsCard<Content: View>: View {
         .padding(.vertical, 4)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(
-            RoundedRectangle(cornerRadius: 20, style: .continuous).fill(Color.white)
+            RoundedRectangle(cornerRadius: 20, style: .continuous).fill(SlotsColor.tarjeta)
         )
     }
 }
@@ -96,7 +96,7 @@ struct SettingsRow<Control: View>: View {
                 Text(title)
                     .font(SettingsStyle.medium(15))
                     .tracking(-0.15)
-                    .foregroundStyle(destructive ? SlotsColor.oxido : SlotsColor.tinta)
+                    .foregroundStyle(destructive ? SlotsColor.oxido : SlotsColor.textoPrincipal)
                     .fixedSize(horizontal: false, vertical: true)
                 if let detail {
                     Text(detail)
@@ -138,9 +138,9 @@ struct SettingsNote: View {
         HStack(alignment: .center, spacing: 12) {
             Image(systemName: "info")
                 .font(.system(size: 10, weight: .bold))
-                .foregroundStyle(.white)
+                .foregroundStyle(SlotsColor.accionTexto)
                 .frame(width: 22, height: 22)
-                .background(Circle().fill(SlotsColor.tinta))
+                .background(Circle().fill(SlotsColor.accionFondo))
             Text(text)
                 .font(SettingsStyle.regular(12))
                 .lineSpacing(2.5)
@@ -150,7 +150,7 @@ struct SettingsNote: View {
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(
-            RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Color.white.opacity(0.5))
+            RoundedRectangle(cornerRadius: 16, style: .continuous).fill(SlotsColor.notaFondo)
         )
     }
 }
@@ -169,7 +169,7 @@ struct SettingsSwitch: View {
                 Circle()
                     .fill(Color.white)
                     .frame(width: 20, height: 20)
-                    .shadow(color: SlotsColor.tinta.opacity(0.25), radius: 1.5, y: 1)
+                    .shadow(color: Color.black.opacity(0.25), radius: 1.5, y: 1)
                     .padding(2)
             }
             .frame(width: 40, height: 24)
@@ -196,14 +196,14 @@ struct SettingsOptions<Value: Hashable>: View {
                 } label: {
                     Text(option.title)
                         .font(SettingsStyle.medium(13))
-                        .foregroundStyle(active ? SlotsColor.tinta : SlotsColor.textoSecundario)
+                        .foregroundStyle(active ? SlotsColor.textoPrincipal : SlotsColor.textoSecundario)
                         .padding(.horizontal, 12)
                         .frame(height: 26)
                         .background {
                             if active {
                                 RoundedRectangle(cornerRadius: 9, style: .continuous)
-                                    .fill(Color.white)
-                                    .shadow(color: SlotsColor.tinta.opacity(0.12), radius: 1, y: 1)
+                                    .fill(SlotsColor.opcionActiva)
+                                    .shadow(color: Color.black.opacity(0.12), radius: 1, y: 1)
                             }
                         }
                         .contentShape(Rectangle())
@@ -230,7 +230,7 @@ struct SettingsPicker<Value: Hashable>: View {
             HStack(spacing: 8) {
                 Text(options.first { $0.value == selection }?.title ?? "")
                     .font(SettingsStyle.medium(13))
-                    .foregroundStyle(SlotsColor.tinta)
+                    .foregroundStyle(SlotsColor.textoPrincipal)
                 Image(systemName: "chevron.down")
                     .font(.system(size: 10, weight: .semibold))
                     .foregroundStyle(SlotsColor.textoSecundario)
@@ -257,7 +257,7 @@ struct SettingsTextField: View {
         TextField("", text: $text, prompt: Text(placeholder).foregroundStyle(SlotsColor.textoSecundario.opacity(0.6)))
             .textFieldStyle(.plain)
             .font(SettingsStyle.regular(13))
-            .foregroundStyle(SlotsColor.tinta)
+            .foregroundStyle(SlotsColor.textoPrincipal)
             .padding(.horizontal, 12)
             .frame(width: width, height: 34)
             .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(SettingsStyle.campo))
@@ -277,10 +277,10 @@ struct SettingsPillButton: View {
         Button(action: action) {
             Text(title)
                 .font(SettingsStyle.medium(13))
-                .foregroundStyle(kind == .primary ? Color.white : SlotsColor.tinta)
+                .foregroundStyle(kind == .primary ? SlotsColor.accionTexto : SlotsColor.textoPrincipal)
                 .padding(.horizontal, 14)
                 .frame(height: 32)
-                .background(Capsule(style: .continuous).fill(kind == .primary ? SlotsColor.tinta : SettingsStyle.opciones))
+                .background(Capsule(style: .continuous).fill(kind == .primary ? SlotsColor.accionFondo : SettingsStyle.opciones))
                 .contentShape(Capsule(style: .continuous))
         }
         .buttonStyle(.plain)
@@ -298,7 +298,7 @@ struct SettingsPermissionChip: View {
                 Circle().fill(SlotsColor.naranja).frame(width: 6, height: 6)
                 Text(tr("Concedido"))
                     .font(SettingsStyle.medium(13))
-                    .foregroundStyle(SlotsColor.tinta)
+                    .foregroundStyle(SlotsColor.textoPrincipal)
             }
             .padding(.horizontal, 12)
             .frame(height: 28)
@@ -307,10 +307,10 @@ struct SettingsPermissionChip: View {
             Button { action?() } label: {
                 Text(tr("Dar permiso"))
                     .font(SettingsStyle.medium(13))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(SlotsColor.accionTexto)
                     .padding(.horizontal, 14)
                     .frame(height: 28)
-                    .background(Capsule(style: .continuous).fill(SlotsColor.tinta))
+                    .background(Capsule(style: .continuous).fill(SlotsColor.accionFondo))
             }
             .buttonStyle(.plain)
         }
@@ -339,7 +339,7 @@ struct SettingsStepper: View {
             stepButton("minus") { value = max(range.lowerBound, value - step) }
             Text("\(value)")
                 .font(SettingsStyle.medium(13))
-                .foregroundStyle(SlotsColor.tinta)
+                .foregroundStyle(SlotsColor.textoPrincipal)
                 .frame(minWidth: 40)
                 .monospacedDigit()
             stepButton("plus") { value = min(range.upperBound, value + step) }
@@ -352,9 +352,9 @@ struct SettingsStepper: View {
         Button(action: action) {
             Image(systemName: symbol)
                 .font(.system(size: 11, weight: .semibold))
-                .foregroundStyle(SlotsColor.tinta)
+                .foregroundStyle(SlotsColor.textoPrincipal)
                 .frame(width: 30, height: 26)
-                .background(RoundedRectangle(cornerRadius: 9, style: .continuous).fill(Color.white))
+                .background(RoundedRectangle(cornerRadius: 9, style: .continuous).fill(SlotsColor.opcionActiva))
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

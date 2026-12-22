@@ -38,7 +38,7 @@ enum HotSlotDesign {
     static let slotHeaderChipHeight: CGFloat = 20
     static let slotHeaderChipMinWidth: CGFloat = 28
     /// Altura fija de la fila del título en cards (evita saltos al editar / lápiz).
-    static let slotTitleRowHeight: CGFloat = 46
+    static let slotTitleRowHeight: CGFloat = 54
     static let shortcutBadgeWidthRegular: CGFloat = 62
 
     static let titleEditAnimation = Animation.easeInOut(duration: 0.22)
@@ -141,7 +141,7 @@ struct PanelChrome<Content: View>: View {
         .frame(width: revealWidth, height: revealHeight, alignment: .topLeading)
         .clipShape(shape)
         .overlay {
-            shape.strokeBorder(Color.white.opacity(0.75), lineWidth: 1)
+            shape.strokeBorder(SlotsColor.bordeVidrio, lineWidth: 1)
         }
         .frame(width: HotSlotDesign.panelWidth, height: HotSlotDesign.panelHeight, alignment: .topLeading)
         .contentShape(shape)
@@ -173,5 +173,52 @@ struct PanelGlyphButton: View {
         .buttonStyle(.plain)
         .help(help ?? "")
         .onHover { isHovering = $0 }
+    }
+}
+
+// MARK: - Fila horizontal con bordes que se desvanecen
+
+/// `ScrollView` horizontal que, en vez de cortar el contenido de golpe, lo desvanece en el borde
+/// que tiene más contenido detrás. Si todo entra, o si estás pegado a un extremo, ese lado queda nítido.
+/// Lo usan la fila de bibliotecas del panel y la del notch.
+struct FadingHScroll<Content: View>: View {
+    var fade: CGFloat = 24
+    @ViewBuilder var content: () -> Content
+
+    @State private var contentFrame: CGRect = .zero
+    @State private var viewWidth: CGFloat = 0
+    private let space = "slots.fadingHScroll"
+
+    private var canScrollLeft: Bool { contentFrame.minX < -1 }
+    private var canScrollRight: Bool { viewWidth > 0 && contentFrame.maxX > viewWidth + 1 }
+
+    var body: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            content()
+                .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(space)) } action: { contentFrame = $0 }
+        }
+        .coordinateSpace(name: space)
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { viewWidth = $0 }
+        .mask {
+            HStack(spacing: 0) {
+                edge(visible: canScrollLeft, leading: true)
+                Rectangle().fill(Color.black)
+                edge(visible: canScrollRight, leading: false)
+            }
+            .animation(.easeOut(duration: 0.18), value: canScrollLeft)
+            .animation(.easeOut(duration: 0.18), value: canScrollRight)
+        }
+    }
+
+    @ViewBuilder
+    private func edge(visible: Bool, leading: Bool) -> some View {
+        LinearGradient(
+            colors: visible
+                ? (leading ? [.clear, .black] : [.black, .clear])
+                : [.black, .black],
+            startPoint: .leading,
+            endPoint: .trailing
+        )
+        .frame(width: fade)
     }
 }

@@ -49,7 +49,7 @@ struct HotkeysSettingsView: View {
             .padding(.bottom, 8)
         }
         .scrollIndicators(.hidden)
-        .foregroundStyle(SlotsColor.tinta)
+        .foregroundStyle(SlotsColor.textoPrincipal)
         .onAppear(perform: refreshIssues)
         .onReceive(
             NotificationCenter.default.publisher(

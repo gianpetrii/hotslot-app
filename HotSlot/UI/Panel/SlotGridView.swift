@@ -229,7 +229,7 @@ struct SlotGridView: View {
             let thumbHeight = max(28, metrics.viewport * metrics.viewport / metrics.content)
             let progress = min(max(metrics.offset / scrollable, 0), 1)
             Capsule()
-                .fill(SlotsColor.tinta.opacity(0.28))
+                .fill(SlotsColor.textoPrincipal.opacity(0.28))
                 .frame(width: 5, height: thumbHeight)
                 .offset(y: progress * (metrics.viewport - thumbHeight))
                 // Centrada en el hueco entre la grilla y el historial (el recorte llega `shadowSide` más allá).
@@ -267,12 +267,12 @@ struct SlotGridView: View {
 
     private var noShortcutDivider: some View {
         HStack(spacing: 12) {
-            Rectangle().fill(SlotsColor.tinta.opacity(0.14)).frame(height: 1)
+            Rectangle().fill(SlotsColor.separador).frame(height: 1)
             Text(tr("Sin atajo de fábrica · asignale uno desde la card o arrastralo arriba de esta línea"))
                 .font(.system(size: 12))
                 .foregroundStyle(SlotsColor.textoSecundario)
                 .fixedSize()
-            Rectangle().fill(SlotsColor.tinta.opacity(0.14)).frame(height: 1)
+            Rectangle().fill(SlotsColor.separador).frame(height: 1)
         }
         .frame(height: 24)
     }
@@ -634,11 +634,12 @@ private struct SlotCardView: View {
 
     /// Misma pastilla para la cruz y el atajo. Sobre fondos oscuros o imagen va clara; sobre cards claras, arena.
     private var headerChipPlate: Color {
-        prefersLightContent ? Color.white.opacity(0.9) : SlotsColor.teclaFondo
+        if prefersLightContent { return SlotsColor.chipSobreColor }
+        return usesThemeSurface ? SlotsColor.teclaFondo : SlotsColor.chipSobreArena
     }
 
     private var headerChipInk: Color {
-        SlotsColor.textoSecundario
+        prefersLightContent || !usesThemeSurface ? SlotsColor.chipTintaSobreColor : SlotsColor.textoSecundario
     }
 
     private func confirmCopy() {
@@ -689,6 +690,8 @@ private struct SlotCardView: View {
                         .font(SlotsFont.tituloCard)
                         .foregroundStyle(titleColor)
                         .lineLimit(2)
+                        // Nombres largos: se achican hasta caber en dos líneas antes de cortarse con «…».
+                        .minimumScaleFactor(0.68)
                         .multilineTextAlignment(.leading)
                         .modifier(SlotReadableText(onDark: prefersLightContent))
                         .transition(.opacity)
@@ -708,7 +711,7 @@ private struct SlotCardView: View {
         }
         Menu(tr("Color de fondo")) {
             Button { onSetBackground(nil) } label: {
-                Label { Text(tr("Predeterminado (Piedra)")) } icon: { Image(nsImage: Self.colorDot(0xE6E3DE)) }
+                Label { Text(tr("Predeterminado (Piedra)")) } icon: { Image(nsImage: Self.colorDot(NSApp.effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua ? 0x4A453F : 0xE6E3DE)) }
             }
             Button { onSetBackground(SlotsPalette.brandGradientAsset) } label: {
                 Label { Text(tr("Degradé naranja (marca)")) } icon: { Image(nsImage: Self.colorDot(0xE2501D)) }
@@ -801,21 +804,28 @@ private struct SlotCardView: View {
         if discards { onDiscardNew() }
     }
 
+    /// La card usa el fondo del tema (vacía o sin color elegido): el texto sigue al tema.
+    /// Con color elegido por la persona el texto es fijo, porque ese color no cambia.
+    private var usesThemeSurface: Bool {
+        !hasContent || backgroundHex == nil
+    }
+
     private var bodyTextColor: Color {
-        prefersLightContent ? .white : SlotsColor.tinta
+        if prefersLightContent { return .white }
+        return usesThemeSurface ? SlotsColor.textoPrincipal : SlotsColor.tinta
     }
 
     private var metaForeground: Color {
         if prefersLightContent { return Color.white.opacity(0.85) }
-        return SlotsColor.textoSecundario
+        return usesThemeSurface ? SlotsColor.textoSecundario : SlotsColor.tintaSecundaria
     }
 
     private var titleColor: Color {
         if prefersLightContent { return .white }
         if !hasContent {
-            return slot.index == 5 ? SlotsColor.textoSecundario : SlotsColor.tinta
+            return slot.index == 5 ? SlotsColor.textoSecundario : SlotsColor.textoPrincipal
         }
-        return SlotsColor.tinta
+        return usesThemeSurface ? SlotsColor.textoPrincipal : SlotsColor.tinta
     }
 
     private var emptyHintColor: Color {
@@ -961,7 +971,7 @@ private struct SlotCardView: View {
 
     /// El relleno sólido interpola. Degradé e imagen se funden encima.
     private var chromeFill: Color {
-        if !hasContent { return Color.white.opacity(0.28) }
+        if !hasContent { return SlotsColor.slotVacio }
         if let custom = SlotsPalette.color(hexString: backgroundHex) { return custom }
         if isDarkCard { return SlotsColor.cardOscura }
         return SlotsColor.piedra
@@ -1002,9 +1012,14 @@ private struct SlotCardView: View {
 
             RoundedRectangle(cornerRadius: HotSlotDesign.cardCornerRadius, style: .continuous)
                 .strokeBorder(
-                    hasContent ? Color.clear : (isNewlyCreated ? SlotsColor.naranja : Color.black.opacity(0.22)),
+                    hasContent ? Color.clear : (isNewlyCreated ? SlotsColor.naranja : SlotsColor.bordeDiscontinuo),
                     style: StrokeStyle(lineWidth: 1.5, dash: [7, 5])
                 )
+
+            if hasContent, prefersLightContent, !isImageContent, !SlotsPalette.isBrandGradient(backgroundHex) {
+                RoundedRectangle(cornerRadius: HotSlotDesign.cardCornerRadius, style: .continuous)
+                    .strokeBorder(SlotsColor.bordeCardOscura, lineWidth: 1)
+            }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .clipped()
@@ -1034,14 +1049,14 @@ private struct NewSlotCardView: View {
                 HStack(alignment: .top) {
                     Image(systemName: "plus")
                         .font(.system(size: 16, weight: .semibold))
-                        .foregroundStyle(isHovering && !isDropTarget ? Color.white : SlotsColor.tinta)
+                        .foregroundStyle(isHovering && !isDropTarget ? SlotsColor.pillActivaTexto : SlotsColor.textoPrincipal)
                         .frame(width: 40, height: 40)
                         .background {
-                            Circle().fill(isHovering && !isDropTarget ? SlotsColor.tinta : Color.clear)
+                            Circle().fill(isHovering && !isDropTarget ? SlotsColor.pillActivaFondo : Color.clear)
                         }
                         .overlay {
                             Circle().strokeBorder(
-                                SlotsColor.tinta.opacity(isHovering || isDropTarget ? 0 : 0.3), lineWidth: 1.5
+                                SlotsColor.textoPrincipal.opacity(isHovering || isDropTarget ? 0 : 0.3), lineWidth: 1.5
                             )
                         }
                     Spacer(minLength: 0)
@@ -1057,7 +1072,7 @@ private struct NewSlotCardView: View {
                 Spacer(minLength: 0)
                 Text(isDropTarget ? tr("Soltá para crear el slot") : tr("Nuevo slot"))
                     .font(SlotsFont.tituloCard)
-                    .foregroundStyle(isDropTarget ? SlotsColor.naranja : SlotsColor.tinta)
+                    .foregroundStyle(isDropTarget ? SlotsColor.acento : SlotsColor.textoPrincipal)
                     .lineLimit(2)
                 if !isDropTarget {
                     Text(tr("Clic, ⌘N o arrastrá algo del historial"))
@@ -1070,12 +1085,12 @@ private struct NewSlotCardView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             .background {
                 RoundedRectangle(cornerRadius: HotSlotDesign.cardCornerRadius, style: .continuous)
-                    .fill(isDropTarget ? SlotsColor.naranja.opacity(0.10) : Color.white.opacity(isHovering ? 0.6 : 0.28))
+                    .fill(isDropTarget ? SlotsColor.naranja.opacity(0.10) : isHovering ? SlotsColor.slotVacioHover : SlotsColor.slotVacio)
             }
             .overlay {
                 RoundedRectangle(cornerRadius: HotSlotDesign.cardCornerRadius, style: .continuous)
                     .strokeBorder(
-                        isDropTarget ? SlotsColor.naranja : SlotsColor.tinta.opacity(isHovering ? 0.5 : 0.24),
+                        isDropTarget ? SlotsColor.naranja : SlotsColor.textoPrincipal.opacity(isHovering ? 0.5 : 0.24),
                         style: StrokeStyle(lineWidth: isDropTarget ? 2 : 1.5, dash: [7, 5])
                     )
             }

@@ -28,8 +28,12 @@ struct ShortcutRecorderPopoverLayout<Content: View>: View {
         .padding(.vertical, SlotsSpace.s)
         .background {
             RoundedRectangle(cornerRadius: SlotsRadius.card, style: .continuous)
-                .fill(SlotsColor.papel)
-                .shadow(color: .black.opacity(0.1), radius: 12, y: 6)
+                .fill(SlotsColor.tarjeta)
+                .overlay {
+                    RoundedRectangle(cornerRadius: SlotsRadius.card, style: .continuous)
+                        .strokeBorder(SlotsColor.bordeVidrio, lineWidth: 1)
+                }
+                .shadow(color: SlotsColor.sombra, radius: 12, y: 6)
         }
     }
 }
@@ -49,12 +53,7 @@ struct ShortcutRecorderRow: View {
             KeyboardShortcuts.Recorder(for: name)
                 .frame(width: HotSlotDesign.shortcutBadgeWidthRegular + 36, alignment: .trailing)
                 .frame(minHeight: 28)
-                .padding(.horizontal, SlotsSpace.s)
                 .padding(.vertical, 3)
-                .background {
-                    RoundedRectangle(cornerRadius: SlotsRadius.chip, style: .continuous)
-                        .fill(SlotsColor.teclaFondo)
-                }
         }
         .frame(maxWidth: .infinity, minHeight: 36, alignment: .leading)
     }

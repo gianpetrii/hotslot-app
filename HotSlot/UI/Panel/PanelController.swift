@@ -8,6 +8,7 @@ final class PanelController: NSWindowController, NSWindowDelegate {
     private let backdrop = BackdropController()
     private var keyMonitor: Any?
     private var mouseMonitor: Any?
+    private var appSwitchObserver: NSObjectProtocol?
     private var isAnimating = false
     private var openGeneration = 0
     private var targetFrame: NSRect = .zero
@@ -56,6 +57,21 @@ final class PanelController: NSWindowController, NSWindowDelegate {
         panel.delegate = self
 
         setupKeyMonitor()
+
+        // Si el usuario se pasa a otra app (⌘Tab, Dock…) con el panel abierto, se cierra sin robarle el foco.
+        appSwitchObserver = NSWorkspace.shared.notificationCenter.addObserver(
+            forName: NSWorkspace.didActivateApplicationNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] notification in
+            MainActor.assumeIsolated {
+                guard let self, self.isVisible, !self.isAnimating,
+                      !self.appState.isSettingsWindowVisible,
+                      let app = notification.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication,
+                      app.bundleIdentifier != Bundle.main.bundleIdentifier else { return }
+                self.hide(animated: true, returningTo: nil)
+            }
+        }
         setupMouseMonitor()
     }
 
