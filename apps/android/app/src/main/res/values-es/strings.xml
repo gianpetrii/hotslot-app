@@ -104,4 +104,9 @@
     <string name="onb2_body">Android no deja que una app mire el portapapeles. Agregá el mosaico «Guardar en un slot» a tus ajustes rápidos, o usá Compartir → Slots desde cualquier app.</string>
     <string name="onb3_title">Abrí Slots más rápido</string>
     <string name="onb3_body">Agregá el widget de Slots a tu pantalla de inicio y tocá un slot para copiarlo sin abrir la app.</string>
+    <string name="appearance">Apariencia</string>
+    <string name="appearance_help">Automático sigue al modo de tu teléfono.</string>
+    <string name="appearance_auto">Automático</string>
+    <string name="appearance_light">Claro</string>
+    <string name="appearance_dark">Oscuro</string>
 </resources>

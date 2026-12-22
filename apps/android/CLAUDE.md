@@ -17,4 +17,5 @@ Desde `apps/android/`:
 - **Datos:** local (Room), sin sync en v1. Mismo modelo que iPhone: bibliotecas, slots ilimitados por biblioteca (mínimo 5; los 5 primeros solo se vacían, los vacíos de más se pueden quitar), de texto, imagen o archivo, reordenables arrastrando en modo Editar; historial con límite 10–200.
 - **Licencia:** contrato en `shared/api/license.md`. `hardwareId` = SHA-256 de `slots-hw-v1:` + `ANDROID_ID`.
 - **Colores:** `shared/design/tokens.json` → `ui/theme/SlotsTheme.kt`.
+- **Tema:** claro / oscuro / automático (`shared/design/dark-theme.md`). En pantallas no se escribe blanco ni negro a mano salvo sobre colores propios de un slot o imágenes.
 - **Textos:** español como fuente, inglés por idioma del sistema (`values/` en inglés, `values-es/`).

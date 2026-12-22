@@ -70,7 +70,7 @@ class GuardarActivity : ComponentActivity() {
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             ui.slots.forEach { slot ->
                                 Column(
-                                    Modifier.fillMaxWidth().background(Color.White, RoundedCornerShape(SlotsRadio.Card.dp))
+                                    Modifier.fillMaxWidth().background(SlotsColor.Tarjeta, RoundedCornerShape(SlotsRadio.Card.dp))
                                         .clickable {
                                             vm.ponerContenido(slot, Contenido.Texto(t)) {
                                                 Toast.makeText(this@GuardarActivity, getString(R.string.saved_in, slot.orden), Toast.LENGTH_SHORT).show()
@@ -79,7 +79,7 @@ class GuardarActivity : ComponentActivity() {
                                         }.padding(16.dp),
                                 ) {
                                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                                        Text("${slot.orden}", style = slotsText(17f), color = SlotsColor.Naranja)
+                                        Text("${slot.orden}", style = slotsText(17f), color = SlotsColor.Acento)
                                         Column {
                                             Text(TextosTarjeta.titulo(this@GuardarActivity, slot), style = slotsText(16f))
                                             Text(

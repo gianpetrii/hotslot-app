@@ -125,7 +125,7 @@ fun HojaSlot(vm: SlotsViewModel, slot: Slot?, prefill: String?, usarPortapapeles
                         val activa = e == entrada
                         Column(
                             Modifier.weight(1f).height(96.dp)
-                                .background(if (activa) SlotsColor.Naranja else Color.White, RoundedCornerShape(SlotsRadio.Card.dp))
+                                .background(if (activa) SlotsColor.Naranja else SlotsColor.Tarjeta, RoundedCornerShape(SlotsRadio.Card.dp))
                                 .clickable {
                                     entrada = e
                                     if (e == Entrada.IMAGEN && adjunto !is Contenido.Imagen) { adjunto = null; fotos.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
@@ -133,8 +133,8 @@ fun HojaSlot(vm: SlotsViewModel, slot: Slot?, prefill: String?, usarPortapapeles
                                 },
                             horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
                         ) {
-                            Icon(e.icono, null, Modifier.size(24.dp), tint = if (activa) Color.White else SlotsColor.Tinta)
-                            Text(stringResource(e.etiqueta), style = slotsText(15f), color = if (activa) Color.White else SlotsColor.Tinta, modifier = Modifier.padding(top = 8.dp))
+                            Icon(e.icono, null, Modifier.size(24.dp), tint = if (activa) Color.White else SlotsColor.TextoPrincipal)
+                            Text(stringResource(e.etiqueta), style = slotsText(15f), color = if (activa) Color.White else SlotsColor.TextoPrincipal, modifier = Modifier.padding(top = 8.dp))
                         }
                     }
                 }
@@ -153,10 +153,10 @@ fun HojaSlot(vm: SlotsViewModel, slot: Slot?, prefill: String?, usarPortapapeles
                     EtiquetaCampo(stringResource(R.string.field_background))
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         listOf<String?>(null, "#111111", "#E2501D", "#E7DED2", FONDO_DEGRADE).forEach { f ->
-                            val color = when (f) { null -> Color.White; FONDO_DEGRADE -> SlotsColor.NaranjaClaro; else -> Color(0xFF000000 or f.removePrefix("#").toLong(16)) }
+                            val color = when (f) { null -> SlotsColor.TarjetaSlot; FONDO_DEGRADE -> SlotsColor.NaranjaClaro; else -> Color(0xFF000000 or f.removePrefix("#").toLong(16)) }
                             Box(
                                 Modifier.size(40.dp).background(color, CircleShape)
-                                    .border(if (fondo == f) 2.dp else 1.dp, if (fondo == f) SlotsColor.Tinta else SlotsColor.BordePunteado, CircleShape)
+                                    .border(if (fondo == f) 2.dp else 1.dp, if (fondo == f) SlotsColor.TextoPrincipal else SlotsColor.BordePunteado, CircleShape)
                                     .clickable { fondo = f },
                             )
                         }
@@ -188,11 +188,11 @@ private fun TarjetaAdjunto(adjunto: Contenido?, esImagen: Boolean, alElegir: () 
         else -> stringResource(if (esImagen) R.string.pick_image else R.string.pick_file)
     }
     Row(
-        Modifier.fillMaxWidth().height(140.dp).background(Color.White, RoundedCornerShape(SlotsRadio.Card.dp)).clickable(onClick = alElegir).padding(16.dp),
+        Modifier.fillMaxWidth().height(140.dp).background(SlotsColor.Tarjeta, RoundedCornerShape(SlotsRadio.Card.dp)).clickable(onClick = alElegir).padding(16.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween,
     ) {
-        Text(detalle, style = slotsText(17f), color = if (adjunto == null) SlotsColor.TextoSecundario else SlotsColor.Tinta, modifier = Modifier.weight(1f))
-        Text(stringResource(if (adjunto == null) R.string.pick else R.string.change), style = slotsText(13f), color = SlotsColor.Naranja)
+        Text(detalle, style = slotsText(17f), color = if (adjunto == null) SlotsColor.TextoSecundario else SlotsColor.TextoPrincipal, modifier = Modifier.weight(1f))
+        Text(stringResource(if (adjunto == null) R.string.pick else R.string.change), style = slotsText(13f), color = SlotsColor.Acento)
     }
     @Suppress("UNUSED_VARIABLE") val ctx = contexto
 }

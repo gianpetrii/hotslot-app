@@ -87,8 +87,13 @@ fun TarjetaSlot(
     val fondoHex = hexColor ?: slot.fondo
     val esImagen = slot.tipo == TipoSlot.IMAGEN && !vacia
     val claro = esImagen || fondoHex == FONDO_DEGRADE || TextosTarjeta.esOscuro(fondoHex)
-    val primario = if (claro) Color.White else SlotsColor.Tinta
-    val secundario = if (esImagen) Color.White else if (claro) Color.White.copy(alpha = 0.72f) else SlotsColor.TextoSecundario
+    // Sin color propio: usa el fondo predeterminado, que cambia con el tema (igual que iOS).
+    val predeterminada = !esImagen && fondoHex != FONDO_DEGRADE && colorDe(fondoHex) == null
+    val primario = if (claro) Color.White else if (predeterminada) SlotsColor.TextoPrincipal else SlotsColor.Tinta
+    val secundario = if (esImagen) Color.White else if (claro) Color.White.copy(alpha = 0.72f)
+    else if (predeterminada) SlotsColor.TextoSecundario else SlotsColor.TintaSecundaria
+    // Cruz de editar: pastilla clara sobre colores propios, del tema sobre el resto.
+    val sobreColor = claro || (!vacia && !predeterminada)
     val forma = RoundedCornerShape(SlotsRadio.Card.dp)
 
     Box(
@@ -96,6 +101,7 @@ fun TarjetaSlot(
             .then(if (copiada) Modifier.shadow(15.dp, forma, ambientColor = Color(0xFFE2470F), spotColor = Color(0xFFE2470F)) else Modifier)
             .clip(forma)
             .then(if (vacia) Modifier.bordePunteado(SlotsRadio.Card.dp, trazo = 5f, hueco = 4f) else Modifier)
+            .then(if (!vacia && !esImagen && TextosTarjeta.esOscuro(fondoHex)) Modifier.border(1.dp, SlotsColor.BordeCardOscura, forma) else Modifier)
             .clickable(interactionSource = fuente, indication = null, onClick = alTocar),
     ) {
         // Fondo
@@ -117,7 +123,7 @@ fun TarjetaSlot(
                 )
             }
             fondoHex == FONDO_DEGRADE -> Image(painterResource(R.drawable.degrade_naranja), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-            else -> Box(Modifier.fillMaxSize().background(colorDe(fondoHex) ?: Color.White))
+            else -> Box(Modifier.fillMaxSize().background(colorDe(fondoHex) ?: SlotsColor.TarjetaSlot))
         }
 
         Column(Modifier.fillMaxSize().padding(16.dp)) {
@@ -125,10 +131,10 @@ fun TarjetaSlot(
                 if (editando && !copiada && (!vacia || puedeVaciar)) {
                     Box(
                         Modifier.size(28.dp).clip(RoundedCornerShape(9.dp))
-                            .background(if (claro) Color.White.copy(alpha = 0.9f) else SlotsColor.BotonSecundario)
+                            .background(if (sobreColor) Color.White.copy(alpha = 0.9f) else SlotsColor.BotonSecundario)
                             .clickable(onClick = alVaciar),
                         contentAlignment = Alignment.Center,
-                    ) { Icon(Icons.Outlined.Close, stringResource(if (vacia) R.string.slot_remove else R.string.slot_clear), Modifier.size(14.dp), tint = SlotsColor.Tinta) }
+                    ) { Icon(Icons.Outlined.Close, stringResource(if (vacia) R.string.slot_remove else R.string.slot_clear), Modifier.size(14.dp), tint = if (sobreColor) SlotsColor.Tinta else SlotsColor.TextoPrincipal) }
                 }
                 // En modo Editar no se repite el tipo y el detalle: ya se ven en la vista normal.
                 if (!editando) {

@@ -104,4 +104,9 @@
     <string name="onb2_body">Android doesn’t let apps watch the clipboard. Add the “Save to a slot” tile to your quick settings, or use Share → Slots from any app.</string>
     <string name="onb3_title">Open Slots faster</string>
     <string name="onb3_body">Add the Slots widget to your home screen and tap a slot to copy it without opening the app.</string>
+    <string name="appearance">Appearance</string>
+    <string name="appearance_help">Automatic follows your phone.</string>
+    <string name="appearance_auto">Automatic</string>
+    <string name="appearance_light">Light</string>
+    <string name="appearance_dark">Dark</string>
 </resources>

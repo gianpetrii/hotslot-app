@@ -1,5 +1,6 @@
 package app.getslots.ui.slots
 
+import androidx.compose.foundation.border
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -183,12 +184,12 @@ fun SlotsScreen(vm: SlotsViewModel = viewModel()) {
             AnimatedVisibility(deshacer != null, enter = fadeIn() + slideInVertically { it }, exit = fadeOut() + slideOutVertically { it }) {
                 deshacer?.let { (slot, texto) ->
                     Row(
-                        Modifier.padding(horizontal = 16.dp).fillMaxWidth().height(48.dp).background(SlotsColor.Tinta, CircleShape).padding(start = 20.dp, end = 6.dp),
+                        Modifier.padding(horizontal = 16.dp).fillMaxWidth().height(48.dp).background(SlotsColor.AccionFondo, CircleShape).padding(start = 20.dp, end = 6.dp),
                         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween,
                     ) {
-                        Text(texto, style = slotsText(14f), color = Color.White)
-                        Box(Modifier.height(36.dp).background(Color.White.copy(alpha = 0.14f), CircleShape).clickable { vm.deshacer(slot); deshacer = null }.padding(horizontal = 16.dp), contentAlignment = Alignment.Center) {
-                            Text(stringResource(R.string.undo), style = slotsText(14f), color = SlotsColor.NaranjaClaro)
+                        Text(texto, style = slotsText(14f), color = SlotsColor.AccionTexto)
+                        Box(Modifier.height(36.dp).background(SlotsColor.AccionTexto.copy(alpha = 0.14f), CircleShape).clickable { vm.deshacer(slot); deshacer = null }.padding(horizontal = 16.dp), contentAlignment = Alignment.Center) {
+                            Text(stringResource(R.string.undo), style = slotsText(14f), color = SlotsColor.Naranja)
                         }
                     }
                 }
@@ -241,7 +242,7 @@ private fun Cabecera(
         if (editando) BotonRedondo(Icons.Outlined.Settings, stringResource(R.string.tab_settings), alAjustes)
         BotonRedondo(
             Icons.Outlined.Add, stringResource(R.string.slot_new), alNuevo,
-            fondo = if (editando) SlotsColor.BotonSecundario else SlotsColor.Tinta, tinte = if (editando) SlotsColor.Tinta else Color.White,
+            fondo = if (editando) SlotsColor.BotonSecundario else SlotsColor.AccionFondo, tinte = if (editando) SlotsColor.TextoPrincipal else SlotsColor.AccionTexto,
         )
         if (editando) BotonPildora(stringResource(R.string.done), alListo)
         else BotonRedondo(Icons.Outlined.Edit, stringResource(R.string.edit), alEditar)
@@ -281,12 +282,12 @@ private fun BibliotecaVacia(nombre: String?, hayPortapapeles: Boolean, alUsarPor
         }
         if (hayPortapapeles) {
             Column(
-                Modifier.fillMaxWidth().background(SlotsColor.Tinta, RoundedCornerShape(SlotsRadio.Card.dp)).clickable(onClick = alUsarPortapapeles).padding(16.dp),
+                Modifier.fillMaxWidth().background(SlotsColor.CardOscura, RoundedCornerShape(SlotsRadio.Card.dp)).border(1.dp, SlotsColor.BordeCardOscura, RoundedCornerShape(SlotsRadio.Card.dp)).clickable(onClick = alUsarPortapapeles).padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     Text(stringResource(R.string.in_clipboard), style = slotsText(13f), color = SlotsColor.TextoSobreOscuro)
-                    Text(stringResource(R.string.save_as_slot), style = slotsText(13f), color = SlotsColor.NaranjaClaro)
+                    Text(stringResource(R.string.save_as_slot), style = slotsText(13f), color = SlotsColor.Naranja)
                 }
                 Text(stringResource(R.string.something_copied), style = slotsText(22f, tracking = -0.02f, lineHeight = 1.1f), color = Color.White)
             }

@@ -24,16 +24,28 @@ import androidx.glance.layout.padding
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
-import androidx.glance.unit.ColorProvider
+import androidx.glance.color.ColorProvider
+import app.getslots.ui.theme.Apariencia
+import app.getslots.ui.theme.PreferenciaApariencia
 import app.getslots.R
 import app.getslots.SlotsApplication
 import app.getslots.data.Slot
 
-private val Blanco = Color(0xFFFFFFFF)
-private val Arena = Color(0xFFE7DED2)
-private val Papel = Color(0xFFF2F2F0)
-private val Tinta = Color(0xFF111111)
-private val Gris = Color(0xFF5E5A56)
+/** Colores del widget: siguen al sistema, o el tema elegido en Ajustes. */
+private class Paleta(context: Context) {
+    private val modo = PreferenciaApariencia.leer(context)
+    private fun rol(claro: Long, oscuro: Long) = when (modo) {
+        Apariencia.AUTOMATICO -> ColorProvider(day = Color(claro), night = Color(oscuro))
+        Apariencia.CLARO -> ColorProvider(day = Color(claro), night = Color(claro))
+        Apariencia.OSCURO -> ColorProvider(day = Color(oscuro), night = Color(oscuro))
+    }
+    val tarjeta = rol(0xFFFFFFFF, 0xFF4A453F)
+    val vacia = rol(0xFFE7DED2, 0xFF2A2420)
+    val fondo = rol(0xFFF2F2F0, 0xFF0F0E0D)
+    val texto = rol(0xFF111111, 0xFFF2F2F0)
+    val secundario = rol(0xFF5E5A56, 0xFFC9C4BD)
+}
+
 private val SlotId = ActionParameters.Key<String>("slotId")
 
 /** Widget con los slots de la biblioteca activa: tocar uno lo copia. */
@@ -43,25 +55,26 @@ class SlotsWidget : GlanceAppWidget() {
         val slots = repo.slotsActivos()
         val vacio = context.getString(R.string.slot_empty)
         provideContent {
-            Column(GlanceModifier.fillMaxSize().background(Papel).padding(8.dp).cornerRadius(28.dp)) {
-                slots.forEach { s -> FilaSlot(s, vacio, context) }
+            val paleta = Paleta(context)
+            Column(GlanceModifier.fillMaxSize().background(paleta.fondo).padding(8.dp).cornerRadius(28.dp)) {
+                slots.forEach { s -> FilaSlot(s, vacio, context, paleta) }
             }
         }
     }
 }
 
 @androidx.compose.runtime.Composable
-private fun FilaSlot(s: Slot, vacio: String, context: Context) {
+private fun FilaSlot(s: Slot, vacio: String, context: Context, paleta: Paleta) {
     val titulo = s.titulo.ifBlank { context.getString(R.string.slot_number, s.orden) }
     Column(
         GlanceModifier.fillMaxWidth().padding(vertical = 3.dp)
             .clickable(actionRunCallback<CopiarSlotAction>(actionParametersOf(SlotId to s.id))),
     ) {
-        Column(GlanceModifier.fillMaxWidth().background(if (s.vacio) Arena else Blanco).cornerRadius(16.dp).padding(horizontal = 12.dp, vertical = 7.dp)) {
-            Text(titulo, style = TextStyle(color = ColorProvider(Tinta), fontSize = 15.sp, fontWeight = FontWeight.Medium), maxLines = 1)
+        Column(GlanceModifier.fillMaxWidth().background(if (s.vacio) paleta.vacia else paleta.tarjeta).cornerRadius(16.dp).padding(horizontal = 12.dp, vertical = 7.dp)) {
+            Text(titulo, style = TextStyle(color = paleta.texto, fontSize = 15.sp, fontWeight = FontWeight.Medium), maxLines = 1)
             Text(
                 if (s.vacio) vacio else (s.contenido ?: s.nombreArchivo ?: "").replace('\n', ' '),
-                style = TextStyle(color = ColorProvider(Gris), fontSize = 11.sp), maxLines = 1,
+                style = TextStyle(color = paleta.secundario, fontSize = 11.sp), maxLines = 1,
             )
         }
     }

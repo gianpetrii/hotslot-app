@@ -1,6 +1,10 @@
 package app.getslots
 
 import android.os.Bundle
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.Surface
+import androidx.compose.ui.Modifier
+import app.getslots.ui.theme.SlotsColor
 import androidx.activity.ComponentActivity
 import app.getslots.data.Muestra
 import kotlinx.coroutines.launch
@@ -18,6 +22,13 @@ class MainActivity : ComponentActivity() {
             val app = application as SlotsApplication
             kotlinx.coroutines.MainScope().launch { app.repositorio.asegurarBibliotecaInicial("Mis slots"); app.repositorio.slotsActivos().isEmpty(); Muestra.cargar(this@MainActivity, app.repositorio) }
         }
-        setContent { SlotsTheme { app.getslots.ui.PuertaDeBienvenida { PuertaDeLicencia { SlotsScreen() } } } }
+        setContent {
+            SlotsTheme {
+                // Fondo del tema elegido, aunque difiera del modo del teléfono.
+                Surface(Modifier.fillMaxSize(), color = SlotsColor.Papel) {
+                    app.getslots.ui.PuertaDeBienvenida { PuertaDeLicencia { SlotsScreen() } }
+                }
+            }
+        }
     }
 }

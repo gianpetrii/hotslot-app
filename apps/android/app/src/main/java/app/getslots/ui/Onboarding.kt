@@ -72,7 +72,7 @@ private fun Bienvenida(alTerminar: () -> Unit) {
 
 @Composable
 private fun MiniTarjeta(tipo: String, detalle: String, titulo: String, fondo: Color, oscuro: Boolean, modifier: Modifier = Modifier) {
-    val texto = if (oscuro) Color.White else SlotsColor.Tinta
+    val texto = if (oscuro) Color.White else SlotsColor.TextoPrincipal
     val suave = if (oscuro) SlotsColor.TextoSobreOscuro else SlotsColor.TextoSecundario
     Column(modifier.height(120.dp).background(fondo, RoundedCornerShape(20.dp)).padding(14.dp), verticalArrangement = Arrangement.SpaceBetween) {
         Text("$tipo\n$detalle", style = slotsText(12f, medium = false, lineHeight = 1.2f), color = suave)
@@ -85,12 +85,12 @@ private fun MiniTarjeta(tipo: String, detalle: String, titulo: String, fondo: Co
 private fun Ilustracion() {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            MiniTarjeta(stringResource(R.string.kind_link), "behance.net", stringResource(R.string.copied), Color.White, false, Modifier.weight(1f))
+            MiniTarjeta(stringResource(R.string.kind_link), "behance.net", stringResource(R.string.copied), SlotsColor.TarjetaSlot, false, Modifier.weight(1f))
             MiniTarjeta(stringResource(R.string.kind_text), androidx.compose.ui.res.pluralStringResource(R.plurals.words, 8, 8), "Gracias por escribir", SlotsColor.CardOscura, true, Modifier.weight(1f))
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             MiniTarjeta(stringResource(R.string.kind_color), "#E2501D", "Naranja de marca", SlotsColor.Naranja, true, Modifier.weight(1f))
-            MiniTarjeta(stringResource(R.string.kind_file), "PDF · 212 KB", "Contrato.pdf", Color.White, false, Modifier.weight(1f))
+            MiniTarjeta(stringResource(R.string.kind_file), "PDF · 212 KB", "Contrato.pdf", SlotsColor.TarjetaSlot, false, Modifier.weight(1f))
         }
     }
 }

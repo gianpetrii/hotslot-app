@@ -60,19 +60,19 @@ fun BarraBibliotecas(
                 var menu by remember { mutableStateOf(false) }
                 Box {
                     Row(
-                        Modifier.height(48.dp).background(if (activa) SlotsColor.Tinta else Color.White, CircleShape)
+                        Modifier.height(48.dp).background(if (activa) SlotsColor.PillActivaFondo else SlotsColor.PillInactiva, CircleShape)
                             .combinedClickable(onClick = { alElegir(b) }, onLongClick = { menu = true })
                             .padding(start = 20.dp, end = if (activa) 8.dp else 20.dp),
                         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        Text(b.nombre, style = slotsText(15f), color = if (activa) Color.White else SlotsColor.Tinta, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 180.dp))
+                        Text(b.nombre, style = slotsText(15f), color = if (activa) SlotsColor.PillActivaTexto else SlotsColor.TextoPrincipal, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 180.dp))
                         if (activa) {
                             Box(Modifier.size(24.dp).background(SlotsColor.Naranja, CircleShape), contentAlignment = Alignment.Center) {
                                 Text("${cantidad(b.id)}", style = slotsText(12f), color = Color.White)
                             }
                         }
                     }
-                    DropdownMenu(menu, { menu = false }, containerColor = Color.White) {
+                    DropdownMenu(menu, { menu = false }, containerColor = SlotsColor.Tarjeta) {
                         DropdownMenuItem(text = { Text(stringResource(R.string.rename), style = slotsText(15f)) }, onClick = { menu = false; alRenombrar(b) })
                         if (bibliotecas.size > 1) DropdownMenuItem(text = { Text(stringResource(R.string.library_delete), style = slotsText(15f), color = SlotsColor.RosadoTexto) }, onClick = { menu = false; alBorrar(b) })
                     }
@@ -80,7 +80,7 @@ fun BarraBibliotecas(
             }
             item {
                 Box(Modifier.size(48.dp).bordePunteado(24.dp, circulo = true).combinedClickable(onClick = alAgregar), contentAlignment = Alignment.Center) {
-                    Icon(Icons.Outlined.Add, stringResource(R.string.library_new), Modifier.size(20.dp), tint = SlotsColor.Tinta)
+                    Icon(Icons.Outlined.Add, stringResource(R.string.library_new), Modifier.size(20.dp), tint = SlotsColor.TextoPrincipal)
                 }
             }
         }

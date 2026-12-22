@@ -76,7 +76,7 @@ fun Modifier.bordePunteado(
 @Composable
 fun BotonRedondo(
     icono: ImageVector, descripcion: String, onClick: () -> Unit,
-    fondo: Color = SlotsColor.BotonSecundario, tinte: Color = SlotsColor.Tinta, tamano: Dp = 48.dp, modifier: Modifier = Modifier,
+    fondo: Color = SlotsColor.BotonSecundario, tinte: Color = SlotsColor.TextoPrincipal, tamano: Dp = 48.dp, modifier: Modifier = Modifier,
 ) {
     Box(
         modifier.size(tamano).background(fondo, CircleShape).clickable(onClickLabel = descripcion, onClick = onClick),
@@ -86,7 +86,7 @@ fun BotonRedondo(
 
 /** Pastilla de texto de 48 dp («Listo»). */
 @Composable
-fun BotonPildora(texto: String, onClick: () -> Unit, fondo: Color = SlotsColor.Tinta, tinte: Color = Color.White, modifier: Modifier = Modifier) {
+fun BotonPildora(texto: String, onClick: () -> Unit, fondo: Color = SlotsColor.AccionFondo, tinte: Color = SlotsColor.AccionTexto, modifier: Modifier = Modifier) {
     Box(
         modifier.height(48.dp).background(fondo, CircleShape).clickable(onClick = onClick).padding(horizontal = 20.dp),
         contentAlignment = Alignment.Center,
@@ -98,15 +98,15 @@ fun BotonPildora(texto: String, onClick: () -> Unit, fondo: Color = SlotsColor.T
 fun BotonPrimario(titulo: String, onClick: () -> Unit, habilitado: Boolean = true, modifier: Modifier = Modifier) {
     Row(
         modifier.fillMaxWidth().height(64.dp).alpha(if (habilitado) 1f else 0.35f)
-            .background(SlotsColor.Tinta, CircleShape)
+            .background(SlotsColor.AccionFondo, CircleShape)
             .clickable(enabled = habilitado, onClick = onClick)
             .padding(start = 24.dp, end = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
-        Text(titulo, style = slotsText(18f), color = Color.White)
-        Box(Modifier.size(48.dp).background(Color.White, CircleShape), contentAlignment = Alignment.Center) {
-            Icon(Icons.Outlined.ChevronRight, null, Modifier.size(22.dp), tint = SlotsColor.Tinta)
+        Text(titulo, style = slotsText(18f), color = SlotsColor.AccionTexto)
+        Box(Modifier.size(48.dp).background(SlotsColor.AccionTexto, CircleShape), contentAlignment = Alignment.Center) {
+            Icon(Icons.Outlined.ChevronRight, null, Modifier.size(22.dp), tint = SlotsColor.AccionFondo)
         }
     }
 }
@@ -126,10 +126,10 @@ fun CampoSlots(
     val forma = RoundedCornerShape(SlotsRadio.Card.dp)
     BasicTextField(
         value = valor, onValueChange = alCambiar, singleLine = unaLinea, keyboardOptions = teclado,
-        textStyle = slotsText(18f).copy(color = SlotsColor.Tinta),
-        cursorBrush = SolidColor(SlotsColor.Tinta),
-        modifier = modifier.fillMaxWidth().height(alto).background(Color.White, forma)
-            .border(BorderStroke(2.dp, if (foco) SlotsColor.Tinta else Color.Transparent), forma)
+        textStyle = slotsText(18f).copy(color = SlotsColor.TextoPrincipal),
+        cursorBrush = SolidColor(SlotsColor.TextoPrincipal),
+        modifier = modifier.fillMaxWidth().height(alto).background(SlotsColor.Tarjeta, forma)
+            .border(BorderStroke(2.dp, if (foco) SlotsColor.TextoPrincipal else Color.Transparent), forma)
             .onFocusChanged { foco = it.isFocused },
         decorationBox = { campo ->
             Box(Modifier.padding(horizontal = 18.dp, vertical = if (unaLinea) 0.dp else 16.dp), contentAlignment = if (unaLinea) Alignment.CenterStart else Alignment.TopStart) {
@@ -170,10 +170,10 @@ fun SelectorBiblioteca(bibliotecas: List<Biblioteca>, elegida: String?, alElegir
         items(bibliotecas, key = { it.id }) { b ->
             val activa = b.id == elegida
             Box(
-                Modifier.height(40.dp).background(if (activa) SlotsColor.Tinta else Color.White, CircleShape)
+                Modifier.height(40.dp).background(if (activa) SlotsColor.PillActivaFondo else SlotsColor.PillInactiva, CircleShape)
                     .clickable { alElegir(b.id) }.padding(horizontal = 16.dp),
                 contentAlignment = Alignment.Center,
-            ) { Text(b.nombre, style = slotsText(14f), color = if (activa) Color.White else SlotsColor.Tinta, maxLines = 1) }
+            ) { Text(b.nombre, style = slotsText(14f), color = if (activa) SlotsColor.PillActivaTexto else SlotsColor.TextoPrincipal, maxLines = 1) }
         }
         item {
             Box(Modifier.size(40.dp).bordePunteado(20.dp, circulo = true).clickable(onClick = alAgregar), contentAlignment = Alignment.Center) {
