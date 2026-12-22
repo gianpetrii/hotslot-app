@@ -2,48 +2,32 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Slots</title>
-<style>
-  /* Roles de shared/design/tokens.json (ver shared/design/dark-theme.md).
-     Automático sigue a Windows; al elegir Claro u Oscuro, Tauri cambia el esquema del WebView. */
-  :root {
-    color-scheme: light dark;
-    --fondo-base:#F2F2F0; --tarjeta-slot:#E6E3DE; --tecla-fondo:#F1EDE8;
-    --texto-principal:#111111; --texto-vacio:#5E5A56; --texto-secundario:#5E5A56;
-    --separador:rgba(0,0,0,.12);
-  }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --fondo-base:#0F0E0D; --tarjeta-slot:#4A453F; --tecla-fondo:#3A3734;
-      --texto-principal:#F2F2F0; --texto-vacio:#C9C4BD; --texto-secundario:#A9A39C;
-      --separador:rgba(255,255,255,.12);
-    }
-  }
-  * { box-sizing: border-box; }
-  body { margin: 0; padding: 12px; background: var(--fondo-base); color: var(--texto-principal);
-         font: 14px "Segoe UI Variable", "Segoe UI", sans-serif; user-select: none; }
-  h1 { font-size: 13px; margin: 0 0 8px; color: var(--texto-secundario); font-weight: 600; }
-  .slot { display: flex; gap: 10px; align-items: center; background: var(--tarjeta-slot); border-radius: 10px;
-          padding: 10px 12px; margin-bottom: 6px; min-height: 44px; }
-  .slot b { background: var(--tecla-fondo); color: var(--texto-principal); border: 1px solid var(--separador); border-radius: 6px; padding: 2px 8px; font-size: 12px; }
-  .slot span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
-  .vacio span { color: var(--texto-vacio); }
-  p { color: var(--texto-secundario); font-size: 12px; margin: 8px 0 0; }
-</style>
+<link rel="stylesheet" href="estilos.css">
 </head>
 <body>
-<h1>Slots</h1>
-<div id="lista"></div>
-<p>Pegar: Ctrl+Shift+letra · Guardar: Ctrl+Shift+Alt+letra</p>
-<script>
-  const letras = ["A", "S", "D", "Q", "W"];
-  function pintar(slots) {
-    document.getElementById("lista").innerHTML = slots.map((t, i) =>
-      `<div class="slot ${t ? "" : "vacio"}"><b>${letras[i]}</b><span>${t ? t.replace(/</g, "&lt;").slice(0, 80) : "Vacío"}</span></div>`
-    ).join("");
-  }
-  pintar([null, null, null, null, null]);
-  window.__TAURI__?.event.listen("slots", e => pintar(e.payload));
-</script>
+<main id="panel">
+  <header data-tauri-drag-region>
+    <div id="titulo"></div>
+    <label id="buscador"><span class="lupa">⌕</span><input id="buscar" type="text" autocomplete="off" spellcheck="false"><kbd>Ctrl+F</kbd></label>
+    <button class="redondo" id="abrir-ajustes">⚙</button>
+    <button class="redondo" id="cerrar">✕</button>
+  </header>
+  <section id="cuerpo">
+    <div id="slots"></div>
+    <aside id="historial"></aside>
+  </section>
+  <footer>
+    <div id="bibliotecas"></div>
+    <button id="guardar-portapapeles"></button>
+  </footer>
+  <p id="pista"></p>
+</main>
+<div id="capa" hidden></div>
+<div id="menu" hidden></div>
+<div id="toast" hidden></div>
+<script src="textos.js"></script>
+<script src="app.js"></script>
 </body>
 </html>

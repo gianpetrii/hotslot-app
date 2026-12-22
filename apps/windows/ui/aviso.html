@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Slots</title>
+<link rel="stylesheet" href="estilos.css">
+<style>
+  body { display: grid; place-items: center; }
+  /* Como el aviso del notch del Mac: negro al confirmar, naranja si pide una acción. */
+  #aviso { background: #111111; color: #FFFFFF; border: 1px solid rgba(255,255,255,.14); border-radius: 999px; padding: 12px 22px; white-space: nowrap; }
+  #aviso.atencion { background: #E2501D; }
+</style>
+</head>
+<body>
+<div id="aviso"></div>
+<script src="textos.js"></script>
+<script src="aviso.js"></script>
+</body>
+</html>

@@ -24,7 +24,22 @@ jobs:
         with:
           workspaces: apps/windows/src-tauri
       - run: npm install
+      - run: cargo test --manifest-path src-tauri/Cargo.toml --lib
       - run: npm run build
+      - name: Prueba de humo (abre la app y copia algo)
+        shell: pwsh
+        run: |
+          $app = Start-Process src-tauri/target/release/slots.exe -PassThru
+          Start-Sleep -Seconds 12
+          Set-Clipboard -Value "prueba de humo de Slots"
+          Start-Sleep -Seconds 3
+          $datos = "$env:APPDATA/Slots"
+          Get-Content "$datos/slots.log"
+          if ($app.HasExited) { throw "La app se cerró sola (código $($app.ExitCode))" }
+          if (-not (Select-String -Path "$datos/slots.json" -SimpleMatch "prueba de humo de Slots" -Quiet)) { throw "No capturó el portapapeles" }
+          $mb = (Get-Process slots, msedgewebview2 -ErrorAction SilentlyContinue | Measure-Object WorkingSet64 -Sum).Sum / 1MB
+          "Memoria (slots + WebView2): {0:N0} MB" -f $mb
+          Stop-Process -Id $app.Id
       - uses: actions/upload-artifact@v4
         with:
           name: slots-windows-instalador

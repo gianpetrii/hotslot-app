@@ -1,4 +1,4 @@
-//! Log a archivo para el spike: %LOCALAPPDATA%\Slots\spike.log.
+//! Log a archivo de diagnóstico: %APPDATA%\Slots\slots.log.
 //! Nunca escribe el contenido copiado, solo largos y resultados.
 
 use std::fs::{create_dir_all, OpenOptions};
@@ -7,7 +7,7 @@ use std::path::PathBuf;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 pub fn carpeta() -> PathBuf {
-    let base = std::env::var_os("LOCALAPPDATA")
+    let base = std::env::var_os("APPDATA")
         .map(PathBuf::from)
         .unwrap_or_else(std::env::temp_dir);
     base.join("Slots")
@@ -26,7 +26,7 @@ pub fn escribir(mensaje: &str) {
         t.subsec_millis(),
         mensaje
     );
-    if let Ok(mut f) = OpenOptions::new().create(true).append(true).open(dir.join("spike.log")) {
+    if let Ok(mut f) = OpenOptions::new().create(true).append(true).open(dir.join("slots.log")) {
         let _ = f.write_all(linea.as_bytes());
     }
 }

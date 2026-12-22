@@ -21,8 +21,9 @@ Cambios en `shared/` (o en otra plataforma) que le toca aplicar a cada una. Form
 
 - [x] mac · Tema oscuro (claro/oscuro/automático): fases 0 a 4 de `shared/design/dark-theme.md` §4, publicado en la 1.6.0 (2026-12-17) · Mac (2026-12-15)
 - [ ] ios · Tema oscuro con los roles de `shared/design/tokens.json`, selector Apariencia en Ajustes y cambio en caliente (ver `shared/design/dark-theme.md` §5) · Mac (2026-12-15)
-- [~] windows · Tema oscuro: hecho en el panel del spike (roles, Automático/Claro/Oscuro desde la bandeja); falta probar en Windows y mover el selector a Ajustes cuando exista (ver `shared/design/dark-theme.md` §5) · Mac (2026-12-15)
+- [~] windows · Tema oscuro: hecho (roles, selector en Ajustes); falta probar en Windows (ver `shared/design/dark-theme.md` §5) · Mac (2026-12-15)
 - [ ] android · Tema oscuro desde el diseño: esquema Material 3 claro/oscuro propio sin dynamic color, seguir el sistema, selector Apariencia (ver `shared/design/dark-theme.md` §5) · Mac (2026-12-15)
+- [ ] windows · Paridad con el Mac: hechos panel, slots, bibliotecas, historial, atajos, ajustes, tema e idioma. Faltan cuenta y licencia, checkout, firma, updater y arrastrar archivos desde el Explorador · Windows (2026-12-22)
 - [ ] backend/Gian · Crear en Polar **producción** el producto «Slots (suscripción anual)» USD 9,99 y su link de checkout; Windows lo necesita para el botón «Suscribirme» · Windows (2026-12-14)
 - [ ] backend · El webhook de Polar guarda la suscripción por **email de compra** (`subscriptions/{email}`): quien paga con un email distinto al de su cuenta no recibe acceso. Prellenar el email en el checkout o vincular por otro dato · Windows (2026-12-14)
 - [ ] backend/Gian · Registrar una app web en Firebase (`slots-app-65932`) y pasar la API key; crear cliente OAuth tipo «Desktop» para Google; Windows usa Firebase Auth por REST · Windows (2026-12-14)
