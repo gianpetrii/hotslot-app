@@ -33,7 +33,7 @@ import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
-import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import app.getslots.Features
@@ -108,6 +108,7 @@ fun SlotsScreen(vm: SlotsViewModel = viewModel()) {
     var renombrandoSlot by remember { mutableStateOf<Pair<Slot, Boolean>?>(null) }
     val limitesPildoras = remember { mutableMapOf<String, androidx.compose.ui.geometry.Rect>() }
     var destino by remember { mutableStateOf<String?>(null) }
+    var agarre by remember { mutableStateOf(androidx.compose.ui.geometry.Offset.Zero) }
     val vibra = LocalHapticFeedback.current
     val limites = remember { mutableMapOf<String, androidx.compose.ui.geometry.Rect>() }
     var arrastrando by remember { mutableStateOf<String?>(null) }
@@ -137,12 +138,12 @@ fun SlotsScreen(vm: SlotsViewModel = viewModel()) {
         ui.activa?.let { b -> vm.agregarSlotVacio(b.id) { renombrandoSlot = it to true } }
     }
 
-    /** Sobre qué card, «Nuevo slot» o biblioteca está el centro de la card arrastrada. */
+    /** Sobre qué card, «Nuevo slot» o biblioteca está el dedo. Las pastillas tapan lo que queda debajo. */
     fun destinoDe(id: String): String? {
-        val centro = limites[id]?.center?.plus(desplazamiento) ?: return null
+        val dedo = limites[id]?.topLeft?.plus(agarre)?.plus(desplazamiento) ?: return null
         val visibles = ui.slots.map { it.id }.toSet() + idNuevo
-        return limitesPildoras.entries.firstOrNull { it.value.contains(centro) && it.key != ui.activa?.id }?.key
-            ?: limites.entries.firstOrNull { it.key != id && it.key in visibles && it.value.contains(centro) }?.key
+        return limitesPildoras.entries.firstOrNull { it.value.contains(dedo) && it.key != ui.activa?.id }?.key
+            ?: limites.entries.firstOrNull { it.key != id && it.key in visibles && it.value.contains(dedo) }?.key
     }
 
     fun soltar(id: String) {
@@ -197,8 +198,8 @@ fun SlotsScreen(vm: SlotsViewModel = viewModel()) {
                                             alpha = if (copiadoId != null && copiadoId != slot.id) 0.55f else 1f
                                         }
                                         .then(if (editando) Modifier.pointerInput(slot.id, ui.slots) {
-                                            detectDragGestures(
-                                                onDragStart = { arrastrando = slot.id; desplazamiento = androidx.compose.ui.geometry.Offset.Zero },
+                                            detectDragGesturesAfterLongPress(
+                                                onDragStart = { donde -> arrastrando = slot.id; agarre = donde; desplazamiento = androidx.compose.ui.geometry.Offset.Zero; vibra.performHapticFeedback(HapticFeedbackType.LongPress) },
                                                 onDrag = { c, d -> c.consume(); desplazamiento += d; destino = destinoDe(slot.id) },
                                                 onDragEnd = { soltar(slot.id) },
                                                 onDragCancel = { arrastrando = null; destino = null; desplazamiento = androidx.compose.ui.geometry.Offset.Zero },

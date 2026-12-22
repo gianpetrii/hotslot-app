@@ -50,8 +50,9 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.input.pointer.pointerInput
 import app.getslots.R
 import app.getslots.data.Adjuntos
 import app.getslots.data.Contenido
@@ -105,8 +106,10 @@ fun EditorSlot(vm: SlotsViewModel, slot: Slot, alVaciar: () -> Unit, onCerrar: (
         onCerrar()
     }
 
-    Dialog(::cerrar, DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
-        Box(Modifier.fillMaxSize().background(SlotsColor.Papel)) {
+    BackHandler { if (descartar) descartar = false else cerrar() }
+    run {
+        // Capa a pantalla completa sobre la grilla; se come los toques para que no pasen abajo.
+        Box(Modifier.fillMaxSize().background(SlotsColor.Papel).pointerInput(Unit) { detectTapGestures { } }) {
             Column(
                 Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding().padding(horizontal = 16.dp, vertical = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),

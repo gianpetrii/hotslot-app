@@ -1,5 +1,6 @@
 package app.getslots.ui.componentes
 
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -155,6 +156,7 @@ fun CabeceraHoja(titulo: String, onCerrar: () -> Unit, tamano: Float = 44f) {
 fun HojaSlots(onCerrar: () -> Unit, contenido: @Composable ColumnScope.() -> Unit) {
     ModalBottomSheet(
         onDismissRequest = onCerrar,
+        modifier = Modifier.statusBarsPadding(),
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         containerColor = SlotsColor.Papel,
         shape = RoundedCornerShape(topStart = SlotsRadio.Hoja.dp, topEnd = SlotsRadio.Hoja.dp),

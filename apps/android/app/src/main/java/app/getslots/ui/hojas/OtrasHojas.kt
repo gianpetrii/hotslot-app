@@ -255,7 +255,7 @@ private fun General(vm: SlotsViewModel, onCerrar: () -> Unit) {
                 Opcion(nombre, codigo == elegido, SlotsColor.BotonSecundario) {
                     if (codigo != elegido) {
                         Preferencias.elegirIdioma(contexto, codigo)
-                        (contexto as? Activity)?.recreate()
+                        actividadDe(contexto)?.recreate()
                     }
                 }
             }
@@ -297,6 +297,10 @@ private fun General(vm: SlotsViewModel, onCerrar: () -> Unit) {
         }
     }
 }
+
+/** Dentro de una hoja el contexto viene envuelto: hay que buscar la Activity. */
+private tailrec fun actividadDe(c: android.content.Context): Activity? =
+    c as? Activity ?: (c as? android.content.ContextWrapper)?.baseContext?.let { actividadDe(it) }
 
 @Composable
 private fun Titulo(texto: Int) {
