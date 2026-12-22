@@ -150,4 +150,20 @@
     <string name="demo_thanks">Thanks for writing</string>
     <string name="demo_color">Brand orange</string>
     <string name="demo_contract">Contract.pdf</string>
+    <string name="tab_general">General</string>
+    <string name="tab_widgets">Widgets</string>
+    <string name="language">Language</string>
+    <string name="language_help">Automatic uses your phone’s language.</string>
+    <string name="libraries">Libraries</string>
+    <string name="confirm_library_delete">Confirm before deleting a library</string>
+    <string name="see_welcome">See the welcome again</string>
+    <string name="see">See</string>
+    <string name="privacy">Privacy policy</string>
+    <string name="open">Open</string>
+    <string name="website">Website</string>
+    <string name="about">About</string>
+    <string name="version">Version</string>
+    <string name="widget_guide_title">Slots on your home screen</string>
+    <string name="widget_guide_1">Touch and hold your home screen › Widgets › Slots.</string>
+    <string name="widget_guide_2">Tap a slot to copy it without opening the app.</string>
 </resources>

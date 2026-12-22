@@ -1,5 +1,16 @@
 package app.getslots.ui.hojas
 
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.material3.Switch
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.ColumnScope
+import app.getslots.ui.Preferencias
+import app.getslots.ui.EstadoBienvenida
+import app.getslots.Features
+import app.getslots.BuildConfig
+import android.app.Activity
 import androidx.compose.ui.draw.alpha
 import kotlinx.coroutines.launch
 import androidx.compose.runtime.rememberCoroutineScope
@@ -198,32 +209,132 @@ private fun pedirMosaico(contexto: android.content.Context) {
     ) { }
 }
 
-/** Ajustes: historial, cuenta y ayuda. */
+private enum class Pestana(val titulo: Int) { GENERAL(R.string.tab_general), CUENTA(R.string.account), WIDGETS(R.string.tab_widgets) }
+
+/** Ajustes con las mismas pestañas que iPhone. Android no necesita la de Permisos. */
 @Composable
 fun HojaAjustes(vm: SlotsViewModel, onCerrar: () -> Unit) {
     val contexto = LocalContext.current
-    val limite by vm.limiteHistorial.collectAsState()
+    var pestana by rememberSaveable { mutableStateOf(Pestana.GENERAL) }
     HojaSlots(onCerrar) {
         CabeceraHoja(stringResource(R.string.tab_settings), onCerrar)
-        Column(Modifier.fillMaxWidth().background(SlotsColor.Tarjeta, RoundedCornerShape(SlotsRadio.Card.dp)).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(stringResource(R.string.tab_history), style = slotsText(13f), color = SlotsColor.TextoSecundario)
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                Text(stringResource(R.string.history_limit, limite), style = slotsText(16f))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Pestana.entries.forEach { p ->
+                Opcion(stringResource(p.titulo), p == pestana, SlotsColor.PillInactiva) { pestana = p }
+            }
+        }
+        Column(Modifier.fillMaxWidth().weight(1f, fill = false).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            when (pestana) {
+                Pestana.GENERAL -> General(vm, onCerrar)
+                Pestana.CUENTA -> Tarjeta { SeccionCuenta() }
+                Pestana.WIDGETS -> {
+                    Guia(R.string.widget_guide_title, listOf(R.string.widget_guide_1, R.string.widget_guide_2))
+                    Guia(R.string.tile_label, listOf(R.string.quick_tile_help))
+                    if (Build.VERSION.SDK_INT >= 33) Opcion(stringResource(R.string.add_tile), true, SlotsColor.BotonSecundario) { pedirMosaico(contexto) }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun General(vm: SlotsViewModel, onCerrar: () -> Unit) {
+    val contexto = LocalContext.current
+    val enlaces = LocalUriHandler.current
+    val limite by vm.limiteHistorial.collectAsState()
+    var confirmar by remember { mutableStateOf(Preferencias.confirmarBorrado(contexto)) }
+
+    Titulo(R.string.appearance)
+    SeccionApariencia()
+    Titulo(R.string.language)
+    Tarjeta {
+        Text(stringResource(R.string.language_help), style = slotsText(13f, medium = false), color = SlotsColor.TextoSecundario)
+        val elegido = Preferencias.idioma(contexto)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf(null to stringResource(R.string.appearance_auto), "es" to "Español", "en" to "English").forEach { (codigo, nombre) ->
+                Opcion(nombre, codigo == elegido, SlotsColor.BotonSecundario) {
+                    if (codigo != elegido) {
+                        Preferencias.elegirIdioma(contexto, codigo)
+                        (contexto as? Activity)?.recreate()
+                    }
+                }
+            }
+        }
+    }
+    Titulo(R.string.libraries)
+    Tarjeta {
+        Fila(stringResource(R.string.confirm_library_delete)) {
+            Switch(confirmar, { confirmar = it; Preferencias.elegirConfirmarBorrado(contexto, it) })
+        }
+    }
+    if (Features.HISTORIAL) {
+        Titulo(R.string.tab_history)
+        Tarjeta {
+            Fila(stringResource(R.string.history_limit, limite)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Paso("−", limite > 10) { vm.cambiarLimite(limite - 10) }
                     Paso("+", limite < 200) { vm.cambiarLimite(limite + 10) }
                 }
             }
         }
-        Column(Modifier.fillMaxWidth().background(SlotsColor.Tarjeta, RoundedCornerShape(SlotsRadio.Card.dp)).padding(16.dp)) { SeccionCuenta() }
-        SeccionApariencia()
-        Column(Modifier.fillMaxWidth().background(SlotsColor.Tarjeta, RoundedCornerShape(SlotsRadio.Card.dp)).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(stringResource(R.string.settings_help), style = slotsText(13f), color = SlotsColor.TextoSecundario)
-            Text(stringResource(R.string.quick_tile_help), style = slotsText(15f, medium = false, lineHeight = 1.4f), color = SlotsColor.TextoTerciario)
-            if (Build.VERSION.SDK_INT >= 33) {
-                Box(Modifier.height(44.dp).background(SlotsColor.AccionFondo, CircleShape).clickable { pedirMosaico(contexto) }.padding(horizontal = 18.dp), contentAlignment = Alignment.Center) {
-                    Text(stringResource(R.string.add_tile), style = slotsText(15f), color = SlotsColor.AccionTexto)
+    }
+    Titulo(R.string.settings_help)
+    Tarjeta {
+        Fila(stringResource(R.string.see_welcome)) {
+            Opcion(stringResource(R.string.see), false, SlotsColor.BotonSecundario) { onCerrar(); EstadoBienvenida.repetir(contexto) }
+        }
+        Fila(stringResource(R.string.privacy)) {
+            Opcion(stringResource(R.string.open), false, SlotsColor.BotonSecundario) { enlaces.openUri("https://getslots.app/privacy.html") }
+        }
+        Fila(stringResource(R.string.website)) {
+            Opcion(stringResource(R.string.open), false, SlotsColor.BotonSecundario) { enlaces.openUri("https://getslots.app") }
+        }
+    }
+    Titulo(R.string.about)
+    Tarjeta {
+        Fila(stringResource(R.string.version)) {
+            Text("${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})", style = slotsText(15f, medium = false), color = SlotsColor.TextoSecundario)
+        }
+    }
+}
+
+@Composable
+private fun Titulo(texto: Int) {
+    Text(stringResource(texto).uppercase(), style = slotsText(13f), color = SlotsColor.TextoSecundario)
+}
+
+@Composable
+private fun Tarjeta(contenido: @Composable ColumnScope.() -> Unit) {
+    Column(Modifier.fillMaxWidth().background(SlotsColor.Tarjeta, RoundedCornerShape(SlotsRadio.Card.dp)).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp), content = contenido)
+}
+
+@Composable
+private fun Fila(titulo: String, control: @Composable () -> Unit) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text(titulo, style = slotsText(15f), modifier = Modifier.weight(1f))
+        control()
+    }
+}
+
+@Composable
+private fun Opcion(texto: String, activa: Boolean, fondo: androidx.compose.ui.graphics.Color, alTocar: () -> Unit) {
+    Box(
+        Modifier.height(40.dp).background(if (activa) SlotsColor.PillActivaFondo else fondo, CircleShape)
+            .selectable(selected = activa, onClick = alTocar).padding(horizontal = 16.dp),
+        contentAlignment = Alignment.Center,
+    ) { Text(texto, style = slotsText(14f), color = if (activa) SlotsColor.PillActivaTexto else SlotsColor.TextoPrincipal, maxLines = 1) }
+}
+
+@Composable
+private fun Guia(titulo: Int, pasos: List<Int>) {
+    Tarjeta {
+        Text(stringResource(titulo), style = slotsText(17f))
+        pasos.forEachIndexed { i, paso ->
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Box(Modifier.size(22.dp).background(SlotsColor.BotonSecundario, CircleShape), contentAlignment = Alignment.Center) {
+                    Text("${i + 1}", style = slotsText(12f))
                 }
+                Text(stringResource(paso), style = slotsText(15f, medium = false, lineHeight = 1.35f), color = SlotsColor.TextoTerciario, modifier = Modifier.weight(1f))
             }
         }
     }
@@ -234,20 +345,14 @@ private fun SeccionApariencia() {
     val contexto = LocalContext.current
     val elegida = PreferenciaApariencia.leer(contexto)
     val alcance = rememberCoroutineScope()
-    Column(Modifier.fillMaxWidth().background(SlotsColor.Tarjeta, RoundedCornerShape(SlotsRadio.Card.dp)).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text(stringResource(R.string.appearance), style = slotsText(13f), color = SlotsColor.TextoSecundario)
-        Text(stringResource(R.string.appearance_help), style = slotsText(15f, medium = false, lineHeight = 1.4f), color = SlotsColor.TextoTerciario)
+    Tarjeta {
+        Text(stringResource(R.string.appearance_help), style = slotsText(13f, medium = false), color = SlotsColor.TextoSecundario)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf(Apariencia.AUTOMATICO to R.string.appearance_auto, Apariencia.CLARO to R.string.appearance_light, Apariencia.OSCURO to R.string.appearance_dark).forEach { (modo, etiqueta) ->
-                val activa = modo == elegida
-                Box(
-                    Modifier.height(44.dp).background(if (activa) SlotsColor.PillActivaFondo else SlotsColor.BotonSecundario, CircleShape)
-                        .selectable(selected = activa, onClick = {
-                            PreferenciaApariencia.elegir(contexto, modo)
-                            alcance.launch { SlotsWidget().updateAll(contexto) }
-                        }).padding(horizontal = 16.dp),
-                    contentAlignment = Alignment.Center,
-                ) { Text(stringResource(etiqueta), style = slotsText(15f), color = if (activa) SlotsColor.PillActivaTexto else SlotsColor.TextoPrincipal) }
+                Opcion(stringResource(etiqueta), modo == elegida, SlotsColor.BotonSecundario) {
+                    PreferenciaApariencia.elegir(contexto, modo)
+                    alcance.launch { SlotsWidget().updateAll(contexto) }
+                }
             }
         }
     }

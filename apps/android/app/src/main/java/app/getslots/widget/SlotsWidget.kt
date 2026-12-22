@@ -53,11 +53,12 @@ class SlotsWidget : GlanceAppWidget() {
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val repo = (context.applicationContext as SlotsApplication).repositorio
         val slots = repo.slotsActivos()
-        val vacio = context.getString(R.string.slot_empty)
+        val textos = app.getslots.ui.Preferencias.conIdioma(context)
+        val vacio = textos.getString(R.string.slot_empty)
         provideContent {
             val paleta = Paleta(context)
             Column(GlanceModifier.fillMaxSize().background(paleta.fondo).padding(8.dp).cornerRadius(28.dp)) {
-                slots.forEach { s -> FilaSlot(s, vacio, context, paleta) }
+                slots.forEach { s -> FilaSlot(s, vacio, textos, paleta) }
             }
         }
     }
@@ -87,7 +88,7 @@ class CopiarSlotAction : ActionCallback {
         if (slot.vacio) return
         if (!app.getslots.data.Portapapeles.copiar(context, slot)) return
         android.os.Handler(android.os.Looper.getMainLooper()).post {
-            Toast.makeText(context, R.string.copied, Toast.LENGTH_SHORT).show()
+            Toast.makeText(app.getslots.ui.Preferencias.conIdioma(context), R.string.copied, Toast.LENGTH_SHORT).show()
         }
     }
 }

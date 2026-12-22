@@ -150,4 +150,20 @@
     <string name="demo_thanks">Gracias por escribir</string>
     <string name="demo_color">Naranja de marca</string>
     <string name="demo_contract">Contrato.pdf</string>
+    <string name="tab_general">General</string>
+    <string name="tab_widgets">Widgets</string>
+    <string name="language">Idioma</string>
+    <string name="language_help">Automático usa el idioma de tu teléfono.</string>
+    <string name="libraries">Bibliotecas</string>
+    <string name="confirm_library_delete">Confirmar antes de eliminar una biblioteca</string>
+    <string name="see_welcome">Ver la bienvenida otra vez</string>
+    <string name="see">Ver</string>
+    <string name="privacy">Política de privacidad</string>
+    <string name="open">Abrir</string>
+    <string name="website">Sitio web</string>
+    <string name="about">Acerca de</string>
+    <string name="version">Versión</string>
+    <string name="widget_guide_title">Slots en la pantalla de inicio</string>
+    <string name="widget_guide_1">Mantené presionada la pantalla de inicio › Widgets › Slots.</string>
+    <string name="widget_guide_2">Tocá un slot para copiarlo sin abrir la app.</string>
 </resources>

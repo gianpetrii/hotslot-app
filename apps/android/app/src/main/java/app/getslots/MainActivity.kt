@@ -1,6 +1,8 @@
 package app.getslots
 
+import android.content.Context
 import android.os.Bundle
+import app.getslots.ui.Preferencias
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
@@ -15,6 +17,8 @@ import app.getslots.ui.slots.SlotsScreen
 import app.getslots.ui.theme.SlotsTheme
 
 class MainActivity : ComponentActivity() {
+    override fun attachBaseContext(newBase: Context) = super.attachBaseContext(Preferencias.conIdioma(newBase))
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()

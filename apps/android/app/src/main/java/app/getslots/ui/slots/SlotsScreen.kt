@@ -270,7 +270,7 @@ fun SlotsScreen(vm: SlotsViewModel = viewModel()) {
             BarraBibliotecas(
                 bibliotecas = ui.bibliotecas, activaId = ui.activa?.id, cantidad = { ui.llenos[it] ?: 0 },
                 alElegir = { vm.elegir(it) }, alAgregar = { nuevaBiblioteca = true },
-                alRenombrar = { renombrando = it }, alBorrar = { borrando = it },
+                alRenombrar = { renombrando = it }, alBorrar = { if (app.getslots.ui.Preferencias.confirmarBorrado(contexto)) borrando = it else vm.borrarBiblioteca(it) },
                 alMover = { b, i -> vm.reordenarBibliotecas(ui.bibliotecas.toMutableList().apply { remove(b); add(i, b) }) },
                 resaltada = destino, limites = limitesPildoras,
             )

@@ -55,13 +55,24 @@ import app.getslots.ui.theme.slotsText
 
 private const val PREFS = "slots_onboarding"
 
+object EstadoBienvenida {
+    var visto by mutableStateOf<Boolean?>(null)
+        internal set
+
+    /** «Ver la bienvenida otra vez», desde Ajustes. */
+    fun repetir(c: Context) {
+        c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean("visto", false).apply()
+        visto = false
+    }
+}
+
 /** Muestra la bienvenida la primera vez; después deja pasar al contenido. */
 @Composable
 fun PuertaDeBienvenida(contenido: @Composable () -> Unit) {
     val contexto = LocalContext.current
     val prefs = remember { contexto.getSharedPreferences(PREFS, Context.MODE_PRIVATE) }
-    var visto by remember { mutableStateOf(prefs.getBoolean("visto", false)) }
-    if (visto) contenido() else Bienvenida { prefs.edit().putBoolean("visto", true).apply(); visto = true }
+    val visto = EstadoBienvenida.visto ?: prefs.getBoolean("visto", false)
+    if (visto) contenido() else Bienvenida { prefs.edit().putBoolean("visto", true).apply(); EstadoBienvenida.visto = true }
 }
 
 @Composable

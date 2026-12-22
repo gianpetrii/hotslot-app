@@ -49,6 +49,8 @@ class GuardarActivity : ComponentActivity() {
     private var desdePortapapeles = false
     private var leido = false
 
+    override fun attachBaseContext(newBase: android.content.Context) = super.attachBaseContext(app.getslots.ui.Preferencias.conIdioma(newBase))
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         if (intent.action == Intent.ACTION_SEND) {
