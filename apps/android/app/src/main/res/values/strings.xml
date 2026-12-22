@@ -100,10 +100,8 @@
     <string name="onb_start">Get started</string>
     <string name="onb1_title">Your slots</string>
     <string name="onb1_body">Save links, texts, images or files in a slot and copy them with one tap, without typing them again.</string>
-    <string name="onb2_title">Save what you copy</string>
-    <string name="onb2_body">Android doesn’t let apps watch the clipboard. Add the “Save to a slot” tile to your quick settings, or use Share → Slots from any app.</string>
     <string name="onb3_title">Open Slots faster</string>
-    <string name="onb3_body">Add the Slots widget to your home screen and tap a slot to copy it without opening the app.</string>
+    <string name="onb3_body">You can copy and save without opening the app.</string>
     <string name="appearance">Appearance</string>
     <string name="appearance_help">Automatic follows your phone.</string>
     <string name="appearance_auto">Automatic</string>
@@ -131,4 +129,25 @@
     <string name="slot_rename">Rename slot</string>
     <string name="slot_name">Slot name</string>
     <string name="library_name_taken">You already have a library with that name.</string>
+    <string name="field_card_title">Card title</string>
+    <string name="tap_to_edit">Tap to edit</string>
+    <string name="paste_two_lines">Paste\nclipboard</string>
+    <string name="to_image_two_lines">Change\nto image</string>
+    <string name="move_two_lines">Move\nlibrary</string>
+    <string name="discard_title">Discard changes?</string>
+    <string name="discard_message">What you changed in this slot won’t be saved.</string>
+    <string name="discard">Discard</string>
+    <string name="keep_editing">Keep editing</string>
+    <string name="take_photo">Take photo</string>
+    <string name="use">Use</string>
+    <string name="onb_back">Back</string>
+    <string name="quick_widget">Widget</string>
+    <string name="quick_widget_detail">Tap a slot to copy it</string>
+    <string name="quick_tile_detail">In your quick settings</string>
+    <string name="quick_share">Share → Slots</string>
+    <string name="quick_share_detail">Save text from any app</string>
+    <string name="demo_portfolio">My portfolio</string>
+    <string name="demo_thanks">Thanks for writing</string>
+    <string name="demo_color">Brand orange</string>
+    <string name="demo_contract">Contract.pdf</string>
 </resources>

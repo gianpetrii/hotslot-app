@@ -38,6 +38,7 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import app.getslots.Features
 import app.getslots.ui.hojas.HojaContenido
+import app.getslots.ui.hojas.EditorSlot
 import app.getslots.ui.hojas.HojaNombreSlot
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
@@ -284,7 +285,9 @@ fun SlotsScreen(vm: SlotsViewModel = viewModel()) {
     pedido?.let { p ->
         when (p) {
             is PedidoSlot.Nuevo -> HojaSlot(vm, slot = null, prefill = null, usarPortapapeles = p.usarPortapapeles, bibliotecaInicial = ui.activa?.id, onCerrar = { pedido = null })
-            is PedidoSlot.Editar -> HojaSlot(vm, slot = p.slot, prefill = null, usarPortapapeles = false, bibliotecaInicial = p.slot.bibliotecaId, onCerrar = { pedido = null })
+            is PedidoSlot.Editar ->
+                if (p.slot.vacio) HojaSlot(vm, slot = p.slot, prefill = null, usarPortapapeles = false, bibliotecaInicial = p.slot.bibliotecaId, onCerrar = { pedido = null })
+                else EditorSlot(vm, p.slot, alVaciar = { borrar(p.slot) }, onCerrar = { pedido = null })
         }
     }
     if (historial) HojaHistorial(vm) { historial = false }

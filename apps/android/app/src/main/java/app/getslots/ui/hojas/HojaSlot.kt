@@ -38,6 +38,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.getslots.R
+import app.getslots.ui.componentes.bordePunteado
+import androidx.compose.material.icons.outlined.PhotoCamera
 import app.getslots.data.Adjuntos
 import app.getslots.data.Contenido
 import app.getslots.data.FONDO_DEGRADE
@@ -75,7 +77,7 @@ fun HojaSlot(vm: SlotsViewModel, slot: Slot?, prefill: String?, usarPortapapeles
     val esNuevo = slot == null || slot.vacio
 
     var entrada by remember { mutableStateOf(when (slot?.tipo) { TipoSlot.IMAGEN -> Entrada.IMAGEN; TipoSlot.ARCHIVO -> Entrada.ARCHIVO; else -> Entrada.TEXTO }) }
-    var texto by remember { mutableStateOf(slot?.takeIf { !it.vacio }?.contenido ?: prefill ?: if (usarPortapapeles) Portapapeles.leerTexto(contexto).orEmpty() else "") }
+    var texto by remember { mutableStateOf(slot?.takeIf { !it.vacio }?.contenido ?: prefill ?: "") }
     var adjunto by remember { mutableStateOf(slot?.let(::adjuntoDe)) }
     var titulo by remember { mutableStateOf(slot?.tituloPropio.orEmpty()) }
     var bibliotecaId by remember { mutableStateOf(bibliotecaInicial) }
@@ -89,15 +91,41 @@ fun HojaSlot(vm: SlotsViewModel, slot: Slot?, prefill: String?, usarPortapapeles
         uri?.let { Adjuntos.importarArchivo(contexto, it) }?.let { adjunto = it; entrada = Entrada.ARCHIVO }
     }
 
+    var fotoPendiente by remember { mutableStateOf<java.io.File?>(null) }
+    val camara = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { ok ->
+        val f = fotoPendiente ?: return@rememberLauncherForActivityResult
+        if (ok) Adjuntos.importarImagen(contexto, androidx.core.content.FileProvider.getUriForFile(contexto, Adjuntos.AUTORIDAD, f))
+            ?.let { adjunto = it; entrada = Entrada.IMAGEN }
+        f.delete()
+    }
+    fun sacarFoto() {
+        val f = Adjuntos.archivo(contexto, "foto-temporal.jpg")
+        fotoPendiente = f
+        runCatching { camara.launch(androidx.core.content.FileProvider.getUriForFile(contexto, Adjuntos.AUTORIDAD, f)) }
+    }
+    fun usarCopiado() {
+        when (val c = Portapapeles.leerContenido(contexto)) {
+            is Contenido.Texto -> { entrada = Entrada.TEXTO; texto = c.texto }
+            is Contenido.Imagen -> { entrada = Entrada.IMAGEN; adjunto = c }
+            is Contenido.Archivo -> { entrada = Entrada.ARCHIVO; adjunto = c }
+            null -> Unit
+        }
+    }
+    val hayCopiado = remember { Portapapeles.hayContenido(contexto) }
+    androidx.compose.runtime.LaunchedEffect(Unit) { if (usarPortapapeles) usarCopiado() }
+
     val contenido: Contenido? = when (entrada) {
         Entrada.TEXTO -> texto.trim().takeIf { it.isNotEmpty() }?.let { Contenido.Texto(it) }
         Entrada.IMAGEN -> adjunto as? Contenido.Imagen
         Entrada.ARCHIVO -> adjunto as? Contenido.Archivo
     }
 
+    val textoImagen = stringResource(R.string.kind_image)
+    val sugerido = nombreSugerido(contenido, textoImagen)
+
     fun guardar() {
         val c = contenido ?: return
-        val t = titulo.trim().ifEmpty { null }
+        val t = titulo.trim().ifEmpty { sugerido.ifEmpty { null } }
         if (slot == null) {
             val destino = bibliotecaId ?: return
             vm.agregarSlot(destino, c, t, fondo) { onCerrar() }
@@ -110,9 +138,14 @@ fun HojaSlot(vm: SlotsViewModel, slot: Slot?, prefill: String?, usarPortapapeles
     HojaSlots(onCerrar) {
         CabeceraHoja(stringResource(if (esNuevo) R.string.slot_new_title else R.string.slot_edit_title), onCerrar)
         Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            if (esNuevo && hayCopiado && contenido == null) TarjetaPortapapeles(::usarCopiado)
             // Contenido
             when (entrada) {
                 Entrada.TEXTO -> CampoSlots(texto, { texto = it }, stringResource(R.string.slot_text_placeholder), alto = 140.dp, unaLinea = false)
+                Entrada.IMAGEN -> Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (adjunto == null) BotonElegir(stringResource(R.string.take_photo), Icons.Outlined.PhotoCamera, Modifier.fillMaxWidth(), ::sacarFoto)
+                    TarjetaAdjunto(adjunto, true, alElegir = { fotos.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) })
+                }
                 else -> TarjetaAdjunto(adjunto, entrada == Entrada.IMAGEN, alElegir = {
                     if (entrada == Entrada.IMAGEN) fotos.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
                     else archivos.launch(arrayOf("*/*"))
@@ -141,7 +174,7 @@ fun HojaSlot(vm: SlotsViewModel, slot: Slot?, prefill: String?, usarPortapapeles
             }
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 EtiquetaCampo(stringResource(R.string.field_card_name))
-                CampoSlots(titulo, { titulo = it }, "")
+                CampoSlots(titulo, { titulo = it }, sugerido)
             }
             if (slot == null) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -177,6 +210,51 @@ fun HojaSlot(vm: SlotsViewModel, slot: Slot?, prefill: String?, usarPortapapeles
         }
     }
     if (nuevaBiblioteca) HojaBiblioteca(null, vm, alCrear = { bibliotecaId = it }) { nuevaBiblioteca = false }
+}
+
+/** Nombre propuesto según el contenido (igual que en iPhone). */
+internal fun nombreSugerido(c: Contenido?, textoImagen: String): String = when (c) {
+    null -> ""
+    is Contenido.Imagen -> textoImagen
+    is Contenido.Archivo -> c.nombre
+    is Contenido.Texto -> {
+        val t = c.texto.trim()
+        val host = if (t.startsWith("http", ignoreCase = true) && t.none { it.isWhitespace() }) t.substringAfter("://").substringBefore('/').removePrefix("www.") else ""
+        val palabras = t.split(Regex("\\s+"))
+        val nombre = palabras.take(4).joinToString(" ")
+        when {
+            host.isNotEmpty() -> host
+            Regex("^#[0-9a-fA-F]{6}$").matches(t) -> t.uppercase()
+            palabras.size > 4 || nombre.length > 28 -> nombre.take(28).trim() + "…"
+            else -> nombre
+        }
+    }
+}
+
+/** «En tu portapapeles · Tenés algo copiado». */
+@Composable
+private fun TarjetaPortapapeles(alUsar: () -> Unit) {
+    Column(
+        Modifier.fillMaxWidth().background(SlotsColor.AccionFondo, RoundedCornerShape(SlotsRadio.Card.dp)).clickable(onClick = alUsar).padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text(stringResource(R.string.in_clipboard), style = slotsText(13f), color = SlotsColor.AccionTexto.copy(alpha = 0.75f))
+            Text(stringResource(R.string.use), style = slotsText(13f), color = SlotsColor.Naranja)
+        }
+        Text(stringResource(R.string.something_copied), style = slotsText(22f, tracking = -0.02f, lineHeight = 1.1f), color = SlotsColor.AccionTexto)
+    }
+}
+
+@Composable
+private fun BotonElegir(texto: String, icono: ImageVector, modifier: Modifier, alTocar: () -> Unit) {
+    Row(
+        modifier.height(72.dp).bordePunteado(SlotsRadio.Card.dp).clickable(onClick = alTocar),
+        horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(icono, null, Modifier.size(18.dp))
+        Text(texto, style = slotsText(15f), modifier = Modifier.padding(start = 8.dp))
+    }
 }
 
 @Composable

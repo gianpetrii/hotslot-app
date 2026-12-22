@@ -100,10 +100,8 @@
     <string name="onb_start">Empezar</string>
     <string name="onb1_title">Tus slots</string>
     <string name="onb1_body">Guardá links, textos, imágenes o archivos en un slot y copialos con un toque, sin escribirlos de nuevo.</string>
-    <string name="onb2_title">Guardá lo que copiás</string>
-    <string name="onb2_body">Android no deja que una app mire el portapapeles. Agregá el mosaico «Guardar en un slot» a tus ajustes rápidos, o usá Compartir → Slots desde cualquier app.</string>
     <string name="onb3_title">Abrí Slots más rápido</string>
-    <string name="onb3_body">Agregá el widget de Slots a tu pantalla de inicio y tocá un slot para copiarlo sin abrir la app.</string>
+    <string name="onb3_body">Podés copiar y guardar sin abrir la app.</string>
     <string name="appearance">Apariencia</string>
     <string name="appearance_help">Automático sigue al modo de tu teléfono.</string>
     <string name="appearance_auto">Automático</string>
@@ -131,4 +129,25 @@
     <string name="slot_rename">Renombrar slot</string>
     <string name="slot_name">Nombre del slot</string>
     <string name="library_name_taken">Ya tenés una biblioteca con ese nombre.</string>
+    <string name="field_card_title">Título de la tarjeta</string>
+    <string name="tap_to_edit">Tocá para editar</string>
+    <string name="paste_two_lines">Pegar\nportapapeles</string>
+    <string name="to_image_two_lines">Cambiar\na imagen</string>
+    <string name="move_two_lines">Mover de\nbiblioteca</string>
+    <string name="discard_title">¿Descartar los cambios?</string>
+    <string name="discard_message">Lo que cambiaste en este slot no se va a guardar.</string>
+    <string name="discard">Descartar</string>
+    <string name="keep_editing">Seguir editando</string>
+    <string name="take_photo">Tomar foto</string>
+    <string name="use">Usar</string>
+    <string name="onb_back">Atrás</string>
+    <string name="quick_widget">Widget</string>
+    <string name="quick_widget_detail">Tocá un slot para copiarlo</string>
+    <string name="quick_tile_detail">En tus ajustes rápidos</string>
+    <string name="quick_share">Compartir → Slots</string>
+    <string name="quick_share_detail">Guardá texto desde cualquier app</string>
+    <string name="demo_portfolio">Mi portfolio</string>
+    <string name="demo_thanks">Gracias por escribir</string>
+    <string name="demo_color">Naranja de marca</string>
+    <string name="demo_contract">Contrato.pdf</string>
 </resources>
