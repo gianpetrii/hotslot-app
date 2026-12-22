@@ -72,10 +72,10 @@ fun SeccionCuenta() {
     val scope = rememberCoroutineScope()
     var activa by remember { mutableStateOf(repo.activa) }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(stringResource(R.string.account), style = MaterialTheme.typography.titleMedium)
+        Text(stringResource(R.string.account_license), style = MaterialTheme.typography.titleMedium)
         val l = licencia
         if (!repo.cuenta.sesionIniciada || l == null) {
-            Text(stringResource(R.string.account_pending), color = SlotsColor.TextoSecundario)
+            Text(stringResource(if (repo.cuenta.sesionIniciada) R.string.account_checking else R.string.account_pending), color = SlotsColor.TextoSecundario)
         } else {
             val dias = diasRestantes(l.hasta, System.currentTimeMillis())
             Text(

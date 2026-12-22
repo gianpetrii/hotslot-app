@@ -2,7 +2,9 @@ package app.getslots
 
 import android.app.Application
 import android.content.Context
+import app.getslots.licencia.CuentaFirebase
 import app.getslots.licencia.RepositorioLicencia
+import app.getslots.licencia.SinCuenta
 import app.getslots.licencia.RevalidarWorker
 import app.getslots.data.SlotsDatabase
 import app.getslots.data.SlotsRepository
@@ -16,7 +18,9 @@ import kotlinx.coroutines.launch
 class SlotsApplication : Application() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
-    val licencia: RepositorioLicencia by lazy { RepositorioLicencia(this) }
+    val cuenta: CuentaFirebase? by lazy { CuentaFirebase.crearSiHay(this) }
+
+    val licencia: RepositorioLicencia by lazy { RepositorioLicencia(this, cuenta ?: SinCuenta) }
 
     override fun onCreate() {
         super.onCreate()

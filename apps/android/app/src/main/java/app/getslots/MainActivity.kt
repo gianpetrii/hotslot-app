@@ -30,7 +30,11 @@ class MainActivity : ComponentActivity() {
             SlotsTheme {
                 // Fondo del tema elegido, aunque difiera del modo del teléfono.
                 Surface(Modifier.fillMaxSize(), color = SlotsColor.Papel) {
-                    app.getslots.ui.PuertaDeBienvenida { PuertaDeLicencia { SlotsScreen() } }
+                    // Solo en debug: probar sin iniciar sesión (--ez sinCuenta true).
+                    val sinCuenta = BuildConfig.DEBUG && intent.getBooleanExtra("sinCuenta", false)
+                    app.getslots.ui.PuertaDeBienvenida {
+                        app.getslots.ui.cuenta.PuertaDeCuenta(sinCuenta) { PuertaDeLicencia { SlotsScreen() } }
+                    }
                 }
             }
         }

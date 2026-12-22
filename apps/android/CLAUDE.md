@@ -20,3 +20,9 @@ Desde `apps/android/`:
 - **Paridad con iPhone:** la app de iPhone (rama `ios-app`) es la referencia de diseño y comportamiento. El historial está oculto (`Features.HISTORIAL`), como en la 1.0.1.
 - **Tema:** claro / oscuro / automático (`shared/design/dark-theme.md`). En pantallas no se escribe blanco ni negro a mano salvo sobre colores propios de un slot o imágenes.
 - **Textos:** español como fuente, inglés por idioma del sistema (`values/` en inglés, `values-es/`).
+
+## Cuenta (Firebase)
+- App `app.getslots` en el proyecto `slots-app-65932`. `app/google-services.json` **no se commitea** (repo público). Para bajarlo:
+  `firebase apps:sdkconfig ANDROID 1:795096193381:android:ecb7aaef2a5f47b701e98c --project slots-app-65932 --out app/google-services.json`
+- Sin ese archivo la app compila y abre sin inicio de sesión.
+- Solo en debug: `adb shell am start -n app.getslots/.MainActivity --ez sinCuenta true` saltea el inicio de sesión.

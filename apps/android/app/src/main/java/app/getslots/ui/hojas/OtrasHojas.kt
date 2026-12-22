@@ -64,7 +64,6 @@ import androidx.compose.ui.unit.dp
 import app.getslots.R
 import app.getslots.captura.CapturarTileService
 import app.getslots.data.Portapapeles
-import app.getslots.licencia.SeccionCuenta
 import app.getslots.ui.componentes.BotonPrimario
 import app.getslots.ui.componentes.CabeceraHoja
 import app.getslots.ui.componentes.CampoSlots
@@ -226,7 +225,7 @@ fun HojaAjustes(vm: SlotsViewModel, onCerrar: () -> Unit) {
         Column(Modifier.fillMaxWidth().weight(1f, fill = false).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             when (pestana) {
                 Pestana.GENERAL -> General(vm, onCerrar)
-                Pestana.CUENTA -> Tarjeta { SeccionCuenta() }
+                Pestana.CUENTA -> app.getslots.ui.cuenta.PestanaCuenta()
                 Pestana.WIDGETS -> {
                     Guia(R.string.widget_guide_title, listOf(R.string.widget_guide_1, R.string.widget_guide_2))
                     Guia(R.string.tile_label, listOf(R.string.quick_tile_help))
