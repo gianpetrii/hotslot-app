@@ -15,7 +15,7 @@ Tu portapapeles con memoria
 Guardá links, textos, imágenes y archivos en slots y copialos con un toque. Sincronizado con tu Mac por iCloud.
 
 ## Palabras clave (100, separadas por coma, sin espacios)
-portapapeles,clipboard,copiar,pegar,texto,links,respuestas,plantillas,historial,atajos,widget
+portapapeles,clipboard,copiar,pegar,texto,links,respuestas,plantillas,atajos,widget
 
 ## Descripción (4000)
 Slots es el portapapeles con memoria. Guardá lo que mandás todos los días (un link, una respuesta, una dirección, una imagen, un archivo) en un slot y copialo con un solo toque, sin escribirlo de nuevo.
@@ -37,15 +37,11 @@ ABRÍ Y COPIÁ MÁS RÁPIDO
 • Controles para el Centro de Control y el Botón de Acción.
 • Atajos de Siri y de la app Atajos: «Copiar slot» y «Abrir Slots».
 
-HISTORIAL DE LO QUE COPIÁS
-• Guardá lo que copiaste en cualquier app con un atajo asignado a Tocar atrás o al Botón de Acción, sin abrir Slots.
-• Recuperalo desde el historial y convertilo en slot cuando quieras. El historial vive solo en tu iPhone.
-
 PRUEBA GRATIS Y SUSCRIPCIÓN
 • 30 días gratis desde que creás tu cuenta.
 • Después, suscripción anual de USD 9,99 (el precio puede variar según tu país). Se renueva automáticamente cada año hasta que la canceles desde los ajustes de tu Apple ID, al menos 24 horas antes de la renovación.
 • Una sola suscripción vale en iPhone y Mac. Hasta 3 dispositivos por cuenta.
-• Si no renovás, tus slots y tu historial se conservan: no se borra nada.
+• Si no renovás, tus slots se conservan: no se borra nada.
 
 PRIVADO POR DISEÑO
 • Slots solo lee el portapapeles cuando vos lo pedís.
@@ -89,3 +85,5 @@ How to review:
 
 The same subscription also unlocks Slots on Mac and Windows/web (multiplatform service, guideline 3.1.3(b)); in-app purchase is offered here. No ads, no tracking.
 ```
+
+> 1.0.1: el historial está oculto en la app (`Features.history = false`). Se sacó de la descripción, de las palabras clave y de las capturas (`03-historial.png` ya no se usa).

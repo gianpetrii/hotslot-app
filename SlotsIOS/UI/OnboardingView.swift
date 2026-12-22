@@ -10,7 +10,7 @@ struct OnboardingView: View {
     @State private var showGuide = false
     @State private var pasteTried = false
 
-    private let pageCount = 3
+    private let pageCount = Features.history ? 3 : 2
 
     var body: some View {
         VStack(spacing: 0) {

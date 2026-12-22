@@ -37,7 +37,7 @@ struct SettingsSheet: View {
 
     /// Pestañas de Ajustes, las mismas que en el Mac (la de Cuenta se suma cuando exista el inicio de sesión).
     enum Tab: String, CaseIterable, Identifiable {
-        case general = "General", account = "Cuenta", shortcuts = "Atajos", permissions = "Permisos"
+        case general = "General", account = "Cuenta", shortcuts = "Widgets", permissions = "Permisos"
         var id: String { rawValue }
     }
 
@@ -191,7 +191,7 @@ struct SettingsSheet: View {
                     }
                 }
             }
-            block(tr("Historial")) {
+            if Features.history { block(tr("Historial")) {
                 card {
                     row(trf("Límite: %lld ítems", historyLimit)) {
                         Stepper("", value: $historyLimit, in: 10...200, step: 10).labelsHidden()
@@ -207,7 +207,7 @@ struct SettingsSheet: View {
                             .opacity(historyCount == 0 ? 0.4 : 1)
                     }
                 }
-            }
+            } }
             block(tr("Ayuda")) {
                 card {
                     row(tr("Ver la bienvenida otra vez")) {
@@ -232,7 +232,7 @@ struct SettingsSheet: View {
                 }
             }
         case .shortcuts:
-            block(tr("Guardar en el historial"), caption: tr("iPhone no permite gestos propios, pero podés usar los de iOS.")) {
+            if Features.history { block(tr("Guardar en el historial"), caption: tr("iPhone no permite gestos propios, pero podés usar los de iOS.")) {
                 card {
                     row(tr("Guardar en Slots"), detail: tr("Guarda lo que copiaste en el historial, sin abrir la app. Con Siri: «Oye Siri, guardar en Slots».")) {
                         pill(tr("Agregar")) { UIApplication.shared.open(HistoryShortcut.url) }
@@ -256,7 +256,7 @@ struct SettingsSheet: View {
                         tr("Elegí el control «Atajos» de iOS y, en él, «Guardar en Slots»."),
                     ]
                 )
-            }
+            } }
             block("Widgets") {
                 guide(
                     icon: "square.grid.2x2",

@@ -163,7 +163,7 @@ struct SlotsScreen: View {
                 .onTapGesture { if !isEditing, let library = activeLibrary { renameRequest = .library(library) } }
                 .accessibilityAction(named: tr("Renombrar biblioteca")) { if let library = activeLibrary { renameRequest = .library(library) } }
             Spacer(minLength: SlotsSpace.s)
-            if !isEditing {
+            if !isEditing && Features.history {
                 Button { showHistory = true } label: {
                     Image(systemName: "clock.arrow.circlepath")
                         .font(.system(size: 17, weight: .medium))

@@ -70,6 +70,7 @@
 		4C87544BE36CDBB57AA9F6D8 /* WorkspaceEntities.swift in Sources */ = {isa = PBXBuildFile; fileRef = 842A6BD02E1374398ABDFC84 /* WorkspaceEntities.swift */; };
 		4E161153633567DF2E420E9A /* Slot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 799E67567AD98C53AED1A6B8 /* Slot.swift */; };
 		4E6D2FEDBE82D87BFE0FC36D /* NotchNotice.swift in Sources */ = {isa = PBXBuildFile; fileRef = F6B29BEA4868030AF4ADA383 /* NotchNotice.swift */; };
+		4FD6ED81E5C190DBCD58D428 /* Features.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A4E1AFEE5ACBF2C4B5B02B5 /* Features.swift */; };
 		4FF60B881DEA5D7C1E63375C /* SlotsWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2E056027640CC0F9844904BA /* SlotsWidget.swift */; };
 		532EF9437B2BE061297A969A /* AccountService.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3E6E4712BF751C02ACF8440 /* AccountService.swift */; };
 		53601E08A24B31E034347453 /* FileClip.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED6933B08D67701E7C32F1FD /* FileClip.swift */; };
@@ -261,6 +262,7 @@
 		23A64BAFFA5139B4A87269AD /* PanelFloatingLibraryTrash.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PanelFloatingLibraryTrash.swift; sourceTree = "<group>"; };
 		279A89FD0850AFC9891FEE6D /* MenuBarGuide.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuBarGuide.swift; sourceTree = "<group>"; };
 		285A8A04AECFD9B9EB2AC1EA /* ClipItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClipItem.swift; sourceTree = "<group>"; };
+		2A4E1AFEE5ACBF2C4B5B02B5 /* Features.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features.swift; sourceTree = "<group>"; };
 		2C2D4C9E4DA27F83EFD2BEDE /* SharedAssets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = SharedAssets.xcassets; sourceTree = "<group>"; };
 		2CAA0E362F8D30646F3F7C48 /* DeleteLibraryFormView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeleteLibraryFormView.swift; sourceTree = "<group>"; };
 		2DCFDD565B98C8B5733679A0 /* PanelLibraryBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PanelLibraryBar.swift; sourceTree = "<group>"; };
@@ -684,6 +686,7 @@
 				30676D7E6A684359BE9A653F /* AppearanceMode.swift */,
 				6B3DBE61570EA7753BE0D7BD /* AppModel.swift */,
 				E08A644B397C5F630A3A771A /* DebugSampleData.swift */,
+				2A4E1AFEE5ACBF2C4B5B02B5 /* Features.swift */,
 				3D7FAF7089BC20C0292C4DC3 /* RootView.swift */,
 				0FF8F414B8C76E67DD150726 /* SlotsApp.swift */,
 				46B74252CCBB9B165DC15020 /* SlotsShortcuts.swift */,
@@ -1128,6 +1131,7 @@
 				88E93B74A7628FDEC691592B /* EmptyLibraryView.swift in Sources */,
 				9E3BD2A046FA8BE9EF925823 /* EnglishStrings.swift in Sources */,
 				5727EDE5294EB783A7FE33D5 /* EnglishStringsIOS.swift in Sources */,
+				4FD6ED81E5C190DBCD58D428 /* Features.swift in Sources */,
 				53601E08A24B31E034347453 /* FileClip.swift in Sources */,
 				617B6B46E611DF99EC7865D4 /* HexColor.swift in Sources */,
 				43D0C5940BA7FB9315E5ADD6 /* HistorySheet.swift in Sources */,
@@ -1364,7 +1368,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = SlotsIOS/Resources/Slots.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
-				CURRENT_PROJECT_VERSION = 4;
+				CURRENT_PROJECT_VERSION = 5;
 				INFOPLIST_FILE = SlotsIOS/Resources/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -1462,7 +1466,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = SlotsWidgets/SlotsWidgets.entitlements;
-				CURRENT_PROJECT_VERSION = 4;
+				CURRENT_PROJECT_VERSION = 5;
 				INFOPLIST_FILE = SlotsWidgets/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -1503,7 +1507,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = SlotsIOS/Resources/Slots.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
-				CURRENT_PROJECT_VERSION = 4;
+				CURRENT_PROJECT_VERSION = 5;
 				INFOPLIST_FILE = SlotsIOS/Resources/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -1523,7 +1527,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = SlotsWidgets/SlotsWidgets.entitlements;
-				CURRENT_PROJECT_VERSION = 4;
+				CURRENT_PROJECT_VERSION = 5;
 				INFOPLIST_FILE = SlotsWidgets/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				LD_RUNPATH_SEARCH_PATHS = (
