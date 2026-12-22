@@ -76,13 +76,15 @@ fun HojaBiblioteca(biblioteca: app.getslots.data.Biblioteca?, vm: SlotsViewModel
             EtiquetaCampo(stringResource(R.string.field_name))
             CampoSlots(nombre, { nombre = it }, "")
         }
+        val repetido = vm.nombreRepetido(nombre, biblioteca?.id)
+        if (repetido) Text(stringResource(R.string.library_name_taken), style = slotsText(13f, medium = false), color = SlotsColor.RosadoTexto)
         BotonPrimario(
             stringResource(if (biblioteca == null) R.string.library_create else R.string.save),
             {
                 if (biblioteca == null) vm.crearBiblioteca(nombre) else vm.renombrar(biblioteca, nombre)
                 onCerrar()
             },
-            habilitado = nombre.isNotBlank(),
+            habilitado = nombre.isNotBlank() && !repetido,
         )
     }
 }

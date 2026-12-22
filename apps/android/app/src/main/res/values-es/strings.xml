@@ -46,7 +46,7 @@
     <string name="library_delete">Eliminar biblioteca</string>
     <string name="library_delete_title">¿Eliminar «%1$s»?</string>
     <string name="library_delete_message">También se eliminan sus slots. No se puede deshacer.</string>
-    <string name="edit_hint">Tocá una tarjeta para editarla · ✕ vacía el slot</string>
+    <string name="edit_hint">Arrastrá para reordenar o llevar un slot a otra biblioteca · Tocá una tarjeta para editarla · ✕ vacía el slot</string>
     <string name="empty_first">Tu primer\nslot</string>
     <string name="empty_library">%1$s está vacía</string>
     <string name="empty_body">Guardá acá lo que mandás todos los días: un link, una respuesta, una imagen.</string>
@@ -109,4 +109,26 @@
     <string name="appearance_auto">Automático</string>
     <string name="appearance_light">Claro</string>
     <string name="appearance_dark">Oscuro</string>
+    <string name="copy">Copiar</string>
+    <string name="copy_failed">No se pudo copiar</string>
+    <string name="removed_named">Quitaste “%1$s”</string>
+    <string name="cleared_named">Borraste “%1$s”</string>
+    <string name="view_content">Ver contenido</string>
+    <string name="bg_color">Color de fondo</string>
+    <string name="bg_default">Predeterminado (Piedra)</string>
+    <string name="bg_gradient">Degradé naranja (marca)</string>
+    <string name="bg_ink">Tinta</string>
+    <string name="bg_orange">Naranja</string>
+    <string name="bg_sand">Arena</string>
+    <string name="replace_clipboard">Reemplazar con el portapapeles</string>
+    <string name="paste_clipboard">Pegar portapapeles</string>
+    <string name="move_to">Mover a %1$s</string>
+    <string name="move_to_more">Mover a…</string>
+    <string name="add_content">Agregar contenido</string>
+    <string name="move_left">Mover a la izquierda</string>
+    <string name="move_right">Mover a la derecha</string>
+    <string name="drop_to_end">Soltá para mover al final</string>
+    <string name="slot_rename">Renombrar slot</string>
+    <string name="slot_name">Nombre del slot</string>
+    <string name="library_name_taken">Ya tenés una biblioteca con ese nombre.</string>
 </resources>

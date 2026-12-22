@@ -46,7 +46,7 @@
     <string name="library_delete">Delete library</string>
     <string name="library_delete_title">Delete “%1$s”?</string>
     <string name="library_delete_message">Its slots are deleted too. This can’t be undone.</string>
-    <string name="edit_hint">Tap a card to edit it · ✕ clears the slot</string>
+    <string name="edit_hint">Drag to reorder or move a slot to another library · Tap a card to edit it · ✕ clears the slot</string>
     <string name="empty_first">Your first\nslot</string>
     <string name="empty_library">%1$s is empty</string>
     <string name="empty_body">Save here what you send every day: a link, a reply, an image.</string>
@@ -109,4 +109,26 @@
     <string name="appearance_auto">Automatic</string>
     <string name="appearance_light">Light</string>
     <string name="appearance_dark">Dark</string>
+    <string name="copy">Copy</string>
+    <string name="copy_failed">Could not copy</string>
+    <string name="removed_named">Removed “%1$s”</string>
+    <string name="cleared_named">Cleared “%1$s”</string>
+    <string name="view_content">View content</string>
+    <string name="bg_color">Background color</string>
+    <string name="bg_default">Default (Stone)</string>
+    <string name="bg_gradient">Orange gradient (brand)</string>
+    <string name="bg_ink">Ink</string>
+    <string name="bg_orange">Orange</string>
+    <string name="bg_sand">Sand</string>
+    <string name="replace_clipboard">Replace with clipboard</string>
+    <string name="paste_clipboard">Paste clipboard</string>
+    <string name="move_to">Move to %1$s</string>
+    <string name="move_to_more">Move to…</string>
+    <string name="add_content">Add content</string>
+    <string name="move_left">Move left</string>
+    <string name="move_right">Move right</string>
+    <string name="drop_to_end">Drop to move to the end</string>
+    <string name="slot_rename">Rename slot</string>
+    <string name="slot_name">Slot name</string>
+    <string name="library_name_taken">You already have a library with that name.</string>
 </resources>

@@ -84,6 +84,15 @@ class SlotsViewModel(app: Application) : AndroidViewModel(app) {
 
     fun mover(id: String, destinoId: String) = viewModelScope.launch { repo.mover(id, destinoId) }
 
+    fun agregarSlotVacio(bibliotecaId: String, alTerminar: (Slot) -> Unit) = viewModelScope.launch { alTerminar(repo.agregarSlotVacio(bibliotecaId)) }
+    fun intercambiar(a: String, b: String) = viewModelScope.launch { repo.intercambiar(a, b) }
+    fun moverABiblioteca(id: String, bibliotecaId: String) = viewModelScope.launch { repo.moverABiblioteca(id, bibliotecaId) }
+    fun ponerFondo(id: String, fondo: String?) = viewModelScope.launch { repo.ponerFondo(id, fondo) }
+    fun renombrarSlot(id: String, titulo: String) = viewModelScope.launch { repo.renombrarSlot(id, titulo) }
+    fun reordenarBibliotecas(enOrden: List<Biblioteca>) = viewModelScope.launch { repo.reordenarBibliotecas(enOrden) }
+    fun nombreRepetido(nombre: String, excepto: String? = null) =
+        ui.value.bibliotecas.any { it.id != excepto && it.nombre.equals(nombre.trim(), ignoreCase = true) }
+
     fun deshacer(slot: Slot) = viewModelScope.launch { repo.restaurar(slot) }
 
     fun agregarAlHistorial(texto: String, alTerminar: (Boolean) -> Unit = {}) = viewModelScope.launch {

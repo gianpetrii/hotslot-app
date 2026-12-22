@@ -98,6 +98,18 @@ object Portapapeles {
     fun hayContenido(context: Context): Boolean =
         (context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).hasPrimaryClip()
 
+    /** Lo que hay copiado como contenido de slot: imagen, archivo o texto. */
+    fun leerContenido(context: Context): Contenido? {
+        val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+        val item = cm.primaryClip?.takeIf { it.itemCount > 0 }?.getItemAt(0) ?: return null
+        item.uri?.let { uri ->
+            val mime = context.contentResolver.getType(uri).orEmpty()
+            val importado = if (mime.startsWith("image/")) Adjuntos.importarImagen(context, uri) else Adjuntos.importarArchivo(context, uri)
+            if (importado != null) return importado
+        }
+        return item.coerceToText(context)?.toString()?.trim()?.ifEmpty { null }?.let { Contenido.Texto(it) }
+    }
+
     /** Lee el portapapeles. Solo desde la app en primer plano y cuando la persona lo pidió. */
     fun leerTexto(context: Context): String? {
         val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager

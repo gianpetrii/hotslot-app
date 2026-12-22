@@ -109,6 +109,54 @@ class SlotsRepository(
         alCambiar()
     }
 
+    /** «Nuevo slot» de la grilla: uno vacío al final, para ponerle nombre. */
+    suspend fun agregarSlotVacio(bibliotecaId: String): Slot {
+        val slot = Slot(bibliotecaId = bibliotecaId, orden = dao.ultimoOrdenSlot(bibliotecaId) + 1)
+        dao.guardarSlot(slot)
+        alCambiar()
+        return slot
+    }
+
+    /** Intercambia dos slots de la misma biblioteca (soltar una card sobre otra). */
+    suspend fun intercambiar(a: String, b: String) {
+        val uno = dao.slotPorId(a) ?: return
+        val otro = dao.slotPorId(b) ?: return
+        if (uno.bibliotecaId != otro.bibliotecaId) return
+        dao.guardarSlots(listOf(uno.copy(orden = otro.orden), otro.copy(orden = uno.orden)))
+        alCambiar()
+    }
+
+    /** Pasa el contenido a otra biblioteca: al primer slot vacío o a uno nuevo. El de origen queda vacío. */
+    suspend fun moverABiblioteca(id: String, bibliotecaId: String) {
+        val origen = dao.slotPorId(id) ?: return
+        if (origen.bibliotecaId == bibliotecaId || origen.vacio) return
+        db.withTransaction {
+            val destino = dao.slotsUnaVez(bibliotecaId).firstOrNull { it.vacio }
+                ?: Slot(bibliotecaId = bibliotecaId, orden = dao.ultimoOrdenSlot(bibliotecaId) + 1)
+            dao.guardarSlot(origen.copy(id = destino.id, bibliotecaId = bibliotecaId, orden = destino.orden))
+            dao.guardarSlot(Slot(id = origen.id, bibliotecaId = origen.bibliotecaId, orden = origen.orden))
+        }
+        alCambiar()
+    }
+
+    suspend fun ponerFondo(id: String, fondo: String?) {
+        val actual = dao.slotPorId(id) ?: return
+        dao.guardarSlot(actual.copy(fondo = fondo, actualizado = System.currentTimeMillis()))
+        alCambiar()
+    }
+
+    suspend fun renombrarSlot(id: String, titulo: String) {
+        val actual = dao.slotPorId(id) ?: return
+        dao.guardarSlot(actual.copy(titulo = titulo.trim(), actualizado = System.currentTimeMillis()))
+        alCambiar()
+    }
+
+    /** Guarda el orden nuevo de las bibliotecas. */
+    suspend fun reordenarBibliotecas(enOrden: List<Biblioteca>) {
+        db.withTransaction { enOrden.forEachIndexed { i, b -> dao.guardarOrdenBiblioteca(b.id, i + 1) } }
+        alCambiar()
+    }
+
     /** Deshace [borrarSlot]. */
     suspend fun restaurar(slot: Slot) {
         db.withTransaction {

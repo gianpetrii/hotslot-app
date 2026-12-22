@@ -33,7 +33,12 @@ import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
-import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
+import app.getslots.Features
+import app.getslots.ui.hojas.HojaContenido
+import app.getslots.ui.hojas.HojaNombreSlot
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.boundsInRoot
@@ -97,6 +102,12 @@ fun SlotsScreen(vm: SlotsViewModel = viewModel()) {
     var renombrando by remember { mutableStateOf<app.getslots.data.Biblioteca?>(null) }
     var borrando by remember { mutableStateOf<app.getslots.data.Biblioteca?>(null) }
     var hayPortapapeles by remember { mutableStateOf(false) }
+    var menuDe by remember { mutableStateOf<String?>(null) }
+    var viendo by remember { mutableStateOf<Slot?>(null) }
+    var renombrandoSlot by remember { mutableStateOf<Pair<Slot, Boolean>?>(null) }
+    val limitesPildoras = remember { mutableMapOf<String, androidx.compose.ui.geometry.Rect>() }
+    var destino by remember { mutableStateOf<String?>(null) }
+    val vibra = LocalHapticFeedback.current
     val limites = remember { mutableMapOf<String, androidx.compose.ui.geometry.Rect>() }
     var arrastrando by remember { mutableStateOf<String?>(null) }
     var desplazamiento by remember { mutableStateOf(androidx.compose.ui.geometry.Offset.Zero) }
@@ -108,14 +119,53 @@ fun SlotsScreen(vm: SlotsViewModel = viewModel()) {
     LaunchedEffect(deshacer) { if (deshacer != null) { delay(4000); deshacer = null } }
 
     val hayContenido = ui.slots.any { !it.vacio }
-    val textoSlotVaciado = stringResource(R.string.slot_cleared)
+    val textoNoCopiado = stringResource(R.string.copy_failed)
+    val idNuevo = "nuevo"
+
+    fun borrar(slot: Slot) {
+        val titulo = TextosTarjeta.titulo(contexto, slot)
+        val mensaje = contexto.getString(if (slot.vacio) R.string.removed_named else R.string.cleared_named, titulo)
+        vm.borrarSlot(slot.id) { previo -> previo?.let { deshacer = it to mensaje } }
+    }
+
+    fun pegarEn(slot: Slot) {
+        Portapapeles.leerContenido(contexto)?.let { c -> vm.ponerContenido(slot, c); vibra.performHapticFeedback(HapticFeedbackType.LongPress) }
+    }
+
+    fun nuevoAlFinal() {
+        ui.activa?.let { b -> vm.agregarSlotVacio(b.id) { renombrandoSlot = it to true } }
+    }
+
+    /** Sobre qué card, «Nuevo slot» o biblioteca está el centro de la card arrastrada. */
+    fun destinoDe(id: String): String? {
+        val centro = limites[id]?.center?.plus(desplazamiento) ?: return null
+        val visibles = ui.slots.map { it.id }.toSet() + idNuevo
+        return limitesPildoras.entries.firstOrNull { it.value.contains(centro) && it.key != ui.activa?.id }?.key
+            ?: limites.entries.firstOrNull { it.key != id && it.key in visibles && it.value.contains(centro) }?.key
+    }
+
+    fun soltar(id: String) {
+        val d = destinoDe(id)
+        when {
+            d == null -> Unit
+            d == idNuevo -> ui.slots.lastOrNull()?.let { vm.mover(id, it.id) }
+            ui.bibliotecas.any { it.id == d } -> vm.moverABiblioteca(id, d)
+            else -> vm.intercambiar(id, d)
+        }
+        if (d != null) vibra.performHapticFeedback(HapticFeedbackType.LongPress)
+        arrastrando = null; destino = null; desplazamiento = androidx.compose.ui.geometry.Offset.Zero
+    }
 
     fun tocar(slot: Slot) {
         if (editando) { pedido = PedidoSlot.Editar(slot); return }
         if (slot.vacio) { pedido = PedidoSlot.Editar(slot); return }
+        val titulo = TextosTarjeta.titulo(contexto, slot)
         if (Portapapeles.copiar(contexto, slot)) {
+            vibra.performHapticFeedback(HapticFeedbackType.LongPress)
             copiadoId = slot.id
-            aviso = Aviso(copiadoTxt, TextosTarjeta.titulo(contexto, slot))
+            aviso = Aviso(copiadoTxt, titulo)
+        } else {
+            aviso = Aviso(textoNoCopiado, titulo)
         }
     }
 
@@ -136,34 +186,56 @@ fun SlotsScreen(vm: SlotsViewModel = viewModel()) {
                     GrillaSlots {
                         ui.slots.forEach { slot ->
                             key(slot.id) {
-                                TarjetaSlot(
-                                    slot = slot, copiada = copiadoId == slot.id, editando = editando,
-                                    alTocar = { tocar(slot) }, alEditar = { pedido = PedidoSlot.Editar(slot) },
-                                    puedeVaciar = vm.puedeQuitar(slot),
-                                    alVaciar = { vm.borrarSlot(slot.id) { previo -> previo?.let { deshacer = it to textoSlotVaciado } } },
-                                    modifier = Modifier.filas(filasDe(slot))
+                                Box(
+                                    Modifier.filas(filasDe(slot))
                                         .onGloballyPositioned { limites[slot.id] = it.boundsInRoot() }
                                         .zIndex(if (arrastrando == slot.id) 1f else 0f)
                                         .graphicsLayer {
                                             if (arrastrando == slot.id) { translationX = desplazamiento.x; translationY = desplazamiento.y; scaleX = 1.04f; scaleY = 1.04f }
+                                            // Mientras una card dice «Copiado», las demás se atenúan.
+                                            alpha = if (copiadoId != null && copiadoId != slot.id) 0.55f else 1f
                                         }
-                                        .then(if (editando) Modifier.pointerInput(slot.id, ui.slots.size) {
-                                            detectDragGesturesAfterLongPress(
+                                        .then(if (editando) Modifier.pointerInput(slot.id, ui.slots) {
+                                            detectDragGestures(
                                                 onDragStart = { arrastrando = slot.id; desplazamiento = androidx.compose.ui.geometry.Offset.Zero },
-                                                onDrag = { c, d -> c.consume(); desplazamiento += d },
-                                                onDragEnd = {
-                                                    val centro = limites[slot.id]?.center?.plus(desplazamiento)
-                                                    val destino = centro?.let { c -> limites.entries.firstOrNull { it.key != slot.id && it.value.contains(c) }?.key }
-                                                    if (destino != null) vm.mover(slot.id, destino)
-                                                    arrastrando = null; desplazamiento = androidx.compose.ui.geometry.Offset.Zero
-                                                },
-                                                onDragCancel = { arrastrando = null; desplazamiento = androidx.compose.ui.geometry.Offset.Zero },
+                                                onDrag = { c, d -> c.consume(); desplazamiento += d; destino = destinoDe(slot.id) },
+                                                onDragEnd = { soltar(slot.id) },
+                                                onDragCancel = { arrastrando = null; destino = null; desplazamiento = androidx.compose.ui.geometry.Offset.Zero },
                                             )
                                         } else Modifier),
-                                )
+                                    propagateMinConstraints = true,
+                                ) {
+                                    TarjetaSlot(
+                                        slot = slot, copiada = copiadoId == slot.id, editando = editando,
+                                        alTocar = { tocar(slot) }, alEditar = { pedido = PedidoSlot.Editar(slot) },
+                                        puedeVaciar = vm.puedeQuitar(slot), alVaciar = { borrar(slot) },
+                                        alMantener = if (editando) null else ({ menuDe = slot.id; vibra.performHapticFeedback(HapticFeedbackType.LongPress) }),
+                                        esDestino = destino == slot.id,
+                                    )
+                                    Box {
+                                        MenuSlot(
+                                            abierto = menuDe == slot.id, slot = slot,
+                                            otras = ui.bibliotecas.filter { it.id != slot.bibliotecaId },
+                                            hayPortapapeles = hayPortapapeles, puedeQuitar = vm.puedeQuitar(slot),
+                                            acciones = AccionesSlot(
+                                                editar = { pedido = PedidoSlot.Editar(slot) },
+                                                verContenido = { viendo = slot },
+                                                renombrar = { renombrandoSlot = slot to false },
+                                                fondo = { vm.ponerFondo(slot.id, it) },
+                                                pegar = { pegarEn(slot) },
+                                                mover = { vm.moverABiblioteca(slot.id, it) },
+                                                vaciar = { borrar(slot) },
+                                            ),
+                                            onCerrar = { menuDe = null },
+                                        )
+                                    }
+                                }
                             }
                         }
-                        NuevoSlotTile { pedido = PedidoSlot.Nuevo() }
+                        NuevoSlotTile(
+                            esDestino = destino == idNuevo,
+                            modifier = Modifier.onGloballyPositioned { limites[idNuevo] = it.boundsInRoot() },
+                        ) { nuevoAlFinal() }
                     }
                 } else {
                     BibliotecaVacia(
@@ -184,12 +256,12 @@ fun SlotsScreen(vm: SlotsViewModel = viewModel()) {
             AnimatedVisibility(deshacer != null, enter = fadeIn() + slideInVertically { it }, exit = fadeOut() + slideOutVertically { it }) {
                 deshacer?.let { (slot, texto) ->
                     Row(
-                        Modifier.padding(horizontal = 16.dp).fillMaxWidth().height(48.dp).background(SlotsColor.AccionFondo, CircleShape).padding(start = 20.dp, end = 6.dp),
+                        Modifier.padding(horizontal = 16.dp).fillMaxWidth().height(56.dp).background(SlotsColor.AccionFondo, CircleShape).padding(start = 20.dp, end = 8.dp),
                         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween,
                     ) {
-                        Text(texto, style = slotsText(14f), color = SlotsColor.AccionTexto)
-                        Box(Modifier.height(36.dp).background(SlotsColor.AccionTexto.copy(alpha = 0.14f), CircleShape).clickable { vm.deshacer(slot); deshacer = null }.padding(horizontal = 16.dp), contentAlignment = Alignment.Center) {
-                            Text(stringResource(R.string.undo), style = slotsText(14f), color = SlotsColor.Naranja)
+                        Text(texto, style = slotsText(15f), color = SlotsColor.AccionTexto, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).padding(end = 8.dp))
+                        Box(Modifier.height(40.dp).background(SlotsColor.Naranja, CircleShape).clickable { vm.deshacer(slot); deshacer = null }.padding(horizontal = 16.dp), contentAlignment = Alignment.Center) {
+                            Text(stringResource(R.string.undo), style = slotsText(14f), color = Color.White)
                         }
                     }
                 }
@@ -198,6 +270,8 @@ fun SlotsScreen(vm: SlotsViewModel = viewModel()) {
                 bibliotecas = ui.bibliotecas, activaId = ui.activa?.id, cantidad = { ui.llenos[it] ?: 0 },
                 alElegir = { vm.elegir(it) }, alAgregar = { nuevaBiblioteca = true },
                 alRenombrar = { renombrando = it }, alBorrar = { borrando = it },
+                alMover = { b, i -> vm.reordenarBibliotecas(ui.bibliotecas.toMutableList().apply { remove(b); add(i, b) }) },
+                resaltada = destino, limites = limitesPildoras,
             )
         }
 
@@ -217,6 +291,10 @@ fun SlotsScreen(vm: SlotsViewModel = viewModel()) {
     if (ajustes) HojaAjustes(vm) { ajustes = false }
     if (nuevaBiblioteca) HojaBiblioteca(null, vm) { nuevaBiblioteca = false }
     renombrando?.let { b -> HojaBiblioteca(b, vm) { renombrando = null } }
+    renombrandoSlot?.let { (slot, nuevo) -> HojaNombreSlot(slot, nuevo, vm) { renombrandoSlot = null } }
+    viendo?.let { slot ->
+        HojaContenido(TextosTarjeta.titulo(contexto, slot), slot.contenido.orEmpty(), alCopiar = { tocar(slot) }) { viendo = null }
+    }
     borrando?.let { b ->
         HojaConfirmar(
             titulo = stringResource(R.string.library_delete_title, b.nombre),
@@ -238,8 +316,8 @@ private fun Cabecera(
             titulo, style = slotsText(44f, tracking = -0.04f, lineHeight = 1f), maxLines = 1, overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f).clickable(onClick = alTocarTitulo),
         )
-        if (!editando) BotonRedondo(Icons.Outlined.History, stringResource(R.string.tab_history), alHistorial)
-        if (editando) BotonRedondo(Icons.Outlined.Settings, stringResource(R.string.tab_settings), alAjustes)
+        if (!editando && Features.HISTORIAL) BotonRedondo(Icons.Outlined.History, stringResource(R.string.tab_history), alHistorial)
+        BotonRedondo(Icons.Outlined.Settings, stringResource(R.string.tab_settings), alAjustes)
         BotonRedondo(
             Icons.Outlined.Add, stringResource(R.string.slot_new), alNuevo,
             fondo = if (editando) SlotsColor.BotonSecundario else SlotsColor.AccionFondo, tinte = if (editando) SlotsColor.TextoPrincipal else SlotsColor.AccionTexto,
@@ -251,14 +329,15 @@ private fun Cabecera(
 
 /** Card punteada «Nuevo slot» al final de la grilla. */
 @Composable
-private fun NuevoSlotTile(alTocar: () -> Unit) {
+private fun NuevoSlotTile(esDestino: Boolean, modifier: Modifier = Modifier, alTocar: () -> Unit) {
+    val color = if (esDestino) SlotsColor.Naranja else SlotsColor.TextoSecundario
     Box(
-        Modifier.clickable(onClick = alTocar).bordePunteado(SlotsRadio.Card.dp),
+        modifier.clickable(onClick = alTocar).bordePunteado(SlotsRadio.Card.dp, color = if (esDestino) SlotsColor.Naranja else SlotsColor.BordePunteado),
         contentAlignment = Alignment.Center,
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Icon(Icons.Outlined.Add, null, Modifier.size(22.dp), tint = SlotsColor.TextoSecundario)
-            Text(stringResource(R.string.slot_new), style = slotsText(13f), color = SlotsColor.TextoSecundario)
+            Icon(Icons.Outlined.Add, null, Modifier.size(22.dp), tint = color)
+            Text(stringResource(if (esDestino) R.string.drop_to_end else R.string.slot_new), style = slotsText(15f), color = color, textAlign = TextAlign.Center)
         }
     }
 }

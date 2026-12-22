@@ -5,6 +5,10 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.DragIndicator
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
@@ -16,7 +20,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Edit
@@ -66,6 +69,7 @@ private fun colorDe(hex: String?): Color? =
     hex?.removePrefix("#")?.takeIf { it.length == 6 }?.toLongOrNull(16)?.let { Color(0xFF000000 or it) }
 
 /** Card de un slot en la grilla (mismas medidas que SlotCardView en iOS). */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun TarjetaSlot(
     slot: Slot,
@@ -76,6 +80,8 @@ fun TarjetaSlot(
     alVaciar: () -> Unit,
     puedeVaciar: Boolean,
     modifier: Modifier = Modifier,
+    alMantener: (() -> Unit)? = null,
+    esDestino: Boolean = false,
 ) {
     val contexto = LocalContext.current
     val vacia = slot.vacio
@@ -102,7 +108,8 @@ fun TarjetaSlot(
             .clip(forma)
             .then(if (vacia) Modifier.bordePunteado(SlotsRadio.Card.dp, trazo = 5f, hueco = 4f) else Modifier)
             .then(if (!vacia && !esImagen && TextosTarjeta.esOscuro(fondoHex)) Modifier.border(1.dp, SlotsColor.BordeCardOscura, forma) else Modifier)
-            .clickable(interactionSource = fuente, indication = null, onClick = alTocar),
+            .then(if (esDestino) Modifier.bordePunteado(SlotsRadio.Card.dp, color = SlotsColor.Naranja, grosor = 2.dp, trazo = 6f, hueco = 4f) else Modifier)
+            .combinedClickable(interactionSource = fuente, indication = null, onClick = alTocar, onLongClick = alMantener),
     ) {
         // Fondo
         when {
@@ -150,7 +157,13 @@ fun TarjetaSlot(
                         Modifier.size(24.dp).clip(RoundedCornerShape(9.dp)).background(if (claro) Color.White else SlotsColor.Naranja),
                         contentAlignment = Alignment.Center,
                     ) { Icon(Icons.Outlined.Check, null, Modifier.size(14.dp), tint = if (claro) SlotsColor.Naranja else Color.White) }
-                } else if (!editando && !vacia) {
+                } else if (editando) {
+                    Box(
+                        Modifier.size(28.dp).clip(RoundedCornerShape(9.dp))
+                            .background(if (sobreColor) Color.White.copy(alpha = 0.9f) else SlotsColor.BotonSecundario),
+                        contentAlignment = Alignment.Center,
+                    ) { Icon(Icons.Filled.DragIndicator, null, Modifier.size(16.dp), tint = if (sobreColor) SlotsColor.Tinta else SlotsColor.TextoPrincipal) }
+                } else if (!vacia) {
                     // Lápiz: abre el editor sin pasar por el toque principal.
                     Box(Modifier.size(32.dp).clickable(onClick = alEditar), contentAlignment = Alignment.TopEnd) {
                         Icon(Icons.Outlined.Edit, stringResource(R.string.edit), Modifier.padding(top = 2.dp).size(15.dp), tint = primario)

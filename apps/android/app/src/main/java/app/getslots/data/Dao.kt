@@ -50,6 +50,9 @@ interface SlotsDao {
     @Query("UPDATE bibliotecas SET nombre = :nombre, actualizada = :ahora WHERE id = :id")
     suspend fun renombrar(id: String, nombre: String, ahora: Long)
 
+    @Query("UPDATE bibliotecas SET orden = :orden WHERE id = :id")
+    suspend fun guardarOrdenBiblioteca(id: String, orden: Int)
+
     @Query("SELECT COALESCE(MAX(orden), 0) FROM slots WHERE bibliotecaId = :bibliotecaId")
     suspend fun ultimoOrdenSlot(bibliotecaId: String): Int
 
