@@ -4,18 +4,31 @@
 <meta charset="utf-8">
 <title>Slots</title>
 <style>
-  /* Colores de shared/design/tokens.json */
-  :root { --naranja:#E2501D; --tinta:#111111; --arena:#E7DED2; --papel:#F2F2F0; --piedra:#E6E3DE; --texto2:#5E5A56; }
+  /* Roles de shared/design/tokens.json (ver shared/design/dark-theme.md).
+     Automático sigue a Windows; al elegir Claro u Oscuro, Tauri cambia el esquema del WebView. */
+  :root {
+    color-scheme: light dark;
+    --fondo-base:#F2F2F0; --tarjeta-slot:#E6E3DE; --tecla-fondo:#F1EDE8;
+    --texto-principal:#111111; --texto-vacio:#5E5A56; --texto-secundario:#5E5A56;
+    --separador:rgba(0,0,0,.12);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --fondo-base:#0F0E0D; --tarjeta-slot:#4A453F; --tecla-fondo:#3A3734;
+      --texto-principal:#F2F2F0; --texto-vacio:#C9C4BD; --texto-secundario:#A9A39C;
+      --separador:rgba(255,255,255,.12);
+    }
+  }
   * { box-sizing: border-box; }
-  body { margin: 0; padding: 12px; background: var(--papel); color: var(--tinta);
+  body { margin: 0; padding: 12px; background: var(--fondo-base); color: var(--texto-principal);
          font: 14px "Segoe UI Variable", "Segoe UI", sans-serif; user-select: none; }
-  h1 { font-size: 13px; margin: 0 0 8px; color: var(--texto2); font-weight: 600; }
-  .slot { display: flex; gap: 10px; align-items: center; background: var(--arena); border-radius: 10px;
+  h1 { font-size: 13px; margin: 0 0 8px; color: var(--texto-secundario); font-weight: 600; }
+  .slot { display: flex; gap: 10px; align-items: center; background: var(--tarjeta-slot); border-radius: 10px;
           padding: 10px 12px; margin-bottom: 6px; min-height: 44px; }
-  .slot b { background: var(--tinta); color: var(--papel); border-radius: 6px; padding: 2px 8px; font-size: 12px; }
+  .slot b { background: var(--tecla-fondo); color: var(--texto-principal); border: 1px solid var(--separador); border-radius: 6px; padding: 2px 8px; font-size: 12px; }
   .slot span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
-  .vacio span { color: var(--texto2); }
-  p { color: var(--texto2); font-size: 12px; margin: 8px 0 0; }
+  .vacio span { color: var(--texto-vacio); }
+  p { color: var(--texto-secundario); font-size: 12px; margin: 8px 0 0; }
 </style>
 </head>
 <body>
@@ -30,7 +43,7 @@
     ).join("");
   }
   pintar([null, null, null, null, null]);
-  window.__TAURI__.event.listen("slots", e => pintar(e.payload));
+  window.__TAURI__?.event.listen("slots", e => pintar(e.payload));
 </script>
 </body>
 </html>

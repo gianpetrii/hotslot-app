@@ -16,6 +16,7 @@ Compuerta: el hito 0 (spike) valida el stack. Si el pegado o el panel no andan b
 - **Panel**: ventana `WS_EX_NOACTIVATE` para no sacarle el foco a la app destino.
 - **Pegado**: guardar la ventana activa al disparar el atajo, escribir el portapapeles, soltar los modificadores apretados y mandar Ctrl+V con `SendInput`. Si falla (ventana elevada, UIPI): dejar copiado y avisar, como en Mac.
 - **Atajos por defecto**: pegar `Ctrl+Shift+A/S/D/Q/W`; guardar `Ctrl+Shift+Alt+A/S/D/Q/W`. Nunca `Ctrl+Alt+letra` (es AltGr en teclados en español). Todos reasignables.
+- **Apariencia**: roles de `shared/design/tokens.json` como variables CSS en `ui/`; Automático/Claro/Oscuro con `set_theme` de Tauri (hoy en el menú de la bandeja; va a Ajustes cuando exista). Nada de `#FFFFFF`/`#000000` sueltos en pantallas.
 - **Datos**: SQLite en `%LOCALAPPDATA%\Slots`, imágenes como archivos. Solo local en la v1 (sin sync).
 - **Cuenta y licencia**: Firebase Auth por REST + `POST /license` (contrato en `shared/api/license.md`). `hardwareId` = SHA-256 de `slots-hw-v1:` + MachineGuid. Flag `isEnforced` apagado hasta probar el backend.
 - **Pago**: checkout de Polar en el navegador.

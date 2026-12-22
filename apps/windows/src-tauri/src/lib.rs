@@ -1,14 +1,15 @@
 //! Spike del hito 0: bandeja, atajos globales, panel que no roba el foco, guardar y pegar en slots en memoria.
 //! Atajos: pegar Ctrl+Shift+A/S/D/Q/W · guardar Ctrl+Shift+Alt+A/S/D/Q/W · panel Ctrl+Shift+Espacio.
 
+mod apariencia;
 mod log;
 mod paste;
 
 use std::sync::Mutex;
 use std::time::Duration;
-use tauri::menu::{Menu, MenuItem};
+use tauri::menu::{CheckMenuItem, Menu, MenuItem, Submenu};
 use tauri::tray::TrayIconBuilder;
-use tauri::{AppHandle, Emitter, Manager};
+use tauri::{AppHandle, Emitter, Manager, Theme};
 use tauri_plugin_clipboard_manager::ClipboardExt;
 use tauri_plugin_global_shortcut::{Code, GlobalShortcutExt, Modifiers, Shortcut, ShortcutState};
 
@@ -136,15 +137,38 @@ pub fn run() {
 
             let logs = MenuItem::with_id(app, "logs", "Abrir carpeta del log", true, None::<&str>)?;
             let salir = MenuItem::with_id(app, "salir", "Salir", true, None::<&str>)?;
-            let menu = Menu::with_items(app, &[&logs, &salir])?;
+            // Apariencia: cuando exista la ventana de Ajustes, el selector se muda ahí.
+            let actual = apariencia::leer();
+            app.handle().set_theme(actual);
+            let opcion = |id: &str, texto: &str, tema: Option<Theme>| {
+                CheckMenuItem::with_id(app, id, texto, true, actual == tema, None::<&str>)
+            };
+            let auto = opcion("automatico", "Automático", None)?;
+            let claro = opcion("claro", "Claro", Some(Theme::Light))?;
+            let oscuro = opcion("oscuro", "Oscuro", Some(Theme::Dark))?;
+            let apariencia_menu = Submenu::with_items(app, "Apariencia", true, &[&auto, &claro, &oscuro])?;
+            let menu = Menu::with_items(app, &[&apariencia_menu, &logs, &salir])?;
             TrayIconBuilder::new()
                 .tooltip("Slots")
                 .menu(&menu)
-                .on_menu_event(|app, e| {
+                .on_menu_event(move |app, e| {
                     match e.id.as_ref() {
                         "salir" => app.exit(0),
                         "logs" => {
                             let _ = std::process::Command::new("explorer").arg(log::carpeta()).spawn();
+                        }
+                        id @ ("automatico" | "claro" | "oscuro") => {
+                            let tema = match id {
+                                "claro" => Some(Theme::Light),
+                                "oscuro" => Some(Theme::Dark),
+                                _ => None,
+                            };
+                            app.set_theme(tema);
+                            apariencia::guardar(id);
+                            for (item, nombre) in [(&auto, "automatico"), (&claro, "claro"), (&oscuro, "oscuro")] {
+                                let _ = item.set_checked(id == nombre);
+                            }
+                            log!("apariencia: {id}");
                         }
                         _ => {}
                     }
