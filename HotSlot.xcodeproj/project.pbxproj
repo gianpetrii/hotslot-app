@@ -68,6 +68,7 @@
 		85E9FDAE7D5B83834AB1BAFE /* TutorialWindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E057144EE56C9766A59F210 /* TutorialWindowController.swift */; };
 		8A1E4F5E452F9201228BA817 /* PanelController.swift in Sources */ = {isa = PBXBuildFile; fileRef = EBD50D3AD7653F5FCEE0C092 /* PanelController.swift */; };
 		8AD33E79675CC9C6D12CAE99 /* Slot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D3D4575494AD564C842B7E3 /* Slot.swift */; };
+		8ADE554A2A3976CCD4F914BD /* LicenseVerifierTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5942F6B768092859E219BC2 /* LicenseVerifierTests.swift */; };
 		8FF03433C9CE0E0D64619F77 /* HistoryListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5705E3CE6DEACE6C0251D749 /* HistoryListView.swift */; };
 		91351D337157BD655C397576 /* InterTight-SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = CFB47B1DB3239FAF3E7E19E6 /* InterTight-SemiBold.ttf */; };
 		9390D140261244C9698AD849 /* LicenseLockView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 137CAF8D4EFE5C7D8EB9C70E /* LicenseLockView.swift */; };
@@ -82,6 +83,7 @@
 		A70A151FBA73404BD50BD612 /* FirebaseAuth in Frameworks */ = {isa = PBXBuildFile; productRef = 1A9B628CA6134357F19A1CED /* FirebaseAuth */; };
 		A8AE9AF960E27653C8416182 /* Telemetry.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7412C6D8E3680205603B447 /* Telemetry.swift */; };
 		AAB02DE1F528DDBEB6CA3EE0 /* BrandDisplay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 585B27068C55611BF34BD149 /* BrandDisplay.swift */; };
+		AD1ADA904C5060CEA9C1239C /* LicenseVerifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = 13B4B50877F56C65A826CD17 /* LicenseVerifier.swift */; };
 		B7A96F91F33FE780998A9FD9 /* HistoryStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 904BC54DEB4EA0FB71573C0A /* HistoryStoreTests.swift */; };
 		BC3257F1D4777AED145357B9 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = E8BB191D891B51BE059A339F /* GoogleService-Info.plist */; };
 		BD04365FFD34914E8C1E1402 /* TutorialView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7B480F80A63259C6A6F1FA3 /* TutorialView.swift */; };
@@ -133,6 +135,7 @@
 		099675B8BFE15486169F4C0B /* SlotStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SlotStoreTests.swift; sourceTree = "<group>"; };
 		0F806ECE71FCC38E52033D0F /* SlotGridView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SlotGridView.swift; sourceTree = "<group>"; };
 		137CAF8D4EFE5C7D8EB9C70E /* LicenseLockView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LicenseLockView.swift; sourceTree = "<group>"; };
+		13B4B50877F56C65A826CD17 /* LicenseVerifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LicenseVerifier.swift; sourceTree = "<group>"; };
 		15E5AFCA2F5BB3326F50E3C1 /* EnglishStrings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EnglishStrings.swift; sourceTree = "<group>"; };
 		19FC870A2B9262688DDFDF1B /* SlotsTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SlotsTheme.swift; sourceTree = "<group>"; };
 		20B4A39DBE858EBA6C607B55 /* WorkspaceEntities.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkspaceEntities.swift; sourceTree = "<group>"; };
@@ -197,6 +200,7 @@
 		A3D8A3FBDC8BD6954875D49B /* SettingsWindowController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsWindowController.swift; sourceTree = "<group>"; };
 		A40FD220B892E24EB59C423D /* LicenseService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LicenseService.swift; sourceTree = "<group>"; };
 		A51184CDE4DE57A7C42AA1D1 /* HotSlotApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HotSlotApp.swift; sourceTree = "<group>"; };
+		A5942F6B768092859E219BC2 /* LicenseVerifierTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LicenseVerifierTests.swift; sourceTree = "<group>"; };
 		A6CF8C198E8B698B91A020C3 /* PasteService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PasteService.swift; sourceTree = "<group>"; };
 		A7412C6D8E3680205603B447 /* Telemetry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Telemetry.swift; sourceTree = "<group>"; };
 		A8791B78D4ECD0F3FCA7B987 /* SlotsWorkspace.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SlotsWorkspace.swift; sourceTree = "<group>"; };
@@ -314,6 +318,7 @@
 				7AF0454A036C0C508088A7F3 /* AccountWindowController.swift */,
 				137CAF8D4EFE5C7D8EB9C70E /* LicenseLockView.swift */,
 				A40FD220B892E24EB59C423D /* LicenseService.swift */,
+				13B4B50877F56C65A826CD17 /* LicenseVerifier.swift */,
 				E677A712BD5A5F48E8E2AC8E /* ProfilePhotoStore.swift */,
 			);
 			path = Account;
@@ -390,6 +395,7 @@
 			children = (
 				E337777E4CDCB5C2D945FE7B /* ClipItemTests.swift */,
 				904BC54DEB4EA0FB71573C0A /* HistoryStoreTests.swift */,
+				A5942F6B768092859E219BC2 /* LicenseVerifierTests.swift */,
 				6238F039A823EDE67ECCA77A /* MoreSlotsTests.swift */,
 				71C0DE85941092439A8BE875 /* PasteboardRichTextTests.swift */,
 				099675B8BFE15486169F4C0B /* SlotStoreTests.swift */,
@@ -727,6 +733,7 @@
 			files = (
 				6D6DA5397C868548D19A305D /* ClipItemTests.swift in Sources */,
 				B7A96F91F33FE780998A9FD9 /* HistoryStoreTests.swift in Sources */,
+				8ADE554A2A3976CCD4F914BD /* LicenseVerifierTests.swift in Sources */,
 				EDCE1110A455CEB1540813D7 /* MoreSlotsTests.swift in Sources */,
 				028AFCE7E42D780057C6E8FD /* PasteboardRichTextTests.swift in Sources */,
 				2C243CEF754FA0B312FCF6AD /* SlotStoreTests.swift in Sources */,
@@ -777,6 +784,7 @@
 				828285DAB8290A808F7BA17A /* LibraryWorkspaceStore.swift in Sources */,
 				9390D140261244C9698AD849 /* LicenseLockView.swift in Sources */,
 				2A182CF5BD8E295285E5F960 /* LicenseService.swift in Sources */,
+				AD1ADA904C5060CEA9C1239C /* LicenseVerifier.swift in Sources */,
 				303A244C66BAB5A94B879DEE /* Localization.swift in Sources */,
 				DD176F09A23EF962DF1A68A9 /* MenuBarGuide.swift in Sources */,
 				F5876299FFE1C74613AB4747 /* MenuBarHint.swift in Sources */,
