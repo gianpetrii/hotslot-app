@@ -10,6 +10,21 @@ enum SlotCardCopy {
     /// Título mientras el usuario no le pone nombre: «Slot 1», «Slot 2»…
     static func unnamedTitle(for slot: Slot) -> String { "Slot \(slot.index)" }
 
+    /// Un slot con contenido y nombre vacío es «sin nombre» a propósito (mismo criterio que iOS):
+    /// la card no muestra título. Vacío y sin contenido sigue mostrando el de arranque.
+    static func isUnnamedOnPurpose(_ slot: Slot) -> Bool {
+        slot.content != nil && slot.label.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
+    /// Nombre para menús, avisos y lectores de pantalla: nunca vacío.
+    static func spokenTitle(for slot: Slot) -> String {
+        guard isUnnamedOnPurpose(slot) else { return visibleCardTitle(for: slot) }
+        if let preview = contentBodyPreview(for: slot), !preview.isEmpty {
+            return String(preview.prefix(40))
+        }
+        return metaSecondary(for: slot)
+    }
+
     static func metaSecondary(for slot: Slot) -> String {
         guard let content = slot.content else {
             return tr("Vacío")
@@ -42,6 +57,7 @@ enum SlotCardCopy {
 
     /// Título visible: el nombre custom gana siempre, incluso si el slot está vacío.
     static func visibleCardTitle(for slot: Slot) -> String {
+        if isUnnamedOnPurpose(slot) { return "" }
         if hasCustomLabel(slot) { return slotLabelDisplay(for: slot) }
         if slot.content == nil { return emptyPlaceholderTitle(for: slot) }
         return slotLabelDisplay(for: slot)
@@ -54,7 +70,8 @@ enum SlotCardCopy {
 
     /// Al editar, el placeholder de vacío no se mete en el campo.
     static func editingTitle(for slot: Slot) -> String {
-        hasCustomLabel(slot) ? slotLabelDisplay(for: slot) : unnamedTitle(for: slot)
+        if isUnnamedOnPurpose(slot) { return "" }
+        return hasCustomLabel(slot) ? slotLabelDisplay(for: slot) : unnamedTitle(for: slot)
     }
 
     static func emptyPlaceholderTitle(for slot: Slot) -> String {
@@ -77,6 +94,7 @@ enum SlotCardCopy {
     }
 
     static func displayTitle(for slot: Slot) -> String {
+        if isUnnamedOnPurpose(slot) { return spokenTitle(for: slot) }
         let label = slot.label.trimmingCharacters(in: .whitespacesAndNewlines)
         if !label.isEmpty, label != "Slot \(slot.index)" {
             return label

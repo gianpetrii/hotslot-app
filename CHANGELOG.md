@@ -4,6 +4,10 @@
 
 ## [1.7.0] — 2026-12-24
 
+### Slots sin nombre
+
+- Podés dejar un slot sin nombre: borrá el nombre (clic derecho › Renombrar…) y la card muestra más líneas del texto. Se sincroniza con el iPhone.
+
 ### Cuenta y suscripción
 
 - Slots ahora pide iniciar sesión y ofrece **30 días de prueba gratis**. Después, suscripción anual de USD 9,99 desde el botón «Suscribirme» (en Ajustes › Cuenta o en la tarjeta de bloqueo). Una suscripción vale en todos tus dispositivos (hasta 3).

@@ -19,6 +19,7 @@ Estado: `[ ]` pendiente · `[~]` en progreso · `[x]` hecho
 
 Cambios en `shared/` (o en otra plataforma) que le toca aplicar a cada una. Formato: `[ ] plataforma · qué · origen (fecha)`.
 
+- [x] mac · **Slot sin nombre:** vaciar el nombre de un slot con contenido lo deja sin título y con más texto (mismo criterio que iOS: título vacío) · iOS (2026-12-24), hecho en la 1.7.0
 - [x] mac · Tema oscuro (claro/oscuro/automático): fases 0 a 4 de `shared/design/dark-theme.md` §4, publicado en la 1.6.0 (2026-12-17) · Mac (2026-12-15)
 - [ ] ios · Tema oscuro con los roles de `shared/design/tokens.json`, selector Apariencia en Ajustes y cambio en caliente (ver `shared/design/dark-theme.md` §5) · Mac (2026-12-15)
 - [ ] windows · Tema oscuro desde el diseño: diccionarios Light/Dark con los roles, seguir el tema del sistema, selector Apariencia (ver `shared/design/dark-theme.md` §5) · Mac (2026-12-15)

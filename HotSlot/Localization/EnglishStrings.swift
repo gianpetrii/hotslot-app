@@ -169,6 +169,7 @@ enum EnglishStrings {
         "Clic para pegar": "Click to paste",
         "Nombre del slot": "Slot name",
         "Título": "Title",
+        "Sin nombre": "No name",
         "Color de fondo": "Background color",
         "Degradé naranja (marca)": "Orange gradient (brand)",
         "Reemplazar con el portapapeles": "Replace with the clipboard",
