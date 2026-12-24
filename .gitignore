@@ -27,3 +27,11 @@ dante/
 # HotSlot.xcodeproj
 functions/node_modules/
 functions/lib/
+
+# Backend: secretos locales del emulador
+functions/.secret.local
+functions/.env.local
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+functions/.env.demo-slots

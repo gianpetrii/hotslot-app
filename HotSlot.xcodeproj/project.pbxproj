@@ -30,6 +30,7 @@
 		16562824EDC61CA89E90200E /* SlotsTypography.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3202C6BC0302E36DC5DF2252 /* SlotsTypography.swift */; };
 		190C232657324142739D8022 /* SlotClipboard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7694F1C3336660276030FD67 /* SlotClipboard.swift */; };
 		19443A49D1759CF3AEEB699E /* Appearance.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1D41DDF0A63CEF2C00D7F4DB /* Appearance.swift */; };
+		196A1BAED1762811994E43D7 /* UnnamedSlotTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B975F0361C8B108FB8BD68FE /* UnnamedSlotTests.swift */; };
 		1B17E199882E6BF6729D5C9F /* ShortcutConflict.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0D7BCF8AAD91BA51ABE18E6 /* ShortcutConflict.swift */; };
 		1BEBD40631434B777BF77F74 /* BackdropController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8108F534EC224E3BA83D449B /* BackdropController.swift */; };
 		1C5BFE8EC5F7FDF09AFCA4AE /* NotchShelfController.swift in Sources */ = {isa = PBXBuildFile; fileRef = E40CD0B60757E63BD68A2371 /* NotchShelfController.swift */; };
@@ -115,6 +116,7 @@
 		85E9FDAE7D5B83834AB1BAFE /* TutorialWindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E057144EE56C9766A59F210 /* TutorialWindowController.swift */; };
 		88E93B74A7628FDEC691592B /* EmptyLibraryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 79D0BD4FF88CA860EBA2562C /* EmptyLibraryView.swift */; };
 		8A1E4F5E452F9201228BA817 /* PanelController.swift in Sources */ = {isa = PBXBuildFile; fileRef = EBD50D3AD7653F5FCEE0C092 /* PanelController.swift */; };
+		8ADE554A2A3976CCD4F914BD /* LicenseVerifierTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5942F6B768092859E219BC2 /* LicenseVerifierTests.swift */; };
 		8BC55A4D96A528EE7FB397AE /* SlotsIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0B4119C07A2A5CD6EA69966 /* SlotsIntents.swift */; };
 		8E12B920FF67565DE89DDAED /* Appearance.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1D41DDF0A63CEF2C00D7F4DB /* Appearance.swift */; };
 		8FF03433C9CE0E0D64619F77 /* HistoryListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5705E3CE6DEACE6C0251D749 /* HistoryListView.swift */; };
@@ -138,6 +140,7 @@
 		A70A151FBA73404BD50BD612 /* FirebaseAuth in Frameworks */ = {isa = PBXBuildFile; productRef = 1A9B628CA6134357F19A1CED /* FirebaseAuth */; };
 		A8AE9AF960E27653C8416182 /* Telemetry.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7412C6D8E3680205603B447 /* Telemetry.swift */; };
 		AAB02DE1F528DDBEB6CA3EE0 /* BrandDisplay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 585B27068C55611BF34BD149 /* BrandDisplay.swift */; };
+		AD1ADA904C5060CEA9C1239C /* LicenseVerifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = 13B4B50877F56C65A826CD17 /* LicenseVerifier.swift */; };
 		AEC8C25D06C852A47198B263 /* SlotPeekView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BF5EBEA8ED668643DADD3F4 /* SlotPeekView.swift */; };
 		B02A7EDBDB72EA5C89364914 /* SheetComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7860174C55426F53F4005D22 /* SheetComponents.swift */; };
 		B15141C972C04DB70747CCB0 /* SlotsPalette.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4F659C08E683DBFF3F00CCF /* SlotsPalette.swift */; };
@@ -254,6 +257,7 @@
 		0F806ECE71FCC38E52033D0F /* SlotGridView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SlotGridView.swift; sourceTree = "<group>"; };
 		0FF8F414B8C76E67DD150726 /* SlotsApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SlotsApp.swift; sourceTree = "<group>"; };
 		137CAF8D4EFE5C7D8EB9C70E /* LicenseLockView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LicenseLockView.swift; sourceTree = "<group>"; };
+		13B4B50877F56C65A826CD17 /* LicenseVerifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LicenseVerifier.swift; sourceTree = "<group>"; };
 		13C31C17D22541113A899D2C /* Localization.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Localization.swift; sourceTree = "<group>"; };
 		1509BFAEE5E15121F90CA461 /* HexColorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HexColorTests.swift; sourceTree = "<group>"; };
 		15E5AFCA2F5BB3326F50E3C1 /* EnglishStrings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EnglishStrings.swift; sourceTree = "<group>"; };
@@ -353,6 +357,7 @@
 		A3D8A3FBDC8BD6954875D49B /* SettingsWindowController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsWindowController.swift; sourceTree = "<group>"; };
 		A40FD220B892E24EB59C423D /* LicenseService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LicenseService.swift; sourceTree = "<group>"; };
 		A51184CDE4DE57A7C42AA1D1 /* HotSlotApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HotSlotApp.swift; sourceTree = "<group>"; };
+		A5942F6B768092859E219BC2 /* LicenseVerifierTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LicenseVerifierTests.swift; sourceTree = "<group>"; };
 		A6CF8C198E8B698B91A020C3 /* PasteService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PasteService.swift; sourceTree = "<group>"; };
 		A7412C6D8E3680205603B447 /* Telemetry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Telemetry.swift; sourceTree = "<group>"; };
 		A911DBA98261441FF883EE51 /* PanelView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PanelView.swift; sourceTree = "<group>"; };
@@ -362,6 +367,7 @@
 		B2D1316BB4DE807DAEF3BE55 /* SlotsIOS.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = SlotsIOS.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		B7B480F80A63259C6A6F1FA3 /* TutorialView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TutorialView.swift; sourceTree = "<group>"; };
 		B880BD3AB5B57E6D542F8B5F /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		B975F0361C8B108FB8BD68FE /* UnnamedSlotTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UnnamedSlotTests.swift; sourceTree = "<group>"; };
 		BD36EA0DCFD93B6DFACE95B8 /* AppSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppSettings.swift; sourceTree = "<group>"; };
 		BDDA3FBC60372A0053B464C3 /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
 		C349BC8D5A0BB79D81326F87 /* FileClipViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileClipViews.swift; sourceTree = "<group>"; };
@@ -500,6 +506,7 @@
 				7AF0454A036C0C508088A7F3 /* AccountWindowController.swift */,
 				137CAF8D4EFE5C7D8EB9C70E /* LicenseLockView.swift */,
 				A40FD220B892E24EB59C423D /* LicenseService.swift */,
+				13B4B50877F56C65A826CD17 /* LicenseVerifier.swift */,
 				E677A712BD5A5F48E8E2AC8E /* ProfilePhotoStore.swift */,
 			);
 			path = Account;
@@ -628,9 +635,11 @@
 				1509BFAEE5E15121F90CA461 /* HexColorTests.swift */,
 				904BC54DEB4EA0FB71573C0A /* HistoryStoreTests.swift */,
 				8F3E94A6D86C70BE575E9CBF /* IPhoneSlotEditingTests.swift */,
+				A5942F6B768092859E219BC2 /* LicenseVerifierTests.swift */,
 				6238F039A823EDE67ECCA77A /* MoreSlotsTests.swift */,
 				71C0DE85941092439A8BE875 /* PasteboardRichTextTests.swift */,
 				099675B8BFE15486169F4C0B /* SlotStoreTests.swift */,
+				B975F0361C8B108FB8BD68FE /* UnnamedSlotTests.swift */,
 				E6611E81B03FD128CF983626 /* WorkspaceDatabaseTests.swift */,
 			);
 			path = HotSlotTests;
@@ -1210,9 +1219,11 @@
 				4307570FB9E8F198EC50F40B /* HexColorTests.swift in Sources */,
 				B7A96F91F33FE780998A9FD9 /* HistoryStoreTests.swift in Sources */,
 				91490F53C2647F397DCD852B /* IPhoneSlotEditingTests.swift in Sources */,
+				8ADE554A2A3976CCD4F914BD /* LicenseVerifierTests.swift in Sources */,
 				EDCE1110A455CEB1540813D7 /* MoreSlotsTests.swift in Sources */,
 				028AFCE7E42D780057C6E8FD /* PasteboardRichTextTests.swift in Sources */,
 				2C243CEF754FA0B312FCF6AD /* SlotStoreTests.swift in Sources */,
+				196A1BAED1762811994E43D7 /* UnnamedSlotTests.swift in Sources */,
 				61A1F47699DC6F24EFC2B605 /* WorkspaceDatabaseTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -1261,6 +1272,7 @@
 				67466899667CCD561B3CD12A /* LibraryWorkspaceStore.swift in Sources */,
 				9390D140261244C9698AD849 /* LicenseLockView.swift in Sources */,
 				2A182CF5BD8E295285E5F960 /* LicenseService.swift in Sources */,
+				AD1ADA904C5060CEA9C1239C /* LicenseVerifier.swift in Sources */,
 				303A244C66BAB5A94B879DEE /* Localization.swift in Sources */,
 				DD176F09A23EF962DF1A68A9 /* MenuBarGuide.swift in Sources */,
 				F5876299FFE1C74613AB4747 /* MenuBarHint.swift in Sources */,
@@ -1437,7 +1449,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 42;
+				CURRENT_PROJECT_VERSION = 43;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = 53M8KYX8G4;
 				ENABLE_NS_ASSERTIONS = NO;
@@ -1452,7 +1464,7 @@
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				MACOSX_DEPLOYMENT_TARGET = 15.0;
-				MARKETING_VERSION = 1.6.0;
+				MARKETING_VERSION = 1.7.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -1597,7 +1609,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 42;
+				CURRENT_PROJECT_VERSION = 43;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = 53M8KYX8G4;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -1618,7 +1630,7 @@
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				MACOSX_DEPLOYMENT_TARGET = 15.0;
-				MARKETING_VERSION = 1.6.0;
+				MARKETING_VERSION = 1.7.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;

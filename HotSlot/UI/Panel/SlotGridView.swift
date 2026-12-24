@@ -416,6 +416,11 @@ private struct SlotCardView: View {
 
     private var hasContent: Bool { slot.content != nil }
 
+    /// Sin nombre a propósito no hay fila de título (salvo al editar o al confirmar la copia).
+    private var showsTitleRow: Bool {
+        isEditingLabel || isCopied || !SlotCardCopy.isUnnamedOnPurpose(slot)
+    }
+
     /// Esta card es la que se acaba de copiar con un clic (feedback igual al de iOS).
     private var isCopied: Bool { appState.copiedSlotIndex == slot.index }
     /// Hay otra card copiada: esta se apaga para que se note cuál fue.
@@ -469,7 +474,7 @@ private struct SlotCardView: View {
                     Text(preview)
                         .font(SlotsFont.textoUI)
                         .foregroundStyle(bodyTextColor)
-                        .lineLimit(isHovering ? 8 : 4)
+                        .lineLimit(showsTitleRow ? (isHovering ? 8 : 4) : 10)
                         .multilineTextAlignment(.leading)
                         .frame(maxWidth: .infinity, alignment: .topLeading)
                         .modifier(SlotReadableText(onDark: prefersLightContent))
@@ -482,8 +487,10 @@ private struct SlotCardView: View {
                         .modifier(SlotReadableText(onDark: prefersLightContent))
                 }
 
-                titleRow
-                    .frame(height: HotSlotDesign.slotTitleRowHeight, alignment: .bottomLeading)
+                if showsTitleRow {
+                    titleRow
+                        .frame(height: HotSlotDesign.slotTitleRowHeight, alignment: .bottomLeading)
+                }
             }
             .padding(SlotsSpace.m)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -672,7 +679,7 @@ private struct SlotCardView: View {
         HStack(alignment: .bottom, spacing: 6) {
             Group {
                 if isEditingLabel {
-                    TextField(isNewlyCreated ? tr("Nombre del slot") : tr("Título"), text: $labelDraft)
+                    TextField(isNewlyCreated ? tr("Nombre (opcional)") : hasContent ? tr("Sin nombre") : tr("Título"), text: $labelDraft)
                         .textFieldStyle(.plain)
                         .font(SlotsFont.tituloCard)
                         .foregroundStyle(titleColor)
@@ -780,7 +787,8 @@ private struct SlotCardView: View {
     private func commitLabelEdit() {
         guard isEditingLabel else { return }
         let trimmed = labelDraft.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty else {
+        // Vaciar el nombre de un slot con contenido lo deja sin nombre; en uno vacío no cambia nada.
+        guard !trimmed.isEmpty || hasContent else {
             cancelLabelEdit()
             return
         }

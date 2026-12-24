@@ -19,11 +19,14 @@ Estado: `[ ]` pendiente · `[~]` en progreso · `[x]` hecho
 
 Cambios en `shared/` (o en otra plataforma) que le toca aplicar a cada una. Formato: `[ ] plataforma · qué · origen (fecha)`.
 
-- [ ] mac · **Slot sin nombre:** poder dejar vacío el nombre de un slot con contenido (se guarda título vacío a propósito); la card no muestra título y deja más líneas al texto. El título vacío en un slot vacío sigue mostrando el de arranque. Ya está en el iPhone: sin casilla, el nombre es opcional (placeholder «Sin nombre») al crear y al editar; al crear, links, imágenes, archivos y colores sin nombre toman uno automático · iOS (2026-12-24)
+- [x] mac · **Slot sin nombre:** vaciar el nombre de un slot con contenido lo deja sin título y con más texto (mismo criterio que iOS: título vacío) · iOS (2026-12-24), hecho en la 1.7.0
 - [x] mac · Tema oscuro (claro/oscuro/automático): fases 0 a 4 de `shared/design/dark-theme.md` §4, publicado en la 1.6.0 (2026-12-17) · Mac (2026-12-15)
 - [x] ios · Tema oscuro con los roles de `shared/design/tokens.json`, selector Apariencia en Ajustes y cambio en caliente (ver `shared/design/dark-theme.md` §5) · Mac (2026-12-15)
 - [ ] windows · Tema oscuro desde el diseño: diccionarios Light/Dark con los roles, seguir el tema del sistema, selector Apariencia (ver `shared/design/dark-theme.md` §5) · Mac (2026-12-15)
 - [ ] android · Tema oscuro desde el diseño: esquema Material 3 claro/oscuro propio sin dynamic color, seguir el sistema, selector Apariencia (ver `shared/design/dark-theme.md` §5) · Mac (2026-12-15)
+- [ ] ios · Verificar la firma Ed25519 de la respuesta de `license`, guardar el comprobante firmado en caché y medir el tiempo con `now` del servidor (ver «Respuesta firmada» en `shared/api/license.md`; la referencia es `HotSlot/Account/LicenseVerifier.swift` del Mac) · Mac (2026-12-23)
+- [ ] windows · Al implementar la licencia, verificar la firma Ed25519 de `license` y usar la hora firmada del servidor (ver `shared/api/license.md`) · Mac (2026-12-23)
+- [ ] android · Al implementar la licencia, verificar la firma Ed25519 de `license` y usar la hora firmada del servidor (ver `shared/api/license.md`) · Mac (2026-12-23)
 - [x] ios · Enviar `hardwareId` al chequear la licencia (ver `shared/api/license.md`) · Mac (2026-12-04), hecho en la 1.0.2 (2026-12-24)
 - [x] ios · Aplicar el sistema de licencia (login obligatorio, 3 dispositivos, contrato en `shared/api/license.md`) · Mac (2026-11-30), activo en producción desde la 1.0.2 (2026-12-24)
 - [x] ios · Revisar reglas de Apple para cobrar la suscripción en iPhone: hace falta StoreKit dentro de la app (no alcanza con Polar); mismo precio que el Mac; el servidor unifica las dos fuentes de licencia · iOS (2026-12-04)

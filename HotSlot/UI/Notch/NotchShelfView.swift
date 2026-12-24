@@ -592,7 +592,7 @@ private struct NotchShelfTile: View {
                         Text(preview)
                             .font(SlotsFont.etiqueta)
                             .foregroundStyle(prefersLight ? Color.white : (usesThemeSurface ? SlotsColor.textoPrincipal : SlotsColor.tinta))
-                            .lineLimit(2)
+                            .lineLimit(SlotCardCopy.isUnnamedOnPurpose(slot) ? 4 : 2)
                             .multilineTextAlignment(.leading)
                             .modifier(SlotReadableText(onDark: prefersLight))
                     } else if !hasContent {
@@ -606,12 +606,14 @@ private struct NotchShelfTile: View {
 
                     Spacer(minLength: 0)
 
-                    Text(isCopied ? tr("Copiado") : SlotCardCopy.visibleCardTitle(for: slot))
-                        .font(.custom("InterTight-Medium", size: 14))
-                        .foregroundStyle(titleColor)
-                        .lineLimit(1)
-                        .multilineTextAlignment(.leading)
-                        .modifier(SlotReadableText(onDark: prefersLight))
+                    if isCopied || !SlotCardCopy.isUnnamedOnPurpose(slot) {
+                        Text(isCopied ? tr("Copiado") : SlotCardCopy.visibleCardTitle(for: slot))
+                            .font(.custom("InterTight-Medium", size: 14))
+                            .foregroundStyle(titleColor)
+                            .lineLimit(1)
+                            .multilineTextAlignment(.leading)
+                            .modifier(SlotReadableText(onDark: prefersLight))
+                    }
                 }
                 .padding(SlotsSpace.s + 2)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)

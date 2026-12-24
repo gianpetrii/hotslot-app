@@ -1,3 +1,4 @@
+import AppKit
 import SwiftUI
 
 /// Tarjeta de inicio de sesión (diseño de Dante, `05-flujos/cuenta`): 440 de ancho, radio 28, botones de 52.
@@ -125,9 +126,19 @@ struct AccountCardView: View {
                 .modifier(TextHover())
                 .frame(maxWidth: .infinity)
                 .padding(.top, 4)
+            } else {
+                // Con el login obligatorio la tarjeta tapa la pantalla: tiene que haber una salida.
+                Button(tr("Salir de Slots")) { NSApp.terminate(nil) }
+                    .buttonStyle(TextLinkPressStyle())
+                    .font(SettingsStyle.medium(14))
+                    .foregroundStyle(SlotsColor.textoPrincipal)
+                    .modifier(TextHover())
+                    .frame(maxWidth: .infinity)
+                    .padding(.top, 4)
             }
 
-            Text(tr("Al continuar aceptás la [Política de privacidad](https://getslots.app/privacy.html)."))
+            // `LocalizedStringKey` para que el enlace en Markdown se dibuje como enlace y no como texto.
+            Text(LocalizedStringKey(tr("Al continuar aceptás la [Política de privacidad](https://getslots.app/privacy.html).")))
                 .font(SettingsStyle.regular(12))
                 .foregroundStyle(SlotsColor.textoSecundario)
                 .tint(SlotsColor.textoSecundario)
