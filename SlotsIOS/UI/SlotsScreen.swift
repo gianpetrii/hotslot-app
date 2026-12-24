@@ -603,7 +603,7 @@ struct SlotsScreen: View {
             return
         }
         resetTask?.cancel()
-        let title = SlotCardText.title(slot)
+        let title = SlotCardText.spokenTitle(slot)
 
         guard model.copy(slot) else {
             UINotificationFeedbackGenerator().notificationOccurred(.warning)
@@ -642,7 +642,7 @@ struct SlotsScreen: View {
         withAnimation(.easeOut(duration: 0.2)) { removed = model.delete(slotId: slotId) }
         guard let removed else { return }
         let wasEmpty = removed.clipContent() == nil
-        let title = SlotCardText.title(removed)
+        let title = SlotCardText.spokenTitle(removed)
         undoTask?.cancel()
         withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
             undo = UndoNotice(slot: removed, message: wasEmpty ? trf("Quitaste “%@”", title) : trf("Borraste “%@”", title))

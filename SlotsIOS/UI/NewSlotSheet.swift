@@ -207,7 +207,7 @@ struct NewSlotSheet: View {
                 Button(tr("Elegir de Fotos"), systemImage: "photo.on.rectangle") { showPhotos = true }
                 Button(tr("Archivos"), systemImage: "folder") { showFiles = true }
             } label: {
-                changeLabel.background(.white.opacity(0.85), in: Capsule())
+                changeLabel.environment(\.colorScheme, .light).background(.white.opacity(0.85), in: Capsule())
             }
             .padding(10)
         }
@@ -305,10 +305,8 @@ struct NewSlotSheet: View {
 
     /// Acá sí se lee el portapapeles: lo pidió la persona. El tipo se detecta solo.
     private func useClipboard() {
-        guard let pasted = ClipboardReader.read() else {
-            clipboardAvailable = false
-            return
-        }
+        // Si no se pudo leer (por ejemplo, no se permitió pegar), el botón queda para reintentar.
+        guard let pasted = ClipboardReader.read() else { return }
         switch pasted {
         case .text(let string):
             kind = .text

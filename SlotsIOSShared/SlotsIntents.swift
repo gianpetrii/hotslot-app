@@ -46,7 +46,9 @@ struct SlotAppEntity: AppEntity {
 
     init(_ record: SlotRecord, libraryName: String) {
         let title = record.title.trimmingCharacters(in: .whitespacesAndNewlines)
-        self.init(id: record.id, title: title.isEmpty ? "Slot \(record.order)" : title, libraryName: libraryName)
+        // Sin nombre (a propósito): se muestra el comienzo del contenido, para reconocerlo en widgets y Atajos.
+        let fallback = record.clipContent().map { String($0.previewText.prefix(40)) } ?? "Slot \(record.order)"
+        self.init(id: record.id, title: title.isEmpty ? fallback : title, libraryName: libraryName)
     }
 
     /// Todos los slots con contenido, por biblioteca y posición.
