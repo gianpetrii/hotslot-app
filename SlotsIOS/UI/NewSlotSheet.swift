@@ -10,8 +10,6 @@ struct NewSlotSheet: View {
         var slotId: UUID?
         /// Abrir ya con lo que hay en el portapapeles («Guardar como slot»).
         var useClipboard = false
-        /// Desde la card «Nuevo slot»: siempre agrega uno al final, sin llenar un hueco.
-        var atEnd = false
         /// Contenido ya elegido (por ejemplo, un ítem del historial).
         var prefill: ClipContent?
     }
@@ -352,8 +350,7 @@ struct NewSlotSheet: View {
         guard let content else { return }
         // Sin nombre y texto común: queda vacío a propósito y la card muestra más del texto.
         let typed = name.trimmingCharacters(in: .whitespacesAndNewlines)
-        let title = typed.isEmpty ? autoName : typed
-        guard let id = model.saveNewSlot(content: content, title: title, noName: title.isEmpty, libraryId: libraryId, intoSlotId: request.slotId, atEnd: request.atEnd) else { return }
+        guard let id = model.saveNewSlot(content: content, title: typed, fallbackTitle: autoName, libraryId: libraryId, intoSlotId: request.slotId) else { return }
         onSaved(id, libraryId)
         dismiss()
     }

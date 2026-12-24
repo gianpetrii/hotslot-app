@@ -333,10 +333,10 @@ struct SlotsScreen: View {
         .zIndex(isCopied ? 1 : 0)
     }
 
-    /// Card punteada al final de la grilla, igual que en el Mac: crea un slot al final o recibe uno arrastrado.
+    /// Card punteada al final de la grilla, igual que en el Mac: crea un slot (en el primer lugar vacío) o recibe uno arrastrado.
     private var newSlotTile: some View {
         let isTarget = dropTargetId == Self.newTileId && draggingId != nil
-        return Button { newSlot = .init(atEnd: true) } label: {
+        return Button { newSlot = .init() } label: {
             VStack(spacing: SlotsSpace.s) {
                 Image(systemName: "plus")
                     .font(.system(size: 18, weight: .medium))
