@@ -9,7 +9,7 @@ enum EnglishStringsIOS {
         "Restringido": "Restricted",
         "Mi portfolio": "My portfolio",
         "Link\nbehance.net": "Link\nbehance.net",
-        "Texto\n8 palabras": "Text\n8 words",
+        "Texto\nTe respondo hoy.": "Text\nI’ll reply today.",
         "Archivo\nPDF · 212 KB": "File\nPDF · 212 KB",
         "Naranja de marca": "Brand orange",
         "Contrato.pdf": "Contract.pdf",

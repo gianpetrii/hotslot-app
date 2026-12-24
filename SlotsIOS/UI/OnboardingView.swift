@@ -234,7 +234,7 @@ private struct OnboardingSlotsDemo: View {
 
     private let items: [(title: String, detail: String, background: Color?, dark: Bool)] = [
         ("Mi portfolio", "Link\nbehance.net", nil, false),
-        ("Gracias por escribir", "Texto\n8 palabras", SlotsColor.cardOscura, true),
+        ("Gracias por escribir", "Texto\nTe respondo hoy.", SlotsColor.cardOscura, true),
         ("Naranja de marca", "Color\n#E2501D", SlotsColor.naranja, true),
         ("Contrato.pdf", "Archivo\nPDF · 212 KB", nil, false),
     ]
