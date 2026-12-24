@@ -87,3 +87,19 @@ The same subscription also unlocks Slots on Mac and Windows/web (multiplatform s
 ```
 
 > 1.0.1: el historial está oculto en la app (`Features.history = false`). Se sacó de la descripción, de las palabras clave y de las capturas (`03-historial.png` ya no se usa).
+
+## 1.0.2 (build 7) — enviada a revisión el 2026-12-24
+Publicación manual. Capturas 01 y 04 regeneradas (vista previa del texto y nueva hoja «Nuevo slot»).
+
+### Novedades en esta versión
+```
+• En las tarjetas de texto ahora ves el contenido, no la cantidad de palabras.
+• El nombre de los slots es opcional: sin nombre, se ve más del texto.
+• Nueva pantalla para crear un slot, más clara.
+• Los slots nuevos van al primer lugar libre de la biblioteca que elijas.
+• Mejoras en la cuenta y la suscripción.
+• Correcciones menores.
+```
+
+### Cambio en las notas para el revisor
+Se pide usar «Continue with Apple» o «Continue with Google»; con email hay que confirmar la dirección antes de entrar.
