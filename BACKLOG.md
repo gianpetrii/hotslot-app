@@ -19,12 +19,13 @@ Estado: `[ ]` pendiente · `[~]` en progreso · `[x]` hecho
 
 Cambios en `shared/` (o en otra plataforma) que le toca aplicar a cada una. Formato: `[ ] plataforma · qué · origen (fecha)`.
 
+- [ ] mac · **Slot sin nombre:** poder dejar vacío el nombre de un slot con contenido (se guarda título vacío a propósito); la card no muestra título y deja más líneas al texto. El título vacío en un slot vacío sigue mostrando el de arranque. Ya está en el iPhone (casilla «Dejar sin nombre» al crear y campo vacío al editar) · iOS (2026-12-24)
 - [x] mac · Tema oscuro (claro/oscuro/automático): fases 0 a 4 de `shared/design/dark-theme.md` §4, publicado en la 1.6.0 (2026-12-17) · Mac (2026-12-15)
-- [ ] ios · Tema oscuro con los roles de `shared/design/tokens.json`, selector Apariencia en Ajustes y cambio en caliente (ver `shared/design/dark-theme.md` §5) · Mac (2026-12-15)
+- [x] ios · Tema oscuro con los roles de `shared/design/tokens.json`, selector Apariencia en Ajustes y cambio en caliente (ver `shared/design/dark-theme.md` §5) · Mac (2026-12-15)
 - [ ] windows · Tema oscuro desde el diseño: diccionarios Light/Dark con los roles, seguir el tema del sistema, selector Apariencia (ver `shared/design/dark-theme.md` §5) · Mac (2026-12-15)
 - [ ] android · Tema oscuro desde el diseño: esquema Material 3 claro/oscuro propio sin dynamic color, seguir el sistema, selector Apariencia (ver `shared/design/dark-theme.md` §5) · Mac (2026-12-15)
-- [ ] ios · Enviar `hardwareId` al chequear la licencia (ver `shared/api/license.md`) · Mac (2026-12-04)
-- [ ] ios · Aplicar el sistema de licencia (login obligatorio, 3 dispositivos, contrato en `shared/api/license.md`) · Mac (2026-11-30)
+- [x] ios · Enviar `hardwareId` al chequear la licencia (ver `shared/api/license.md`) · Mac (2026-12-04), hecho en la 1.0.2 (2026-12-24)
+- [x] ios · Aplicar el sistema de licencia (login obligatorio, 3 dispositivos, contrato en `shared/api/license.md`) · Mac (2026-11-30), activo en producción desde la 1.0.2 (2026-12-24)
 - [x] ios · Revisar reglas de Apple para cobrar la suscripción en iPhone: hace falta StoreKit dentro de la app (no alcanza con Polar); mismo precio que el Mac; el servidor unifica las dos fuentes de licencia · iOS (2026-12-04)
 - [ ] mac · Código Swift compartido con el iPhone: la carpeta `Shared/` pasó a llamarse **`SlotsCore/`** (la minúscula `shared/` es la de documentos y chocaban en macOS). Los modelos llaman a `tr()` y `trf()` de `HotSlot/Localization`; el iPhone tiene un reemplazo mínimo en `SlotsIOSShared/Localization.swift` · iOS (2026-12-04)
 

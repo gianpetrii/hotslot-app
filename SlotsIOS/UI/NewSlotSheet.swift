@@ -41,6 +41,7 @@ struct NewSlotSheet: View {
     @State private var attachment: ClipContent?
     @State private var name = ""
     @State private var nameEdited = false
+    @State private var noName = false
     @State private var libraryId = UUID()
     @State private var clipboardAvailable = false
     @State private var photoItem: PhotosPickerItem?
@@ -89,9 +90,26 @@ struct NewSlotSheet: View {
 
                 VStack(spacing: SlotsSpace.s) {
                     FieldLabel(text: tr("Nombre de la tarjeta"))
-                    SheetTextField(placeholder: suggestedName, text: $name, isFocused: focus == .name)
+                    SheetTextField(placeholder: noName ? tr("Sin nombre") : suggestedName, text: $name, isFocused: focus == .name)
                         .focused($focus, equals: .name)
                         .onChange(of: name) { _, _ in if focus == .name { nameEdited = true } }
+                        .disabled(noName)
+                        .opacity(noName ? 0.5 : 1)
+                    Button {
+                        noName.toggle()
+                        if noName { name = ""; focus = nil }
+                    } label: {
+                        HStack(spacing: 8) {
+                            Image(systemName: noName ? "checkmark.square.fill" : "square")
+                                .foregroundStyle(noName ? SlotsColor.naranja : SlotsColor.textoSecundario)
+                            Text(tr("Dejar sin nombre, para ver más del texto"))
+                                .slotsText(14, medium: false)
+                                .foregroundStyle(SlotsColor.textoSecundario)
+                            Spacer(minLength: 0)
+                        }
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityAddTraits(noName ? .isSelected : [])
                 }
 
                 VStack(spacing: SlotsSpace.s) {
@@ -336,7 +354,7 @@ struct NewSlotSheet: View {
     private func save() {
         guard let content else { return }
         let title = nameEdited && !name.trimmingCharacters(in: .whitespaces).isEmpty ? name : (name.isEmpty ? suggestedName : name)
-        guard let id = model.saveNewSlot(content: content, title: title, libraryId: libraryId, intoSlotId: request.slotId, atEnd: request.atEnd) else { return }
+        guard let id = model.saveNewSlot(content: content, title: title, noName: noName, libraryId: libraryId, intoSlotId: request.slotId, atEnd: request.atEnd) else { return }
         onSaved(id, libraryId)
         dismiss()
     }

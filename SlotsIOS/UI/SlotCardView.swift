@@ -13,6 +13,9 @@ struct SlotCardView: View {
     var isDropTarget = false
 
     private var content: ClipContent? { slot.clipContent() }
+    private var preview: String? { SlotCardText.preview(slot) }
+    /// Un slot sin nombre (a propósito) no muestra título y deja más lugar al texto.
+    private var hasTitle: Bool { !SlotCardText.title(slot).isEmpty }
     private var isEmpty: Bool { content == nil }
 
     private var imageFileName: String? {
@@ -61,11 +64,26 @@ struct SlotCardView: View {
                 }
                 // En modo Editar no se repite el tipo y el detalle (ni el número de un slot vacío): ya se ven en la vista normal.
                 if !showsHandle {
-                    Text(isEmpty ? "Slot \(slot.order)" : "\(SlotCardText.kindLabel(slot))\n\(SlotCardText.detail(slot))")
-                        .slotsText(12, lineHeight: 1.2)
-                        .foregroundStyle(secondary)
+                    if let preview {
+                        // Texto: se ve el contenido hasta cierto punto, no la cantidad de palabras.
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(SlotCardText.kindLabel(slot))
+                                .slotsText(12, lineHeight: 1.2)
+                                .foregroundStyle(secondary)
+                            Text(preview)
+                                .slotsText(13, medium: false, lineHeight: 1.25)
+                                .foregroundStyle(primary)
+                                .lineLimit(hasTitle ? 3 : 8)
+                                .multilineTextAlignment(.leading)
+                        }
                         .shadow(color: usesLightContent ? .black.opacity(0.25) : .clear, radius: 2, y: 1)
-                        .lineLimit(2)
+                    } else {
+                        Text(isEmpty ? "Slot \(slot.order)" : "\(SlotCardText.kindLabel(slot))\n\(SlotCardText.detail(slot))")
+                            .slotsText(12, lineHeight: 1.2)
+                            .foregroundStyle(secondary)
+                            .shadow(color: usesLightContent ? .black.opacity(0.25) : .clear, radius: 2, y: 1)
+                            .lineLimit(2)
+                    }
                 }
                 Spacer(minLength: SlotsSpace.s)
                 if isCopied {
@@ -90,12 +108,14 @@ struct SlotCardView: View {
                 }
             }
             Spacer(minLength: SlotsSpace.s)
-            Text(isCopied ? tr("Copiado") : isEmpty ? (SlotCardText.customTitle(slot) ?? tr("Vacío")) : SlotCardText.title(slot))
-                .slotsText(26, tracking: -0.035, lineHeight: 0.95)
-                .foregroundStyle(isEmpty ? SlotsColor.textoSecundario : primary)
-                .lineLimit(3)
-                .minimumScaleFactor(0.8)
-                .multilineTextAlignment(.leading)
+            if isCopied || isEmpty || hasTitle {
+                Text(isCopied ? tr("Copiado") : isEmpty ? (SlotCardText.customTitle(slot) ?? tr("Vacío")) : SlotCardText.title(slot))
+                    .slotsText(26, tracking: -0.035, lineHeight: 0.95)
+                    .foregroundStyle(isEmpty ? SlotsColor.textoSecundario : primary)
+                    .lineLimit(3)
+                    .minimumScaleFactor(0.8)
+                    .multilineTextAlignment(.leading)
+            }
         }
         .padding(SlotsSpace.m)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -163,9 +183,9 @@ struct SlotCardView: View {
     }
 
     private var accessibilityLabel: String {
-        if isCopied { return trf("%@, copiado", SlotCardText.title(slot)) }
-        if isEmpty { return trf("%@, vacío", SlotCardText.title(slot)) }
-        return trf("Copiar %@, %@", SlotCardText.title(slot), SlotCardText.kindLabel(slot))
+        if isCopied { return trf("%@, copiado", SlotCardText.spokenTitle(slot)) }
+        if isEmpty { return trf("%@, vacío", SlotCardText.spokenTitle(slot)) }
+        return trf("Copiar %@, %@", SlotCardText.spokenTitle(slot), SlotCardText.kindLabel(slot))
     }
 }
 

@@ -34,9 +34,29 @@ enum SlotCardText {
         }
     }
 
+    /// Título para mostrar. Un slot con contenido y sin nombre (a propósito) devuelve vacío; uno vacío siempre muestra «Slot N».
     static func title(_ slot: SlotRecord) -> String {
         let title = slot.title.trimmingCharacters(in: .whitespacesAndNewlines)
-        return title.isEmpty ? "Slot \(slot.order)" : title
+        if title.isEmpty { return slot.clipContent() == nil ? "Slot \(slot.order)" : "" }
+        return title
+    }
+
+    /// Título para lectores de pantalla y mensajes: nunca vacío.
+    static func spokenTitle(_ slot: SlotRecord) -> String {
+        let title = title(slot)
+        if !title.isEmpty { return title }
+        if let preview = preview(slot) { return String(preview.prefix(40)) }
+        return kindLabel(slot)
+    }
+
+    /// Texto de la card: el contenido hasta cierto punto, en lugar del conteo de palabras. `nil` si no es un texto común.
+    static func preview(_ slot: SlotRecord) -> String? {
+        guard case .text(let string)? = slot.clipContent(), slot.kind != .link else { return nil }
+        let trimmed = string.trimmingCharacters(in: .whitespacesAndNewlines)
+        if trimmed.isEmpty || hexColor(trimmed) != nil { return nil }
+        // Colapsa saltos de línea repetidos y limita el largo para no armar vistas enormes.
+        let collapsed = trimmed.replacingOccurrences(of: "\n{2,}", with: "\n", options: .regularExpression)
+        return String(collapsed.prefix(400))
     }
 
     /// El nombre que le puso la persona, o `nil` si sigue con el de arranque («Slot 3»).

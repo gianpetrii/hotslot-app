@@ -71,7 +71,7 @@ struct SlotContentSheet: View {
 
     var body: some View {
         VStack(spacing: SlotsSpace.m) {
-            SheetHeader(title: SlotCardText.title(slot), size: 32) { dismiss() }
+            SheetHeader(title: SlotCardText.spokenTitle(slot), size: 32) { dismiss() }
             ScrollView {
                 Text(text)
                     .font(SlotsFont.regular(17))

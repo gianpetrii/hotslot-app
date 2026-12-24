@@ -114,7 +114,7 @@ struct EditSlotSheet: View {
     private var titleField: some View {
         VStack(alignment: .leading, spacing: SlotsSpace.s) {
             FieldLabel(text: tr("Título de la tarjeta"))
-            TextField(tr("Título"), text: $title)
+            TextField(tr("Sin nombre"), text: $title)
                 .font(SlotsFont.medium(32))
                 .tracking(-0.035 * 32)
                 .foregroundStyle(SlotsColor.textoPrincipal)

@@ -13,6 +13,8 @@ enum EnglishStringsIOS {
         "Archivo\nPDF · 212 KB": "File\nPDF · 212 KB",
         "Naranja de marca": "Brand orange",
         "Contrato.pdf": "Contract.pdf",
+        "Sin nombre": "No name",
+        "Dejar sin nombre, para ver más del texto": "Leave unnamed to see more of the text",
         "Cambiar": "Change",
         "Agregar": "Add",
         "Deshacer": "Undo",

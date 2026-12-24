@@ -29,18 +29,18 @@ final class AppModel {
 
     /// Guarda un contenido nuevo. Va al slot indicado, o al primer slot vacío de la biblioteca, o a uno nuevo al final.
     @discardableResult
-    func saveNewSlot(content: ClipContent, title: String, libraryId: UUID, intoSlotId: UUID? = nil, atEnd: Bool = false) -> UUID? {
+    func saveNewSlot(content: ClipContent, title: String, noName: Bool = false, libraryId: UUID, intoSlotId: UUID? = nil, atEnd: Bool = false) -> UUID? {
         let name = title.trimmingCharacters(in: .whitespacesAndNewlines)
         let empty = atEnd ? nil : store.slots(for: libraryId).first { $0.clipContent() == nil }
         let target = intoSlotId.flatMap { store.slot(id: $0) }.flatMap { $0.libraryId == libraryId ? $0 : nil } ?? empty
         if let target {
             store.updateSlot(id: target.id) { record in
                 record.setContent(content)
-                if !name.isEmpty { record.title = name }
+                if noName { record.title = "" } else if !name.isEmpty { record.title = name }
             }
             return target.id
         }
-        guard let order = store.addSlot(toLibraryId: libraryId, content: content, title: name.isEmpty ? nil : name) else {
+        guard let order = store.addSlot(toLibraryId: libraryId, content: content, title: noName ? "" : (name.isEmpty ? nil : name)) else {
             return nil
         }
         return store.slots(for: libraryId).first { $0.order == order }?.id
@@ -51,7 +51,7 @@ final class AppModel {
         guard let original = store.slot(id: slotId) else { return }
         let name = title.trimmingCharacters(in: .whitespacesAndNewlines)
         store.updateSlot(id: slotId) { record in
-            if !name.isEmpty { record.title = name }
+            record.title = name   // vacío = sin nombre, a propósito
             if contentChanged { record.setContent(content) }
         }
         if libraryId != original.libraryId { move(slotId: slotId, toLibraryId: libraryId) }
