@@ -97,11 +97,16 @@ final class LicenseService {
         if !force, let snapshot, snapshot.uid == account?.profile?.uid, hasAccess,
            Date().timeIntervalSince1970 - snapshot.checkedAt < LicenseConfig.revalidateAfter,
            Date().timeIntervalSince1970 >= snapshot.checkedAt { return }
+        // Se marca antes de lanzar la tarea: si no, la app dibuja la tarjeta de bloqueo mientras la consulta todavía no empezó.
+        isChecking = true
         Task { await check() }
     }
 
     func check(removing deviceId: String? = nil) async {
-        guard let user = Auth.auth().currentUser else { return }
+        guard let user = Auth.auth().currentUser else {
+            isChecking = false
+            return
+        }
         isChecking = true
         lastError = nil
         defer { isChecking = false; onChange?() }
