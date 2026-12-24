@@ -1,14 +1,16 @@
+import CryptoKit
 import FirebaseAuth
+import Security
 import UIKit
 
 /// Ajustes del sistema de licencia (mismo contrato que el Mac: `shared/api/license.md`).
 enum LicenseConfig {
-    /// Como en el Mac, el bloqueo está apagado hasta publicar. En Debug se prueba con el interruptor de Ajustes › Cuenta.
+    /// En producción el bloqueo está siempre activo. En Debug se prueba con el interruptor de Ajustes › Cuenta.
     static var isEnforced: Bool {
         #if DEBUG
         UserDefaults.standard.bool(forKey: "slotsEnforceLicense")
         #else
-        false
+        true
         #endif
     }
     static let endpoint = URL(string: "https://us-central1-slots-app-65932.cloudfunctions.net/license")!
@@ -110,6 +112,7 @@ final class LicenseService {
                 "action": deviceId == nil ? "check" : "removeDevice",
                 "deviceId": Self.deviceId,
                 "deviceName": UIDevice.current.name,
+                "hardwareId": Self.hardwareId,
             ]
             if let deviceId { body["removeId"] = deviceId }
             if let signedTransaction { body["appleTransaction"] = signedTransaction }
@@ -159,12 +162,50 @@ final class LicenseService {
         offlineExpired = Date().timeIntervalSince1970 - snapshot.checkedAt > LicenseConfig.offlineTolerance
     }
 
-    /// Identificador de esta instalación (para contar dispositivos).
+    /// Identificador de este iPhone para contar dispositivos. Vive en el Llavero: sobrevive a desinstalar y reinstalar
+    /// (no se copia a otro teléfono). Si ya había uno en UserDefaults (versiones anteriores), se conserva para no duplicar el dispositivo.
     static var deviceId: String {
-        let key = "slots.deviceId"
-        if let id = UserDefaults.standard.string(forKey: key) { return id }
-        let id = UUID().uuidString
-        UserDefaults.standard.set(id, forKey: key)
+        let legacyKey = "slots.deviceId"
+        if let id = DeviceKeychain.read() {
+            return id
+        }
+        let id = UserDefaults.standard.string(forKey: legacyKey) ?? UUID().uuidString
+        DeviceKeychain.write(id)
         return id
+    }
+
+    /// Hash del identificador anterior, con el formato del contrato (`shared/api/license.md`). El servidor lo usa para que
+    /// crear cuentas nuevas o reinstalar no reinicie la prueba de 30 días.
+    static var hardwareId: String {
+        let digest = SHA256.hash(data: Data("slots-hw-v1:ios:\(deviceId)".utf8))
+        return digest.map { String(format: "%02x", $0) }.joined()
+    }
+}
+
+/// Guarda el identificador del dispositivo en el Llavero (solo este teléfono, disponible tras el primer desbloqueo).
+private enum DeviceKeychain {
+    private static let service = "com.hotslot.app.device"
+    private static let account = "deviceId"
+
+    private static var query: [String: Any] {
+        [kSecClass as String: kSecClassGenericPassword,
+         kSecAttrService as String: service,
+         kSecAttrAccount as String: account]
+    }
+
+    static func read() -> String? {
+        var q = query
+        q[kSecReturnData as String] = true
+        q[kSecMatchLimit as String] = kSecMatchLimitOne
+        var out: AnyObject?
+        guard SecItemCopyMatching(q as CFDictionary, &out) == errSecSuccess, let data = out as? Data else { return nil }
+        return String(data: data, encoding: .utf8)
+    }
+
+    static func write(_ value: String) {
+        var q = query
+        q[kSecValueData as String] = Data(value.utf8)
+        q[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
+        SecItemAdd(q as CFDictionary, nil)
     }
 }
