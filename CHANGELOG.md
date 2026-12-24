@@ -2,6 +2,16 @@
 
 ## [Sin publicar]
 
+## [1.7.0] — 2026-12-24
+
+### Cuenta y suscripción
+
+- Slots ahora pide iniciar sesión y ofrece **30 días de prueba gratis**. Después, suscripción anual de USD 9,99 desde el botón «Suscribirme» (en Ajustes › Cuenta o en la tarjeta de bloqueo). Una suscripción vale en todos tus dispositivos (hasta 3).
+- Si se termina la prueba o la suscripción, la app se bloquea, pero **nunca se borran tus slots ni tu historial**: al suscribirte vuelve todo.
+- La licencia se verifica con una respuesta firmada por el servidor: no se puede saltear editando archivos ni atrasando el reloj de la Mac.
+- Sin conexión, la app sigue funcionando hasta 14 días desde la última verificación.
+- Acceso gratis por invitación para quienes colaboran con Slots.
+
 ## [1.6.0] — 2026-12-17
 
 ### Tema oscuro

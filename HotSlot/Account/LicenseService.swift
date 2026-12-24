@@ -5,11 +5,11 @@ import IOKit
 
 /// Ajustes del sistema de licencia.
 enum LicenseConfig {
-    /// Mientras el backend no esté desplegado y probado, la app no bloquea a nadie.
-    static let isEnforced = false
+    /// Con la licencia encendida: login obligatorio, 30 días de prueba y después suscripción.
+    static let isEnforced = true
     static let endpoint = URL(string: "https://us-central1-slots-app-65932.cloudfunctions.net/license")!
-    /// Checkout de la suscripción anual (Polar). Se completa cuando exista el producto.
-    static let checkoutURL: URL? = nil
+    /// Checkout de la suscripción anual (Polar, producción).
+    static let checkoutURL: URL? = URL(string: "https://buy.polar.sh/polar_cl_tLGdnyjr8xA1tuic0FD2pnW91HJvHFvx5VAwq3ZUWFy")
     static let revalidateAfter: TimeInterval = 7 * 86_400
     static let offlineTolerance: TimeInterval = 14 * 86_400
 }
