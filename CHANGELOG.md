@@ -6,7 +6,7 @@
 
 ### Slots sin nombre
 
-- Podés dejar un slot sin nombre: borrá el nombre (clic derecho › Renombrar…) y la card muestra más líneas del texto. Se sincroniza con el iPhone.
+- El nombre es opcional: el texto que guardás sin nombre queda sin título y la card muestra más líneas. Links, colores, imágenes y archivos toman uno automático. Para quitar un nombre, borralo (clic derecho › Renombrar…).
 
 ### Cuenta y suscripción
 

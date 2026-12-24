@@ -679,7 +679,7 @@ private struct SlotCardView: View {
         HStack(alignment: .bottom, spacing: 6) {
             Group {
                 if isEditingLabel {
-                    TextField(isNewlyCreated ? tr("Nombre del slot") : hasContent ? tr("Sin nombre") : tr("Título"), text: $labelDraft)
+                    TextField(isNewlyCreated ? tr("Nombre (opcional)") : hasContent ? tr("Sin nombre") : tr("Título"), text: $labelDraft)
                         .textFieldStyle(.plain)
                         .font(SlotsFont.tituloCard)
                         .foregroundStyle(titleColor)

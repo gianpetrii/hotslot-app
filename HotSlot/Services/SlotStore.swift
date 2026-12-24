@@ -86,7 +86,7 @@ final class SlotStore {
     }
 
     func saveContent(index: Int, content: ClipContent) {
-        workspace.updateActiveSlot(order: index) { $0.setContent(content) }
+        workspace.updateActiveSlot(order: index) { $0.fill(with: content) }
     }
 
     func clearSlot(index: Int) {

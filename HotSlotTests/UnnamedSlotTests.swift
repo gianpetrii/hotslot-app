@@ -27,4 +27,10 @@ final class UnnamedSlotTests: XCTestCase {
         XCTAssertFalse(SlotCardCopy.isUnnamedOnPurpose(s))
         XCTAssertEqual(SlotCardCopy.visibleCardTitle(for: s), "Slot 3")
     }
+
+    func testGuardarSinNombreDejaElTextoSinTituloYNombraElResto() {
+        XCTAssertEqual(SlotRecord.automaticTitle(for: .text("Hola mundo")), "")
+        XCTAssertEqual(SlotRecord.automaticTitle(for: .text("https://www.getslots.app/x")), "getslots.app")
+        XCTAssertEqual(SlotRecord.automaticTitle(for: .text("e2470f")), "#E2470F")
+    }
 }

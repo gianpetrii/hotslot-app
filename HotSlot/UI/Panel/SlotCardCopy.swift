@@ -70,8 +70,7 @@ enum SlotCardCopy {
 
     /// Al editar, el placeholder de vacío no se mete en el campo.
     static func editingTitle(for slot: Slot) -> String {
-        if isUnnamedOnPurpose(slot) { return "" }
-        return hasCustomLabel(slot) ? slotLabelDisplay(for: slot) : unnamedTitle(for: slot)
+        hasCustomLabel(slot) ? slotLabelDisplay(for: slot) : ""
     }
 
     static func emptyPlaceholderTitle(for slot: Slot) -> String {

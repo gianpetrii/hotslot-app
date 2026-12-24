@@ -265,7 +265,7 @@ final class LibraryWorkspaceStore {
     /// Guarda un contenido en un slot de cualquier biblioteca (no solo la activa).
     func saveContent(_ content: ClipContent, order: Int, toLibraryId libraryId: UUID) {
         guard let idx = workspace.slots.firstIndex(where: { $0.libraryId == libraryId && $0.order == order }) else { return }
-        workspace.slots[idx].setContent(content)
+        workspace.slots[idx].fill(with: content)
         save()
     }
 
@@ -295,7 +295,9 @@ final class LibraryWorkspaceStore {
             createdAt: now,
             updatedAt: now
         )
-        if let content { record.setContent(content, now: now) }
+        if let content {
+            if title == nil { record.fill(with: content, now: now) } else { record.setContent(content, now: now) }
+        }
         workspace.slots.append(record)
         save()
         return order

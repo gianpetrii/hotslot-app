@@ -51,6 +51,34 @@ struct SlotRecord: Codable, Identifiable, Equatable, Sendable {
 
     /// Guarda (o vacía) el contenido y deja coherentes el tipo, los datos y el resumen.
     /// El título y el fondo de la card no se tocan: vaciar un slot los conserva.
+    /// Guardar en un slot vacío sin nombre propio (el nombre es opcional, mismo criterio que iOS):
+    /// el texto común queda sin título; links, colores, imágenes y archivos toman uno automático.
+    mutating func fill(with content: ClipContent, now: Date = Date()) {
+        if clipContent() == nil, title.isEmpty || title == "Slot \(order)" {
+            title = Self.automaticTitle(for: content)
+        }
+        setContent(content, now: now)
+    }
+
+    static func automaticTitle(for content: ClipContent) -> String {
+        switch content {
+        case .text(let string):
+            let trimmed = string.trimmingCharacters(in: .whitespacesAndNewlines)
+            if trimmed.lowercased().hasPrefix("http"), !trimmed.contains(where: \.isWhitespace),
+               let host = URL(string: trimmed)?.host {
+                return host.hasPrefix("www.") ? String(host.dropFirst(4)) : host
+            }
+            if trimmed.range(of: #"^#?[0-9A-Fa-f]{6}$"#, options: .regularExpression) != nil {
+                return trimmed.hasPrefix("#") ? trimmed.uppercased() : "#\(trimmed.uppercased())"
+            }
+            return ""
+        case .image:
+            return tr("Imagen")
+        case .file:
+            return content.fileName
+        }
+    }
+
     mutating func setContent(_ content: ClipContent?, now: Date = Date()) {
         textPayload = nil
         imageFileName = nil
