@@ -40,8 +40,6 @@ struct NewSlotSheet: View {
     /// Imagen o archivo elegido.
     @State private var attachment: ClipContent?
     @State private var name = ""
-    @State private var nameEdited = false
-    @State private var noName = false
     @State private var libraryId = UUID()
     @State private var clipboardAvailable = false
     @State private var photoItem: PhotosPickerItem?
@@ -75,41 +73,25 @@ struct NewSlotSheet: View {
             VStack(spacing: 14) {
                 SheetHeader(title: tr("Nuevo slot")) { dismiss() }
 
-                if clipboardAvailable, content == nil {
-                    ClipboardCard(actionTitle: "Usar", action: useClipboard)
-                }
-
-                contentField
-
+                // 1) Qué se guarda, 2) el contenido, 3) un nombre opcional, 4) dónde.
                 VStack(spacing: SlotsSpace.s) {
-                    FieldLabel(text: tr("Tipo"))
+                    FieldLabel(text: tr("¿Qué querés guardar?"))
                     HStack(spacing: SlotsSpace.s) {
                         ForEach(Kind.allCases) { option in kindButton(option) }
                     }
                 }
 
                 VStack(spacing: SlotsSpace.s) {
-                    FieldLabel(text: tr("Nombre de la tarjeta"))
-                    SheetTextField(placeholder: noName ? tr("Sin nombre") : suggestedName, text: $name, isFocused: focus == .name)
-                        .focused($focus, equals: .name)
-                        .onChange(of: name) { _, _ in if focus == .name { nameEdited = true } }
-                        .disabled(noName)
-                        .opacity(noName ? 0.5 : 1)
-                    Button {
-                        noName.toggle()
-                        if noName { name = ""; focus = nil }
-                    } label: {
-                        HStack(spacing: 8) {
-                            Image(systemName: noName ? "checkmark.square.fill" : "square")
-                                .foregroundStyle(noName ? SlotsColor.naranja : SlotsColor.textoSecundario)
-                            Text(tr("Dejar sin nombre, para ver más del texto"))
-                                .slotsText(14, medium: false)
-                                .foregroundStyle(SlotsColor.textoSecundario)
-                            Spacer(minLength: 0)
-                        }
+                    contentField
+                    if clipboardAvailable, content == nil {
+                        pasteButton
                     }
-                    .buttonStyle(.plain)
-                    .accessibilityAddTraits(noName ? .isSelected : [])
+                }
+
+                VStack(spacing: SlotsSpace.s) {
+                    FieldLabel(text: tr("Nombre (opcional)"))
+                    SheetTextField(placeholder: autoName.isEmpty ? tr("Sin nombre") : autoName, text: $name, isFocused: focus == .name)
+                        .focused($focus, equals: .name)
                 }
 
                 VStack(spacing: SlotsSpace.s) {
@@ -192,6 +174,23 @@ struct NewSlotSheet: View {
                 pickButton(tr("Elegir archivo"), icon: "folder") { showFiles = true }
             }
         }
+    }
+
+    /// Atajo para usar lo que hay en el portapapeles. No muestra el contenido: leerlo dispara el aviso de pegado del sistema.
+    private var pasteButton: some View {
+        Button(action: useClipboard) {
+            HStack(spacing: 8) {
+                Image(systemName: "doc.on.clipboard").font(.system(size: 14, weight: .medium))
+                Text(tr("Pegar lo que copiaste")).slotsText(14)
+            }
+            .foregroundStyle(SlotsColor.textoPrincipal)
+            .padding(.horizontal, 16)
+            .frame(height: 40)
+            .background(SlotsColor.botonSecundario, in: Capsule())
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint(tr("Usa lo que tenés copiado en cualquier app"))
     }
 
     private func imagePreview(_ fileName: String) -> some View {
@@ -277,18 +276,16 @@ struct NewSlotSheet: View {
 
     // MARK: - Acciones
 
-    /// Nombre sugerido según el contenido: el dominio de un link, el nombre del archivo, etc.
-    private var suggestedName: String {
+    /// Nombre automático para lo que sin título queda pobre: dominio del link, código de color, imagen o archivo.
+    /// El texto común no lleva: así la card muestra más del contenido.
+    private var autoName: String {
         guard let content else { return "" }
         switch content {
         case .text(let string):
             if string.lowercased().hasPrefix("http"), !string.contains(where: \.isWhitespace), let host = URL(string: string)?.host {
                 return host.hasPrefix("www.") ? String(host.dropFirst(4)) : host
             }
-            if let hex = SlotCardText.hexColor(string) { return hex }
-            let words = string.split(whereSeparator: \.isWhitespace)
-            let name = words.prefix(4).joined(separator: " ")
-            return words.count > 4 || name.count > 28 ? String(name.prefix(28)).trimmingCharacters(in: .whitespaces) + "…" : name
+            return SlotCardText.hexColor(string) ?? ""
         case .image: return tr("Imagen")
         case .file: return content.fileName
         }
@@ -353,8 +350,10 @@ struct NewSlotSheet: View {
 
     private func save() {
         guard let content else { return }
-        let title = nameEdited && !name.trimmingCharacters(in: .whitespaces).isEmpty ? name : (name.isEmpty ? suggestedName : name)
-        guard let id = model.saveNewSlot(content: content, title: title, noName: noName, libraryId: libraryId, intoSlotId: request.slotId, atEnd: request.atEnd) else { return }
+        // Sin nombre y texto común: queda vacío a propósito y la card muestra más del texto.
+        let typed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        let title = typed.isEmpty ? autoName : typed
+        guard let id = model.saveNewSlot(content: content, title: title, noName: title.isEmpty, libraryId: libraryId, intoSlotId: request.slotId, atEnd: request.atEnd) else { return }
         onSaved(id, libraryId)
         dismiss()
     }

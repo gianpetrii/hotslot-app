@@ -19,7 +19,7 @@ Estado: `[ ]` pendiente · `[~]` en progreso · `[x]` hecho
 
 Cambios en `shared/` (o en otra plataforma) que le toca aplicar a cada una. Formato: `[ ] plataforma · qué · origen (fecha)`.
 
-- [ ] mac · **Slot sin nombre:** poder dejar vacío el nombre de un slot con contenido (se guarda título vacío a propósito); la card no muestra título y deja más líneas al texto. El título vacío en un slot vacío sigue mostrando el de arranque. Ya está en el iPhone (casilla «Dejar sin nombre» al crear y campo vacío al editar) · iOS (2026-12-24)
+- [ ] mac · **Slot sin nombre:** poder dejar vacío el nombre de un slot con contenido (se guarda título vacío a propósito); la card no muestra título y deja más líneas al texto. El título vacío en un slot vacío sigue mostrando el de arranque. Ya está en el iPhone: sin casilla, el nombre es opcional (placeholder «Sin nombre») al crear y al editar; al crear, links, imágenes, archivos y colores sin nombre toman uno automático · iOS (2026-12-24)
 - [x] mac · Tema oscuro (claro/oscuro/automático): fases 0 a 4 de `shared/design/dark-theme.md` §4, publicado en la 1.6.0 (2026-12-17) · Mac (2026-12-15)
 - [x] ios · Tema oscuro con los roles de `shared/design/tokens.json`, selector Apariencia en Ajustes y cambio en caliente (ver `shared/design/dark-theme.md` §5) · Mac (2026-12-15)
 - [ ] windows · Tema oscuro desde el diseño: diccionarios Light/Dark con los roles, seguir el tema del sistema, selector Apariencia (ver `shared/design/dark-theme.md` §5) · Mac (2026-12-15)
