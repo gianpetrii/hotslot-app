@@ -4,13 +4,12 @@ import UniformTypeIdentifiers
 /// Qué se renombra desde la pantalla principal.
 enum RenameRequest: Identifiable {
     case library(Library)
-    /// `isNew`: slot recién creado con «Nuevo slot»; si se cierra sin nombre, se descarta.
-    case slot(SlotRecord, isNew: Bool)
+    case slot(SlotRecord)
 
     var id: UUID {
         switch self {
         case .library(let library): return library.id
-        case .slot(let slot, _): return slot.id
+        case .slot(let slot): return slot.id
         }
     }
 }
@@ -22,24 +21,23 @@ struct RenameSheet: View {
     let initialName: String
     /// Mensaje de error si el nombre no sirve (por ejemplo, repetido).
     var error: (String) -> String? = { _ in nil }
+    var allowsEmpty = false
     let onSave: (String) -> Void
-    var onCancel: () -> Void = {}
 
     @Environment(\.dismiss) private var dismiss
     @State private var name = ""
-    @State private var saved = false
     @FocusState private var focused: Bool
 
     private var trimmed: String { name.trimmingCharacters(in: .whitespacesAndNewlines) }
     private var errorText: String? { trimmed.isEmpty ? nil : error(trimmed) }
-    private var canSave: Bool { !trimmed.isEmpty && errorText == nil }
+    private var canSave: Bool { (allowsEmpty || !trimmed.isEmpty) && errorText == nil }
 
     var body: some View {
         VStack(spacing: SlotsSpace.m) {
             SheetHeader(title: title, size: 36) { dismiss() }
             VStack(spacing: SlotsSpace.s) {
                 FieldLabel(text: label)
-                SheetTextField(placeholder: "", text: $name, isFocused: focused)
+                SheetTextField(placeholder: allowsEmpty ? tr("Sin nombre") : "", text: $name, isFocused: focused)
                     .focused($focused)
                     .submitLabel(.done)
                     .onSubmit(save)
@@ -61,13 +59,11 @@ struct RenameSheet: View {
             name = initialName
             focused = true
         }
-        .onDisappear { if !saved { onCancel() } }
         .slotsSheetStyle(detents: [.height(errorText == nil ? 300 : 330)])
     }
 
     private func save() {
         guard canSave else { return }
-        saved = true
         onSave(trimmed)
         dismiss()
     }

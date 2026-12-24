@@ -336,7 +336,7 @@ struct SlotsScreen: View {
     /// Card punteada al final de la grilla, igual que en el Mac: crea un slot al final o recibe uno arrastrado.
     private var newSlotTile: some View {
         let isTarget = dropTargetId == Self.newTileId && draggingId != nil
-        return Button { createSlotAtEnd() } label: {
+        return Button { newSlot = .init(atEnd: true) } label: {
             VStack(spacing: SlotsSpace.s) {
                 Image(systemName: "plus")
                     .font(.system(size: 18, weight: .medium))
@@ -356,15 +356,6 @@ struct SlotsScreen: View {
         .buttonStyle(SlotCardButtonStyle())
         .accessibilityLabel(tr("Nuevo slot"))
         .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(Self.gridSpace)) } action: { cardFrames[Self.newTileId] = $0 }
-    }
-
-    /// Igual que el Mac: agrega un slot vacío al final y pide su nombre.
-    private func createSlotAtEnd() {
-        guard let library = activeLibrary,
-              let order = store.addSlot(toLibraryId: library.id),
-              let record = store.slots(for: library.id).first(where: { $0.order == order }) else { return }
-        highlightNew(record.id)
-        renameRequest = .slot(record, isNew: true)
     }
 
     private static let gridSpace = "slotsGrid"
@@ -542,7 +533,7 @@ struct SlotsScreen: View {
         }
     }
 
-    private func beginRename(_ slot: SlotRecord) { renameRequest = .slot(slot, isNew: false) }
+    private func beginRename(_ slot: SlotRecord) { renameRequest = .slot(slot) }
 
     @ViewBuilder private func renameSheet(for request: RenameRequest) -> some View {
         switch request {
@@ -554,18 +545,14 @@ struct SlotsScreen: View {
                 error: { model.isLibraryNameTaken($0, excluding: library.id) ? tr("Ya tenés una biblioteca con ese nombre.") : nil },
                 onSave: { store.renameLibrary(id: library.id, name: $0) }
             )
-        case .slot(let slot, let isNew):
+        case .slot(let slot):
             RenameSheet(
-                title: isNew ? tr("Nuevo slot") : tr("Renombrar slot"),
+                title: tr("Renombrar slot"),
                 label: tr("Nombre del slot"),
-                initialName: isNew ? "" : (SlotCardText.customTitle(slot) ?? (slot.clipContent() == nil ? "" : SlotCardText.title(slot))),
-                onSave: { name in store.updateSlot(id: slot.id) { $0.title = name } },
-                onCancel: {
-                    // Un slot nuevo sin nombre ni contenido se descarta, como Esc en el Mac.
-                    if isNew, let current = store.slot(id: slot.id), current.clipContent() == nil {
-                        withAnimation(.easeOut(duration: 0.2)) { _ = store.removeSlot(libraryId: current.libraryId, order: current.order) }
-                    }
-                }
+                initialName: SlotCardText.customTitle(slot) ?? (slot.clipContent() == nil ? "" : SlotCardText.title(slot)),
+                // Con contenido se puede dejar sin nombre.
+                allowsEmpty: slot.clipContent() != nil,
+                onSave: { name in store.updateSlot(id: slot.id) { $0.title = name } }
             )
         }
     }
