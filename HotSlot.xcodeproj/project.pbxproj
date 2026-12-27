@@ -55,6 +55,7 @@
 		3726AD86BCF2F30C02228F26 /* FeedbackSound.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB00CAB33F7731154F7391F1 /* FeedbackSound.swift */; };
 		37D2FF6F0F514DADD4FF3386 /* ClipItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 285A8A04AECFD9B9EB2AC1EA /* ClipItem.swift */; };
 		3A4860090D5B92CEEAEF8713 /* AccessibilityGrantSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC799AE46B9D3C3037098D02 /* AccessibilityGrantSection.swift */; };
+		3DDA862DCC12622AC1D2D2B3 /* LicenseVerifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = 13B4B50877F56C65A826CD17 /* LicenseVerifier.swift */; };
 		3E211D647EC7B47717400C3B /* InterTight-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 20B797933714326535479FA7 /* InterTight-Regular.ttf */; };
 		41F07A0E6F719FD89B617F4E /* SlotCardText.swift in Sources */ = {isa = PBXBuildFile; fileRef = 97810321A8C39A8076F3BA4F /* SlotCardText.swift */; };
 		4307570FB9E8F198EC50F40B /* HexColorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1509BFAEE5E15121F90CA461 /* HexColorTests.swift */; };
@@ -1148,6 +1149,7 @@
 				C13A2F46C7683FF42F0B59A1 /* LibraryWorkspaceStore.swift in Sources */,
 				5D5DEFA11A0255B02CE248BC /* LicenseLockView.swift in Sources */,
 				55593D366F0C35960961C344 /* LicenseService.swift in Sources */,
+				3DDA862DCC12622AC1D2D2B3 /* LicenseVerifier.swift in Sources */,
 				FFCAC1302C03AC62C9964CB2 /* LoadingView.swift in Sources */,
 				9DA8F6F9E4C797D6566F7574 /* Localization.swift in Sources */,
 				BBD37161D8BF269573970BDA /* NewLibrarySheet.swift in Sources */,

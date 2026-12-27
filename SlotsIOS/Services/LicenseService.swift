@@ -15,7 +15,6 @@ enum LicenseConfig {
     }
     static let endpoint = URL(string: "https://us-central1-slots-app-65932.cloudfunctions.net/license")!
     static let revalidateAfter: TimeInterval = 7 * 86_400
-    static let offlineTolerance: TimeInterval = 14 * 86_400
 }
 
 struct LicenseDevice: Codable, Equatable, Identifiable {
@@ -38,7 +37,11 @@ final class LicenseService {
         var status: Status
         var until: Double?
         var devices: [LicenseDevice]
-        var checkedAt: Double
+        /// Comprobante firmado por el servidor: lo que de verdad vale. El resto es para mostrar.
+        var proof: LicenseProof
+
+        /// Hora del servidor (segundos) en la última verificación.
+        var checkedAt: Double { proof.now / 1000 }
     }
 
     private struct Response: Decodable {
@@ -46,7 +49,14 @@ final class LicenseService {
         let until: Double?
         let devices: [LicenseDevice]
         let now: Double
+        let uid: String
+        let nonce: String
+        let sig: String
     }
+
+    /// La verificación de la firma es la misma que la del Mac (`HotSlot/Account/LicenseVerifier.swift`).
+    private let verifier: LicenseVerifier
+    init(verifier: LicenseVerifier = .production) { self.verifier = verifier }
 
     private(set) var snapshot: Snapshot?
     private(set) var isChecking = false
@@ -60,16 +70,20 @@ final class LicenseService {
     var signedTransaction: String?
 
     private weak var account: AccountService?
-    var status: Status? { snapshot?.status }
+    var status: Status? { snapshot.flatMap { Status(rawValue: $0.proof.status) } }
 
     /// ¿Puede usar la app? Sin sistema activo, siempre sí.
     var hasAccess: Bool {
         guard LicenseConfig.isEnforced else { return true }
-        guard account?.isSignedIn == true, let snapshot, !offlineExpired else { return false }
-        switch snapshot.status {
-        case .trial, .active, .grace, .free: return true
-        case .expired: return hasLocalSubscription
-        case .deviceLimit, .needsVerification: return false
+        guard account?.isSignedIn == true, let snapshot, let uid = account?.profile?.uid else { return false }
+        #if DEBUG
+        if ProcessInfo.processInfo.arguments.contains("-slotsFakeAccount") { return true }
+        #endif
+        switch verifier.verdict(for: snapshot.proof, uid: uid, deviceId: Self.deviceId) {
+        case .allowed: return true
+        // El servidor todavía no registró la compra hecha en este iPhone: vale la de StoreKit.
+        case .denied(.noAccessStatus): return status == .expired && hasLocalSubscription
+        case .denied: return false
         }
     }
 
@@ -81,8 +95,10 @@ final class LicenseService {
         #if DEBUG
         if ProcessInfo.processInfo.arguments.contains("-slotsFakeAccount") {
             let now = Date().timeIntervalSince1970
-            snapshot = Snapshot(uid: "demo", status: .trial, until: (now + 25 * 86_400) * 1000,
-                                devices: [LicenseDevice(id: "demo-1", name: "iPhone de Gian", lastSeen: now, current: true)], checkedAt: now)
+            let until = (now + 25 * 86_400) * 1000
+            snapshot = Snapshot(uid: "demo", status: .trial, until: until,
+                                devices: [LicenseDevice(id: "demo-1", name: "iPhone de Gian", lastSeen: now, current: true)],
+                                proof: LicenseProof(uid: "demo", deviceId: "demo-1", status: "trial", until: until, now: now * 1000, nonce: "", sig: ""))
             return
         }
         #endif
@@ -92,13 +108,20 @@ final class LicenseService {
     /// Se llama al abrir la app, al volver a primer plano y al iniciar sesión.
     func refreshIfNeeded(force: Bool = false) {
         guard account?.isSignedIn == true else { snapshot = nil; return }
-        if !force, let snapshot, snapshot.uid == account?.profile?.uid,
-           Date().timeIntervalSince1970 - snapshot.checkedAt < LicenseConfig.revalidateAfter { return }
+        // Solo se omite la consulta si el comprobante da acceso y es reciente según la hora del servidor.
+        if !force, let snapshot, snapshot.uid == account?.profile?.uid, hasAccess,
+           Date().timeIntervalSince1970 - snapshot.checkedAt < LicenseConfig.revalidateAfter,
+           Date().timeIntervalSince1970 >= snapshot.checkedAt { return }
+        // Se marca antes de lanzar la tarea para no dibujar el bloqueo mientras la consulta no empezó.
+        isChecking = true
         Task { await check() }
     }
 
     func check(removing deviceId: String? = nil) async {
-        guard let user = Auth.auth().currentUser else { return }
+        guard let user = Auth.auth().currentUser else {
+            isChecking = false
+            return
+        }
         isChecking = true
         lastError = nil
         defer { isChecking = false }
@@ -108,8 +131,10 @@ final class LicenseService {
             request.httpMethod = "POST"
             request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
             request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+            let nonce = UUID().uuidString
             var body: [String: Any] = [
                 "action": deviceId == nil ? "check" : "removeDevice",
+                "nonce": nonce,
                 "deviceId": Self.deviceId,
                 "deviceName": UIDevice.current.name,
                 "hardwareId": Self.hardwareId,
@@ -125,7 +150,14 @@ final class LicenseService {
                 return
             }
             let decoded = try JSONDecoder().decode(Response.self, from: data)
-            snapshot = Snapshot(uid: user.uid, status: decoded.status, until: decoded.until, devices: decoded.devices, checkedAt: Date().timeIntervalSince1970)
+            let proof = LicenseProof(uid: decoded.uid, deviceId: Self.deviceId, status: decoded.status.rawValue, until: decoded.until ?? 0, now: decoded.now, nonce: decoded.nonce, sig: decoded.sig)
+            // La respuesta tiene que ser de esta cuenta, de esta consulta y estar bien firmada: si no, no se usa.
+            guard decoded.nonce == nonce, decoded.uid == user.uid, verifier.isSignatureValid(proof) else {
+                lastError = tr("No pudimos verificar tu cuenta. Probá de nuevo.")
+                applyOfflineRule()
+                return
+            }
+            snapshot = Snapshot(uid: user.uid, status: decoded.status, until: decoded.until, devices: decoded.devices, proof: proof)
             offlineExpired = false
             saveCache()
         } catch {
@@ -148,6 +180,11 @@ final class LicenseService {
         guard let data = try? Data(contentsOf: Self.cacheURL),
               let cached = try? JSONDecoder().decode(Snapshot.self, from: data),
               cached.uid == account?.profile?.uid else { return }
+        // Un caché editado (o de una versión sin firma, que ni decodifica) no da acceso: hay que verificar con el servidor.
+        guard verifier.isSignatureValid(cached.proof), cached.proof.uid == cached.uid else {
+            try? FileManager.default.removeItem(at: Self.cacheURL)
+            return
+        }
         snapshot = cached
         applyOfflineRule()
     }
@@ -159,12 +196,14 @@ final class LicenseService {
 
     private func applyOfflineRule() {
         guard let snapshot else { return }
-        offlineExpired = Date().timeIntervalSince1970 - snapshot.checkedAt > LicenseConfig.offlineTolerance
+        // Demasiado tiempo sin conexión, o reloj atrasado respecto de la última hora firmada.
+        let verdict = verifier.verdict(for: snapshot.proof, uid: snapshot.uid, deviceId: Self.deviceId)
+        offlineExpired = verdict == .denied(.offlineExpired) || verdict == .denied(.clockBehind)
     }
 
     /// Identificador de este iPhone para contar dispositivos. Vive en el Llavero: sobrevive a desinstalar y reinstalar
     /// (no se copia a otro teléfono). Si ya había uno en UserDefaults (versiones anteriores), se conserva para no duplicar el dispositivo.
-    static var deviceId: String {
+    static let deviceId: String = {
         let legacyKey = "slots.deviceId"
         if let id = DeviceKeychain.read() {
             return id
@@ -172,7 +211,7 @@ final class LicenseService {
         let id = UserDefaults.standard.string(forKey: legacyKey) ?? UUID().uuidString
         DeviceKeychain.write(id)
         return id
-    }
+    }()
 
     /// Hash del identificador anterior, con el formato del contrato (`shared/api/license.md`). El servidor lo usa para que
     /// crear cuentas nuevas o reinstalar no reinicie la prueba de 30 días.

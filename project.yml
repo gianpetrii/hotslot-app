@@ -104,6 +104,8 @@ targets:
       - path: SlotsIOSShared
       - path: SlotsCore
       - path: HotSlot/Localization/EnglishStrings.swift
+      # Verificación de la firma de la licencia: la misma del Mac (solo lectura desde iOS).
+      - path: HotSlot/Account/LicenseVerifier.swift
       - path: HotSlot/Resources/Fonts
         buildPhase: resources
       # Mismo proyecto de Firebase y mismo bundle que el Mac: sirve el mismo plist.

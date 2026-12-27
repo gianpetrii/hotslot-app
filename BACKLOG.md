@@ -24,7 +24,8 @@ Cambios en `shared/` (o en otra plataforma) que le toca aplicar a cada una. Form
 - [x] ios · Tema oscuro con los roles de `shared/design/tokens.json`, selector Apariencia en Ajustes y cambio en caliente (ver `shared/design/dark-theme.md` §5) · Mac (2026-12-15)
 - [ ] windows · Tema oscuro desde el diseño: diccionarios Light/Dark con los roles, seguir el tema del sistema, selector Apariencia (ver `shared/design/dark-theme.md` §5) · Mac (2026-12-15)
 - [ ] android · Tema oscuro desde el diseño: esquema Material 3 claro/oscuro propio sin dynamic color, seguir el sistema, selector Apariencia (ver `shared/design/dark-theme.md` §5) · Mac (2026-12-15)
-- [ ] ios · Verificar la firma Ed25519 de la respuesta de `license`, guardar el comprobante firmado en caché y medir el tiempo con `now` del servidor (ver «Respuesta firmada» en `shared/api/license.md`; la referencia es `HotSlot/Account/LicenseVerifier.swift` del Mac) · Mac (2026-12-23)
+- [x] ios · Verificar la firma Ed25519 de la respuesta de `license`, guardar el comprobante firmado en caché y medir el tiempo con `now` del servidor (ver «Respuesta firmada» en `shared/api/license.md`; la referencia es `HotSlot/Account/LicenseVerifier.swift` del Mac) · Mac (2026-12-23) · iOS (2026-12-27), sale en la próxima versión
+- [ ] mac · `HotSlot/Account/LicenseVerifier.swift` lo compila también el target de iOS: mantenerlo sin AppKit ni IOKit (si cambia, compilar los dos). Más adelante puede pasar a `SlotsCore/` · iOS (2026-12-27)
 - [ ] windows · Al implementar la licencia, verificar la firma Ed25519 de `license` y usar la hora firmada del servidor (ver `shared/api/license.md`) · Mac (2026-12-23)
 - [ ] android · Al implementar la licencia, verificar la firma Ed25519 de `license` y usar la hora firmada del servidor (ver `shared/api/license.md`) · Mac (2026-12-23)
 - [x] ios · Enviar `hardwareId` al chequear la licencia (ver `shared/api/license.md`) · Mac (2026-12-04), hecho en la 1.0.2 (2026-12-24)
