@@ -2,7 +2,6 @@ package app.getslots.ui
 
 import androidx.compose.foundation.layout.size
 import kotlinx.coroutines.delay
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.draw.scale
 import androidx.compose.runtime.LaunchedEffect
@@ -154,7 +153,7 @@ private fun Demo() {
     LaunchedEffect(Unit) { while (true) { delay(1600); copiada = (copiada + 1) % 4 } }
     val ejemplos = listOf(
         Ejemplo("Link\nbehance.net", stringResource(R.string.demo_portfolio), null, false),
-        Ejemplo("${stringResource(R.string.kind_text)}\n${pluralStringResource(R.plurals.words, 8, 8)}", stringResource(R.string.demo_thanks), SlotsColor.CardOscura, true),
+        Ejemplo("${stringResource(R.string.kind_text)}\n${stringResource(R.string.demo_text)}", stringResource(R.string.demo_thanks), SlotsColor.CardOscura, true),
         Ejemplo("Color\n#E2501D", stringResource(R.string.demo_color), SlotsColor.Naranja, true),
         Ejemplo("${stringResource(R.string.kind_file)}\nPDF · 212 KB", stringResource(R.string.demo_contract), null, false),
     )

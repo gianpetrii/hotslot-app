@@ -16,13 +16,14 @@ sealed interface ResultadoRed {
 /** Cliente del endpoint `license` (shared/api/license.md). */
 class ClienteLicencia(private val endpoint: String = ConfigLicencia.ENDPOINT) {
     suspend fun llamar(
-        token: String, accion: String, idInstalacion: String, huella: String, quitarId: String? = null,
+        token: String, accion: String, idInstalacion: String, huella: String, nonce: String, quitarId: String? = null,
     ): ResultadoRed = withContext(Dispatchers.IO) {
         runCatching {
             val body = JSONObject()
                 .put("action", accion).put("deviceId", idInstalacion)
                 .put("deviceName", "${Build.MANUFACTURER} ${Build.MODEL}".trim())
                 .put("hardwareId", huella)
+                .put("nonce", nonce)
             if (quitarId != null) body.put("removeId", quitarId)
             val c = URL(endpoint).openConnection() as HttpURLConnection
             try {

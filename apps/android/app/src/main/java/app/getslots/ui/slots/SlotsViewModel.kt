@@ -65,8 +65,8 @@ class SlotsViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /** Slot nuevo al final de una biblioteca. */
-    fun agregarSlot(bibliotecaId: String, contenido: Contenido?, titulo: String?, fondo: String? = null, alTerminar: (Slot) -> Unit = {}) =
-        viewModelScope.launch { alTerminar(repo.agregarSlot(bibliotecaId, contenido, titulo, fondo)) }
+    fun agregarSlot(bibliotecaId: String, contenido: Contenido?, titulo: String?, fondo: String? = null, automatico: String = "", alTerminar: (Slot) -> Unit = {}) =
+        viewModelScope.launch { alTerminar(repo.agregarSlot(bibliotecaId, contenido, titulo, fondo, automatico)) }
 
     fun actualizarSlot(id: String, titulo: String?, contenido: Contenido?, fondo: String?, cambiarContenido: Boolean) =
         viewModelScope.launch { repo.actualizarSlot(id, titulo, contenido, fondo, cambiarContenido) }
@@ -84,7 +84,6 @@ class SlotsViewModel(app: Application) : AndroidViewModel(app) {
 
     fun mover(id: String, destinoId: String) = viewModelScope.launch { repo.mover(id, destinoId) }
 
-    fun agregarSlotVacio(bibliotecaId: String, alTerminar: (Slot) -> Unit) = viewModelScope.launch { alTerminar(repo.agregarSlotVacio(bibliotecaId)) }
     fun intercambiar(a: String, b: String) = viewModelScope.launch { repo.intercambiar(a, b) }
     fun moverABiblioteca(id: String, bibliotecaId: String) = viewModelScope.launch { repo.moverABiblioteca(id, bibliotecaId) }
     fun ponerFondo(id: String, fondo: String?) = viewModelScope.launch { repo.ponerFondo(id, fondo) }

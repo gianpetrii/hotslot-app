@@ -1,12 +1,18 @@
 package app.getslots.licencia
 
+import app.getslots.ui.theme.slotsText
+import app.getslots.ui.cuenta.BotonAncho
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -44,23 +50,61 @@ fun PuertaDeLicencia(contenido: @Composable () -> Unit) {
 
 @Composable
 private fun PantallaBloqueo(repo: RepositorioLicencia) {
+    val app = LocalContext.current.applicationContext as SlotsApplication
     val licencia by repo.licencia.collectAsState()
     val error by repo.error.collectAsState()
     val scope = rememberCoroutineScope()
-    val mensaje = when {
-        licencia == null || licencia?.estado?.conAcceso == true -> R.string.lock_offline // verificación demasiado vieja
-        licencia?.estado == EstadoLicencia.LIMITE_DISPOSITIVOS -> R.string.lock_devices
-        licencia?.estado == EstadoLicencia.FALTA_VERIFICAR -> R.string.lock_verify
-        else -> R.string.lock_expired
-    }
-    Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(stringResource(R.string.lock_title), style = MaterialTheme.typography.headlineMedium)
-        Text(stringResource(mensaje), Modifier.padding(vertical = 16.dp), color = SlotsColor.TextoSecundario)
-        Text(stringResource(R.string.lock_data_safe), color = SlotsColor.TextoSecundario, style = MaterialTheme.typography.bodySmall)
-        if (error != ErrorLicencia.NINGUNO) Text(stringResource(R.string.lock_error), Modifier.padding(top = 8.dp), color = MaterialTheme.colorScheme.error)
-        Button(onClick = { scope.launch { repo.revisarSiHaceFalta(forzar = true) } }, Modifier.padding(top = 16.dp)) {
-            Text(stringResource(R.string.lock_retry))
+    var aviso by remember { mutableStateOf<Int?>(null) }
+    fun actualizar() = scope.launch { aviso = null; repo.revisarSiHaceFalta(forzar = true) }
+
+    Column(
+        Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().verticalScroll(rememberScrollState())
+            .padding(horizontal = 16.dp).padding(top = 80.dp, bottom = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        @Composable fun encabezado(titulo: Int, cuerpo: Int) {
+            Text(stringResource(titulo), style = slotsText(32f, tracking = -0.035f, lineHeight = 1.05f))
+            Text(stringResource(cuerpo), style = slotsText(16f, medium = false, lineHeight = 1.35f), color = SlotsColor.TextoTerciario)
         }
+        when (licencia?.estado) {
+            EstadoLicencia.VENCIDA -> {
+                encabezado(R.string.lock_expired_title, R.string.lock_expired_body)
+                BotonAncho(stringResource(R.string.lock_paid), SlotsColor.AccionFondo, SlotsColor.AccionTexto) { actualizar() }
+            }
+            EstadoLicencia.LIMITE_DISPOSITIVOS -> {
+                encabezado(R.string.lock_devices_title, R.string.lock_devices_body)
+                licencia?.dispositivos.orEmpty().forEach { d ->
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Text(d.nombre, style = slotsText(16f), modifier = Modifier.weight(1f))
+                        Text(
+                            stringResource(R.string.remove), style = slotsText(14f), color = SlotsColor.RosadoTexto,
+                            modifier = Modifier.clickable { scope.launch { repo.quitarDispositivo(d.id); repo.revisarSiHaceFalta(forzar = true) } }.padding(10.dp),
+                        )
+                    }
+                }
+            }
+            EstadoLicencia.FALTA_VERIFICAR -> {
+                encabezado(R.string.lock_verify_title, R.string.lock_verify_body)
+                BotonAncho(stringResource(R.string.account_verified), SlotsColor.AccionFondo, SlotsColor.AccionTexto) {
+                    scope.launch { app.cuenta?.recargar(); repo.revisarSiHaceFalta(forzar = true) }
+                }
+                BotonAncho(stringResource(R.string.account_resend), SlotsColor.BotonSecundario, SlotsColor.TextoPrincipal) {
+                    scope.launch {
+                        aviso = try { app.cuenta?.reenviarVerificacion(); R.string.account_resent } catch (f: FallaDeCuenta) { f.texto }
+                    }
+                }
+            }
+            else -> {
+                encabezado(R.string.lock_unknown_title, R.string.lock_offline)
+                BotonAncho(stringResource(R.string.lock_retry), SlotsColor.AccionFondo, SlotsColor.AccionTexto) { actualizar() }
+            }
+        }
+        aviso?.let { Text(stringResource(it), style = slotsText(14f, medium = false), color = SlotsColor.TextoSecundario) }
+        if (error != ErrorLicencia.NINGUNO) Text(stringResource(R.string.lock_error), style = slotsText(14f, medium = false), color = SlotsColor.RosadoTexto)
+        Text(
+            stringResource(R.string.account_sign_out), style = slotsText(14f), color = SlotsColor.TextoSecundario,
+            modifier = Modifier.clickable { scope.launch { app.cuenta?.salir(); repo.cerrarSesion() } }.padding(vertical = 12.dp),
+        )
     }
 }
 

@@ -42,6 +42,8 @@ import app.getslots.ui.componentes.bordePunteado
 import androidx.compose.material.icons.outlined.PhotoCamera
 import app.getslots.data.Adjuntos
 import app.getslots.data.Contenido
+import app.getslots.data.detectarTipo
+import androidx.compose.material.icons.outlined.ContentPaste
 import app.getslots.data.FONDO_DEGRADE
 import app.getslots.data.Portapapeles
 import app.getslots.data.Slot
@@ -125,12 +127,12 @@ fun HojaSlot(vm: SlotsViewModel, slot: Slot?, prefill: String?, usarPortapapeles
 
     fun guardar() {
         val c = contenido ?: return
-        val t = titulo.trim().ifEmpty { sugerido.ifEmpty { null } }
+        val t = titulo.trim()
         if (slot == null) {
             val destino = bibliotecaId ?: return
-            vm.agregarSlot(destino, c, t, fondo) { onCerrar() }
+            vm.agregarSlot(destino, c, t, fondo, automatico = sugerido) { onCerrar() }
         } else {
-            vm.actualizarSlot(slot.id, t ?: "", c, fondo, cambiarContenido = true)
+            vm.actualizarSlot(slot.id, t.ifEmpty { sugerido }, c, fondo, cambiarContenido = true)
             onCerrar()
         }
     }
@@ -138,21 +140,8 @@ fun HojaSlot(vm: SlotsViewModel, slot: Slot?, prefill: String?, usarPortapapeles
     HojaSlots(onCerrar) {
         CabeceraHoja(stringResource(if (esNuevo) R.string.slot_new_title else R.string.slot_edit_title), onCerrar)
         Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            if (esNuevo && hayCopiado && contenido == null) TarjetaPortapapeles(::usarCopiado)
-            // Contenido
-            when (entrada) {
-                Entrada.TEXTO -> CampoSlots(texto, { texto = it }, stringResource(R.string.slot_text_placeholder), alto = 140.dp, unaLinea = false)
-                Entrada.IMAGEN -> Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    if (adjunto == null) BotonElegir(stringResource(R.string.take_photo), Icons.Outlined.PhotoCamera, Modifier.fillMaxWidth(), ::sacarFoto)
-                    TarjetaAdjunto(adjunto, true, alElegir = { fotos.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) })
-                }
-                else -> TarjetaAdjunto(adjunto, entrada == Entrada.IMAGEN, alElegir = {
-                    if (entrada == Entrada.IMAGEN) fotos.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
-                    else archivos.launch(arrayOf("*/*"))
-                })
-            }
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                EtiquetaCampo(stringResource(R.string.field_type))
+                EtiquetaCampo(stringResource(R.string.slot_type_question))
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Entrada.entries.forEach { e ->
                         val activa = e == entrada
@@ -172,9 +161,24 @@ fun HojaSlot(vm: SlotsViewModel, slot: Slot?, prefill: String?, usarPortapapeles
                     }
                 }
             }
+            // Contenido
+            when (entrada) {
+                Entrada.TEXTO -> CampoSlots(texto, { texto = it }, stringResource(R.string.slot_text_placeholder), alto = 140.dp, unaLinea = false)
+                Entrada.IMAGEN -> Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (adjunto == null) BotonElegir(stringResource(R.string.take_photo), Icons.Outlined.PhotoCamera, Modifier.fillMaxWidth(), ::sacarFoto)
+                    TarjetaAdjunto(adjunto, true, alElegir = { fotos.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) })
+                }
+                else -> TarjetaAdjunto(adjunto, entrada == Entrada.IMAGEN, alElegir = {
+                    if (entrada == Entrada.IMAGEN) fotos.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                    else archivos.launch(arrayOf("*/*"))
+                })
+            }
+            if (esNuevo && hayCopiado && contenido == null) {
+                BotonPegar(::usarCopiado)
+            }
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                EtiquetaCampo(stringResource(R.string.field_card_name))
-                CampoSlots(titulo, { titulo = it }, sugerido)
+                EtiquetaCampo(stringResource(R.string.slot_name_optional))
+                CampoSlots(titulo, { titulo = it }, sugerido.ifEmpty { stringResource(R.string.no_name) })
             }
             if (slot == null) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -212,37 +216,29 @@ fun HojaSlot(vm: SlotsViewModel, slot: Slot?, prefill: String?, usarPortapapeles
     if (nuevaBiblioteca) HojaBiblioteca(null, vm, alCrear = { bibliotecaId = it }) { nuevaBiblioteca = false }
 }
 
-/** Nombre propuesto según el contenido (igual que en iPhone). */
+/** Nombre automático para lo que sin título queda pobre. El texto común no lleva: así la card muestra más. */
 internal fun nombreSugerido(c: Contenido?, textoImagen: String): String = when (c) {
     null -> ""
     is Contenido.Imagen -> textoImagen
     is Contenido.Archivo -> c.nombre
     is Contenido.Texto -> {
         val t = c.texto.trim()
-        val host = if (t.startsWith("http", ignoreCase = true) && t.none { it.isWhitespace() }) t.substringAfter("://").substringBefore('/').removePrefix("www.") else ""
-        val palabras = t.split(Regex("\\s+"))
-        val nombre = palabras.take(4).joinToString(" ")
-        when {
-            host.isNotEmpty() -> host
-            Regex("^#[0-9a-fA-F]{6}$").matches(t) -> t.uppercase()
-            palabras.size > 4 || nombre.length > 28 -> nombre.take(28).trim() + "…"
-            else -> nombre
+        when (detectarTipo(t)) {
+            TipoSlot.LINK -> t.substringAfter("://").substringBefore('/').removePrefix("www.")
+            TipoSlot.COLOR -> t.uppercase()
+            else -> ""
         }
     }
 }
 
-/** «En tu portapapeles · Tenés algo copiado». */
 @Composable
-private fun TarjetaPortapapeles(alUsar: () -> Unit) {
-    Column(
-        Modifier.fillMaxWidth().background(SlotsColor.AccionFondo, RoundedCornerShape(SlotsRadio.Card.dp)).clickable(onClick = alUsar).padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp),
+private fun BotonPegar(alTocar: () -> Unit) {
+    Row(
+        Modifier.height(40.dp).background(SlotsColor.BotonSecundario, CircleShape).clickable(onClick = alTocar).padding(horizontal = 16.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically,
     ) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(stringResource(R.string.in_clipboard), style = slotsText(13f), color = SlotsColor.AccionTexto.copy(alpha = 0.75f))
-            Text(stringResource(R.string.use), style = slotsText(13f), color = SlotsColor.Naranja)
-        }
-        Text(stringResource(R.string.something_copied), style = slotsText(22f, tracking = -0.02f, lineHeight = 1.1f), color = SlotsColor.AccionTexto)
+        Icon(Icons.Outlined.ContentPaste, null, Modifier.size(16.dp))
+        Text(stringResource(R.string.paste_copied), style = slotsText(14f))
     }
 }
 

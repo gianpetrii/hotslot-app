@@ -105,7 +105,7 @@ fun SlotsScreen(vm: SlotsViewModel = viewModel()) {
     var hayPortapapeles by remember { mutableStateOf(false) }
     var menuDe by remember { mutableStateOf<String?>(null) }
     var viendo by remember { mutableStateOf<Slot?>(null) }
-    var renombrandoSlot by remember { mutableStateOf<Pair<Slot, Boolean>?>(null) }
+    var renombrandoSlot by remember { mutableStateOf<Slot?>(null) }
     val limitesPildoras = remember { mutableMapOf<String, androidx.compose.ui.geometry.Rect>() }
     var destino by remember { mutableStateOf<String?>(null) }
     var agarre by remember { mutableStateOf(androidx.compose.ui.geometry.Offset.Zero) }
@@ -125,7 +125,7 @@ fun SlotsScreen(vm: SlotsViewModel = viewModel()) {
     val idNuevo = "nuevo"
 
     fun borrar(slot: Slot) {
-        val titulo = TextosTarjeta.titulo(contexto, slot)
+        val titulo = TextosTarjeta.tituloHablado(contexto, slot)
         val mensaje = contexto.getString(if (slot.vacio) R.string.removed_named else R.string.cleared_named, titulo)
         vm.borrarSlot(slot.id) { previo -> previo?.let { deshacer = it to mensaje } }
     }
@@ -134,9 +134,8 @@ fun SlotsScreen(vm: SlotsViewModel = viewModel()) {
         Portapapeles.leerContenido(contexto)?.let { c -> vm.ponerContenido(slot, c); vibra.performHapticFeedback(HapticFeedbackType.LongPress) }
     }
 
-    fun nuevoAlFinal() {
-        ui.activa?.let { b -> vm.agregarSlotVacio(b.id) { renombrandoSlot = it to true } }
-    }
+    // La card «Nuevo slot» abre la misma hoja que el botón +.
+    fun nuevoAlFinal() { pedido = PedidoSlot.Nuevo() }
 
     /** Sobre qué card, «Nuevo slot» o biblioteca está el dedo. Las pastillas tapan lo que queda debajo. */
     fun destinoDe(id: String): String? {
@@ -161,7 +160,7 @@ fun SlotsScreen(vm: SlotsViewModel = viewModel()) {
     fun tocar(slot: Slot) {
         if (editando) { pedido = PedidoSlot.Editar(slot); return }
         if (slot.vacio) { pedido = PedidoSlot.Editar(slot); return }
-        val titulo = TextosTarjeta.titulo(contexto, slot)
+        val titulo = TextosTarjeta.tituloHablado(contexto, slot)
         if (Portapapeles.copiar(contexto, slot)) {
             vibra.performHapticFeedback(HapticFeedbackType.LongPress)
             copiadoId = slot.id
@@ -222,7 +221,7 @@ fun SlotsScreen(vm: SlotsViewModel = viewModel()) {
                                             acciones = AccionesSlot(
                                                 editar = { pedido = PedidoSlot.Editar(slot) },
                                                 verContenido = { viendo = slot },
-                                                renombrar = { renombrandoSlot = slot to false },
+                                                renombrar = { renombrandoSlot = slot },
                                                 fondo = { vm.ponerFondo(slot.id, it) },
                                                 pegar = { pegarEn(slot) },
                                                 mover = { vm.moverABiblioteca(slot.id, it) },
@@ -295,9 +294,9 @@ fun SlotsScreen(vm: SlotsViewModel = viewModel()) {
     if (ajustes) HojaAjustes(vm) { ajustes = false }
     if (nuevaBiblioteca) HojaBiblioteca(null, vm) { nuevaBiblioteca = false }
     renombrando?.let { b -> HojaBiblioteca(b, vm) { renombrando = null } }
-    renombrandoSlot?.let { (slot, nuevo) -> HojaNombreSlot(slot, nuevo, vm) { renombrandoSlot = null } }
+    renombrandoSlot?.let { slot -> HojaNombreSlot(slot, vm) { renombrandoSlot = null } }
     viendo?.let { slot ->
-        HojaContenido(TextosTarjeta.titulo(contexto, slot), slot.contenido.orEmpty(), alCopiar = { tocar(slot) }) { viendo = null }
+        HojaContenido(TextosTarjeta.tituloHablado(contexto, slot), slot.contenido.orEmpty(), alCopiar = { tocar(slot) }) { viendo = null }
     }
     borrando?.let { b ->
         HojaConfirmar(

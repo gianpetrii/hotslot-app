@@ -26,8 +26,6 @@
     <string name="slot_cleared">Slot vaciado</string>
     <string name="slot_text_placeholder">Escribí o pegá el texto</string>
     <string name="slot_replaces">Reemplaza: %1$s</string>
-    <string name="field_type">Tipo</string>
-    <string name="field_card_name">Nombre de la tarjeta</string>
     <string name="field_library">Biblioteca</string>
     <string name="field_background">Fondo</string>
     <string name="field_name">Nombre</string>
@@ -51,8 +49,6 @@
     <string name="empty_library">%1$s está vacía</string>
     <string name="empty_body">Guardá acá lo que mandás todos los días: un link, una respuesta, una imagen.</string>
     <string name="empty_hint">O tocá + para crear uno desde cero</string>
-    <string name="in_clipboard">En tu portapapeles</string>
-    <string name="something_copied">Tenés algo copiado</string>
     <string name="save_as_slot">Guardar como slot</string>
     <string name="history_empty_title">Todavía no guardaste nada</string>
     <string name="history_empty_body">Android no deja a una app mirar el portapapeles en segundo plano. Agregá el mosaico «Guardar en un slot» a tus ajustes rápidos: tocalo después de copiar y Slots lo guarda sin abrir la app.</string>
@@ -83,12 +79,9 @@
     <string name="devices">Dispositivos</string>
     <string name="device_this">%1$s (este)</string>
     <string name="remove">Quitar</string>
-    <string name="lock_title">Slots está bloqueado</string>
     <string name="lock_offline">Hace demasiado que no podemos verificar tu cuenta. Conectate a internet y probá de nuevo.</string>
-    <string name="lock_devices">Esta cuenta ya está en 3 dispositivos. Quitá uno desde otro dispositivo y probá de nuevo.</string>
     <string name="lock_verify">Verificá tu email para seguir usando Slots.</string>
     <string name="lock_expired">Terminó tu prueba o tu suscripción.</string>
-    <string name="lock_data_safe">Tus slots y tu historial están a salvo: no se borra nada.</string>
     <string name="lock_error">No pudimos revisar tu cuenta. Probá de nuevo.</string>
     <string name="lock_retry">Volver a revisar</string>
     <plurals name="words">
@@ -139,7 +132,6 @@
     <string name="discard">Descartar</string>
     <string name="keep_editing">Seguir editando</string>
     <string name="take_photo">Tomar foto</string>
-    <string name="use">Usar</string>
     <string name="onb_back">Atrás</string>
     <string name="quick_widget">Widget</string>
     <string name="quick_widget_detail">Tocá un slot para copiarlo</string>
@@ -214,4 +206,20 @@
     <string name="account_delete">Eliminar cuenta</string>
     <string name="account_delete_title">¿Eliminar tu cuenta?</string>
     <string name="account_delete_message">Tu cuenta se elimina para siempre. Los slots de este teléfono no se tocan.</string>
+    <string name="slot_type_question">¿Qué querés guardar?</string>
+    <string name="slot_name_optional">Nombre (opcional)</string>
+    <string name="no_name">Sin nombre</string>
+    <string name="paste_copied">Pegar lo que copiaste</string>
+    <string name="demo_text">Te respondo hoy.</string>
+    <string name="lock_expired_title">Tu prueba terminó</string>
+    <string name="lock_expired_body">Tus slots siguen acá, no se borra nada. Si ya te suscribiste, actualizá.</string>
+    <string name="lock_paid">Ya pagué, actualizar</string>
+    <string name="lock_devices_title">Ya usás 3 dispositivos</string>
+    <string name="lock_devices_body">Quitá uno para usar Slots en este teléfono.</string>
+    <string name="lock_verify_title">Confirmá tu email</string>
+    <string name="lock_verify_body">Te mandamos un mail con un enlace. Abrilo y después volvé acá.</string>
+    <string name="lock_unknown_title">No pudimos verificar tu cuenta</string>
+    <string name="in_clipboard">En tu portapapeles</string>
+    <string name="something_copied">Tenés algo copiado</string>
+    <string name="use">Usar</string>
 </resources>

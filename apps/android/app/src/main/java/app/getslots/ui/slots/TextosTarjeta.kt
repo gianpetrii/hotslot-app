@@ -33,7 +33,18 @@ object TextosTarjeta {
         }
     }
 
-    fun titulo(c: Context, s: Slot): String = s.titulo.trim().ifEmpty { c.getString(R.string.slot_number, s.orden) }
+    /** Vacío si el slot tiene contenido y se dejó sin nombre a propósito. */
+    fun titulo(c: Context, s: Slot): String =
+        s.titulo.trim().ifEmpty { if (s.vacio) c.getString(R.string.slot_number, s.orden) else "" }
+
+    /** Para avisos, menús y lectores de pantalla: nunca vacío. */
+    fun tituloHablado(c: Context, s: Slot): String =
+        titulo(c, s).ifEmpty { vistaPrevia(s)?.replace('\n', ' ')?.take(40) ?: tipo(c, s) }
+
+    /** El contenido que se muestra en la card en lugar del conteo de palabras. null si no es texto común. */
+    fun vistaPrevia(s: Slot): String? =
+        if (s.tipo != TipoSlot.TEXTO) null
+        else s.contenido?.trim()?.replace(Regex("\n{2,}"), "\n")?.take(400)?.ifEmpty { null }
 
     private fun tamano(bytes: Long): String = when {
         bytes >= 1_000_000 -> String.format(Locale.getDefault(), "%.1f MB", bytes / 1_000_000.0)

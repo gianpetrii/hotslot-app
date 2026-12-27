@@ -66,7 +66,9 @@ class SlotsWidget : GlanceAppWidget() {
 
 @androidx.compose.runtime.Composable
 private fun FilaSlot(s: Slot, vacio: String, context: Context, paleta: Paleta) {
-    val titulo = s.titulo.ifBlank { context.getString(R.string.slot_number, s.orden) }
+    // Sin nombre: se muestra el comienzo del contenido, para reconocerlo.
+    val titulo = if (s.vacio) s.titulo.ifBlank { context.getString(R.string.slot_number, s.orden) }
+    else app.getslots.ui.slots.TextosTarjeta.tituloHablado(context, s)
     Column(
         GlanceModifier.fillMaxWidth().padding(vertical = 3.dp)
             .clickable(actionRunCallback<CopiarSlotAction>(actionParametersOf(SlotId to s.id))),

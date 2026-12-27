@@ -3,7 +3,6 @@ package app.getslots.licencia
 import android.content.Context
 import android.provider.Settings
 import java.security.MessageDigest
-import java.util.UUID
 
 /**
  * Sesión de la cuenta. La implementación real (Firebase Auth) llega cuando esté el google-services.json del proyecto;
@@ -25,7 +24,7 @@ object Identidad {
     /** Identificador de esta instalación (cuenta dispositivos). */
     fun idDeInstalacion(context: Context): String {
         val prefs = context.getSharedPreferences("slots", Context.MODE_PRIVATE)
-        return prefs.getString("deviceId", null) ?: UUID.randomUUID().toString().also { prefs.edit().putString("deviceId", it).apply() }
+        return prefs.getString("deviceId", null) ?: huellaDeEquipo(context).take(32).also { prefs.edit().putString("deviceId", it).apply() }
     }
 
     /** Huella estable: sobrevive a reinstalar, no a un reseteo de fábrica. SHA-256 en hex de `slots-hw-v1:` + ANDROID_ID. */

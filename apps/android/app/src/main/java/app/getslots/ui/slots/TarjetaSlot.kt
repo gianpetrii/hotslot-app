@@ -11,6 +11,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DragIndicator
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -144,7 +145,17 @@ fun TarjetaSlot(
                     ) { Icon(Icons.Outlined.Close, stringResource(if (vacia) R.string.slot_remove else R.string.slot_clear), Modifier.size(14.dp), tint = if (sobreColor) SlotsColor.Tinta else SlotsColor.TextoPrincipal) }
                 }
                 // En modo Editar no se repite el tipo y el detalle: ya se ven en la vista normal.
-                if (!editando) {
+                val previa = if (vacia) null else TextosTarjeta.vistaPrevia(slot)
+                if (!editando && previa != null) {
+                    // Texto: se ve el contenido; sin nombre ocupa más líneas.
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(TextosTarjeta.tipo(contexto, slot), style = slotsText(12f, lineHeight = 1.2f), color = secundario)
+                        Text(
+                            previa, style = slotsText(13f, medium = false, lineHeight = 1.25f), color = primario,
+                            maxLines = if (slot.titulo.isBlank()) 6 else 2, overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                } else if (!editando) {
                     Text(
                         if (vacia) "Slot ${slot.orden}\n${stringResource(R.string.slot_empty)}"
                         else "${TextosTarjeta.tipo(contexto, slot)}\n${TextosTarjeta.detalle(contexto, slot)}",
@@ -174,7 +185,7 @@ fun TarjetaSlot(
             val titulo = if (copiada) stringResource(R.string.copied)
             else if (vacia) (slot.tituloPropio ?: stringResource(R.string.slot_empty))
             else TextosTarjeta.titulo(contexto, slot)
-            TituloTarjeta(titulo, if (vacia) SlotsColor.TextoSecundario else primario)
+            if (titulo.isNotEmpty()) TituloTarjeta(titulo, if (vacia) SlotsColor.TextoSecundario else primario)
         }
     }
 }

@@ -26,8 +26,6 @@
     <string name="slot_cleared">Slot cleared</string>
     <string name="slot_text_placeholder">Type or paste the text</string>
     <string name="slot_replaces">Replaces: %1$s</string>
-    <string name="field_type">Type</string>
-    <string name="field_card_name">Card name</string>
     <string name="field_library">Library</string>
     <string name="field_background">Background</string>
     <string name="field_name">Name</string>
@@ -51,8 +49,6 @@
     <string name="empty_library">%1$s is empty</string>
     <string name="empty_body">Save here what you send every day: a link, a reply, an image.</string>
     <string name="empty_hint">Or tap + to create one from scratch</string>
-    <string name="in_clipboard">In your clipboard</string>
-    <string name="something_copied">You have something copied</string>
     <string name="save_as_slot">Save as slot</string>
     <string name="history_empty_title">Nothing saved yet</string>
     <string name="history_empty_body">Android doesn’t let an app watch the clipboard in the background. Add the “Save to a slot” tile to your quick settings: tap it after copying and Slots saves it without opening the app.</string>
@@ -83,12 +79,9 @@
     <string name="devices">Devices</string>
     <string name="device_this">%1$s (this one)</string>
     <string name="remove">Remove</string>
-    <string name="lock_title">Slots is locked</string>
     <string name="lock_offline">We could not verify your account for too long. Connect to the internet and try again.</string>
-    <string name="lock_devices">This account is already on 3 devices. Remove one from another device and try again.</string>
     <string name="lock_verify">Verify your email to keep using Slots.</string>
     <string name="lock_expired">Your trial or subscription ended.</string>
-    <string name="lock_data_safe">Your slots and history are safe: nothing gets deleted.</string>
     <string name="lock_error">We could not check your account. Try again.</string>
     <string name="lock_retry">Check again</string>
     <plurals name="words">
@@ -139,7 +132,6 @@
     <string name="discard">Discard</string>
     <string name="keep_editing">Keep editing</string>
     <string name="take_photo">Take photo</string>
-    <string name="use">Use</string>
     <string name="onb_back">Back</string>
     <string name="quick_widget">Widget</string>
     <string name="quick_widget_detail">Tap a slot to copy it</string>
@@ -214,4 +206,20 @@
     <string name="account_delete">Delete account</string>
     <string name="account_delete_title">Delete your account?</string>
     <string name="account_delete_message">Your account is deleted for good. The slots on this phone are not touched.</string>
+    <string name="slot_type_question">What do you want to save?</string>
+    <string name="slot_name_optional">Name (optional)</string>
+    <string name="no_name">No name</string>
+    <string name="paste_copied">Paste what you copied</string>
+    <string name="demo_text">I’ll reply today.</string>
+    <string name="lock_expired_title">Your trial ended</string>
+    <string name="lock_expired_body">Your slots are still here, nothing gets deleted. If you already subscribed, refresh.</string>
+    <string name="lock_paid">I already paid, refresh</string>
+    <string name="lock_devices_title">You already use 3 devices</string>
+    <string name="lock_devices_body">Remove one to use Slots on this phone.</string>
+    <string name="lock_verify_title">Confirm your email</string>
+    <string name="lock_verify_body">We emailed you a link. Open it and come back.</string>
+    <string name="lock_unknown_title">We could not verify your account</string>
+    <string name="in_clipboard">In your clipboard</string>
+    <string name="something_copied">You have something copied</string>
+    <string name="use">Use</string>
 </resources>

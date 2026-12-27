@@ -30,19 +30,15 @@ import app.getslots.ui.theme.SlotsColor
 import app.getslots.ui.theme.SlotsRadio
 import app.getslots.ui.theme.slotsText
 
-/** Nombre de un slot. Si era recién creado y se cierra sin nombre, se descarta. */
+/** Renombrar un slot. Con contenido se puede dejar sin nombre. */
 @Composable
-fun HojaNombreSlot(slot: Slot, esNuevo: Boolean, vm: SlotsViewModel, onCerrar: () -> Unit) {
+fun HojaNombreSlot(slot: Slot, vm: SlotsViewModel, onCerrar: () -> Unit) {
     var nombre by remember { mutableStateOf(slot.tituloPropio.orEmpty()) }
-    val cancelar = {
-        if (esNuevo) vm.borrarSlot(slot.id) { }
-        onCerrar()
-    }
-    HojaSlots(cancelar) {
-        CabeceraHoja(stringResource(if (esNuevo) R.string.slot_new_title else R.string.slot_rename), cancelar, tamano = 36f)
+    HojaSlots(onCerrar) {
+        CabeceraHoja(stringResource(R.string.slot_rename), onCerrar, tamano = 36f)
         EtiquetaCampo(stringResource(R.string.slot_name))
-        CampoSlots(nombre, { nombre = it }, "")
-        BotonPrimario(stringResource(R.string.save), { vm.renombrarSlot(slot.id, nombre); onCerrar() }, habilitado = nombre.isNotBlank())
+        CampoSlots(nombre, { nombre = it }, if (slot.vacio) "" else stringResource(R.string.no_name))
+        BotonPrimario(stringResource(R.string.save), { vm.renombrarSlot(slot.id, nombre); onCerrar() }, habilitado = !slot.vacio || nombre.isNotBlank())
     }
 }
 

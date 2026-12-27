@@ -13,6 +13,7 @@ class RepositorioLicencia(
     var cuenta: Cuenta = SinCuenta,
     private val cliente: ClienteLicencia = ClienteLicencia(),
     private val reloj: () -> Long = System::currentTimeMillis,
+    private val verificador: Verificador = Verificador.PRODUCCION,
 ) {
     private val prefs = context.getSharedPreferences("slots", Context.MODE_PRIVATE)
 
@@ -32,15 +33,19 @@ class RepositorioLicencia(
         set(v) { prefs.edit().putBoolean("licenciaActivaDebug", v).apply() }
 
     fun tieneAcceso(): Boolean =
-        tieneAcceso(activa, cuenta.sesionIniciada, licencia.value?.takeIf { it.uid == cuenta.uid }, reloj(), suscripcionLocal)
+        tieneAcceso(activa, cuenta.uid, Identidad.idDeInstalacion(context), licencia.value, reloj(), suscripcionLocal)
 
-    fun estaBloqueada(): Boolean = activa && cuenta.sesionIniciada && !tieneAcceso() && !revisando.value
+    // Recién se bloquea cuando ya hay una respuesta (guardada o del servidor): no parpadea al arrancar.
+    fun estaBloqueada(): Boolean = activa && cuenta.sesionIniciada && !tieneAcceso() && !revisando.value &&
+        (licencia.value != null || error.value != ErrorLicencia.NINGUNO)
 
     /** Revalida si pasaron más de 7 días (o si se fuerza). */
     suspend fun revisarSiHaceFalta(forzar: Boolean = false) {
         val actual = licencia.value
         if (!cuenta.sesionIniciada) { _licencia.value = null; return }
-        if (!forzar && actual != null && actual.uid == cuenta.uid && reloj() - actual.verificadaEn < ConfigLicencia.REVALIDAR_CADA_MS) return
+        if (!forzar && actual != null && actual.uid == cuenta.uid && tieneAcceso() &&
+            reloj() - actual.verificadaEn in 0 until ConfigLicencia.REVALIDAR_CADA_MS
+        ) return
         consultar("check", null)
     }
 
@@ -53,10 +58,12 @@ class RepositorioLicencia(
         _revisando.value = true
         _error.value = ErrorLicencia.NINGUNO
         try {
-            when (val r = cliente.llamar(token, accion, Identidad.idDeInstalacion(context), Identidad.huellaDeEquipo(context), quitarId)) {
-                is ResultadoRed.Ok -> runCatching { Licencia.desdeServidor(uid, r.json, reloj()) }
-                    .onSuccess { _licencia.value = it; prefs.edit().putString("licencia", it.aJson()).apply() }
-                    .onFailure { _error.value = ErrorLicencia.RECHAZADA }
+            val id = Identidad.idDeInstalacion(context)
+            val nonce = java.util.UUID.randomUUID().toString()
+            when (val r = cliente.llamar(token, accion, id, Identidad.huellaDeEquipo(context), nonce, quitarId)) {
+                is ResultadoRed.Ok -> Licencia.desdeServidor(r.json, uid, id, nonce, verificador)
+                    ?.let { _licencia.value = it; prefs.edit().putString("licencia", it.aJson()).apply() }
+                    ?: run { _error.value = ErrorLicencia.RECHAZADA }
                 is ResultadoRed.Rechazo -> _error.value = ErrorLicencia.RECHAZADA
                 ResultadoRed.SinConexion -> _error.value = ErrorLicencia.SIN_CONEXION
             }
@@ -68,5 +75,5 @@ class RepositorioLicencia(
         prefs.edit().remove("licencia").apply()
     }
 
-    private fun cargarCache(): Licencia? = prefs.getString("licencia", null)?.let(Licencia::desdeCache)
+    private fun cargarCache(): Licencia? = prefs.getString("licencia", null)?.let { Licencia.desdeCache(it, verificador) }
 }

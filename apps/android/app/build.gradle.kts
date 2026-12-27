@@ -57,6 +57,7 @@ dependencies {
     implementation("androidx.work:work-runtime-ktx:2.10.0")
     debugImplementation("androidx.compose.ui:ui-tooling")
 
+    implementation("com.google.crypto.tink:tink-android:1.15.0") // Ed25519 (el sistema recién lo trae en Android 13)
     implementation(platform("com.google.firebase:firebase-bom:33.7.0"))
     implementation("com.google.firebase:firebase-auth")
     implementation("androidx.credentials:credentials:1.3.0")

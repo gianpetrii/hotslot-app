@@ -83,7 +83,7 @@ class GuardarActivity : ComponentActivity() {
                                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                                         Text("${slot.orden}", style = slotsText(17f), color = SlotsColor.Acento)
                                         Column {
-                                            Text(TextosTarjeta.titulo(this@GuardarActivity, slot), style = slotsText(16f))
+                                            Text(TextosTarjeta.tituloHablado(this@GuardarActivity, slot), style = slotsText(16f))
                                             Text(
                                                 if (slot.vacio) stringResource(R.string.slot_empty) else stringResource(R.string.slot_replaces, TextosTarjeta.detalle(this@GuardarActivity, slot)),
                                                 style = slotsText(13f, medium = false), color = SlotsColor.TextoSecundario, maxLines = 1, overflow = TextOverflow.Ellipsis,

@@ -128,6 +128,10 @@ fun EditorSlot(vm: SlotsViewModel, slot: Slot, alVaciar: () -> Unit, onCerrar: (
                         titulo, { titulo = it }, singleLine = true, modifier = Modifier.fillMaxWidth(),
                         textStyle = slotsText(32f, tracking = -0.035f).copy(color = SlotsColor.TextoPrincipal),
                         cursorBrush = SolidColor(SlotsColor.Naranja),
+                        decorationBox = { campo ->
+                            if (titulo.isEmpty()) Text(stringResource(R.string.no_name), style = slotsText(32f, tracking = -0.035f), color = SlotsColor.TextoSecundario)
+                            campo()
+                        },
                     )
                     Box(Modifier.fillMaxWidth().height(1.dp).background(SlotsColor.BordePunteado))
                 }

@@ -75,10 +75,11 @@ class SlotsRepository(
     }
 
     /** Pone el slot nuevo en el primer lugar vacío de la biblioteca; si no hay, lo agrega al final. */
-    suspend fun agregarSlot(bibliotecaId: String, contenido: Contenido?, titulo: String?, fondo: String? = null): Slot {
+    suspend fun agregarSlot(bibliotecaId: String, contenido: Contenido?, titulo: String?, fondo: String? = null, automatico: String = ""): Slot {
         val vacio = dao.slotsUnaVez(bibliotecaId).firstOrNull { it.vacio }
         val base = vacio ?: Slot(bibliotecaId = bibliotecaId, orden = dao.ultimoOrdenSlot(bibliotecaId) + 1)
-        val slot = base.copy(titulo = titulo?.trim().orEmpty(), fondo = fondo).conContenido(contenido)
+        val nombre = titulo?.trim().orEmpty().ifEmpty { base.tituloPropio ?: automatico }
+        val slot = base.copy(titulo = nombre, fondo = fondo).conContenido(contenido)
         dao.guardarSlot(slot)
         alCambiar()
         return slot
@@ -109,14 +110,7 @@ class SlotsRepository(
         alCambiar()
     }
 
-    /** «Nuevo slot» de la grilla: uno vacío al final, para ponerle nombre. */
-    suspend fun agregarSlotVacio(bibliotecaId: String): Slot {
-        val slot = Slot(bibliotecaId = bibliotecaId, orden = dao.ultimoOrdenSlot(bibliotecaId) + 1)
-        dao.guardarSlot(slot)
-        alCambiar()
-        return slot
-    }
-
+    
     /** Intercambia dos slots de la misma biblioteca (soltar una card sobre otra). */
     suspend fun intercambiar(a: String, b: String) {
         val uno = dao.slotPorId(a) ?: return
