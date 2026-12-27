@@ -103,3 +103,12 @@ Publicación manual. Capturas 01 y 04 regeneradas (vista previa del texto y nuev
 
 ### Cambio en las notas para el revisor
 Se pide usar «Continue with Apple» o «Continue with Google»; con email hay que confirmar la dirección antes de entrar.
+
+## 1.0.3 (build 8) — enviada a revisión el 2026-12-27
+Publicación manual. Mismas capturas y notas para el revisor que la 1.0.2 (publicada el 2026-12-27).
+
+### Novedades en esta versión
+```
+• La verificación de tu suscripción ahora es más segura.
+• Correcciones menores.
+```
